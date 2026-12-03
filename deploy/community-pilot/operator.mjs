@@ -456,14 +456,22 @@ function providerIdFromPublicKey(publicKey) {
 }
 
 function sourceRevision() {
-  const revision = spawnSync("git", ["-C", repositoryRoot, "rev-parse", "HEAD"], { encoding: "utf8" });
-  if (revision.status !== 0 || !/^[0-9a-f]{40}\n?$/u.test(revision.stdout)) return "unrecorded";
+  const archiveCommit = "$Format:%H$";
+  if (/^[0-9a-f]{40}$/u.test(archiveCommit)) return `${archiveCommit}-archive`;
+
+  // An empty prefix identifies this directory as the Git root. An unpacked
+  // source tree may live inside a different project's worktree.
+  const revision = spawnSync("git", [
+    "-C", repositoryRoot, "rev-parse", "--show-prefix", "HEAD", "HEAD:deploy/community-pilot/operator.mjs",
+  ], { encoding: "utf8" });
+  const head = revision.status === 0 && /^\n([0-9a-f]{40})\n[0-9a-f]{40}\n$/u.exec(revision.stdout);
+  if (!head) return "unrecorded";
   const dirty = spawnSync("git", [
     "-C", repositoryRoot, "status", "--porcelain", "--untracked-files=all", "--",
     "services/reference-host", "crates/ion-core",
   ], { encoding: "utf8" });
-  if (dirty.status !== 0) return `${revision.stdout.trim()}-worktree-status-unavailable`;
-  return `${revision.stdout.trim()}${dirty.stdout.trim() !== "" ? "-worktree" : ""}`;
+  if (dirty.status !== 0) return `${head[1]}-worktree-status-unavailable`;
+  return `${head[1]}${dirty.stdout.trim() !== "" ? "-worktree" : ""}`;
 }
 
 async function collectBuildTree(root, prefix, records) {
@@ -748,7 +756,7 @@ async function readPublicStateRecord(state) {
   ], "provider state");
   if (value.schema !== LOCAL_STATE_SCHEMA
       || value.release_version !== RELEASE_VERSION
-      || !/^(?:[0-9a-f]{40}(?:-worktree|-worktree-status-unavailable)?|unrecorded)$/u
+      || !/^(?:[0-9a-f]{40}(?:-archive|-worktree|-worktree-status-unavailable)?|unrecorded)$/u
         .test(value.source_revision)
       || !/^[0-9a-f]{64}$/u.test(value.provider_id)
       || !/^[0-9a-f]{64}$/u.test(value.provider_public_key_hex)

@@ -2,7 +2,7 @@
 
 Ion lets people carry signed records between services. The author signs a record on their device. A provider stores a copy and can issue a receipt for the bytes it received. Another client can check those bytes and signatures without an account at the first provider.
 
-**Source preview 1 · AGPL-3.0-only · synthetic identities and public test data.** The software has been exercised within the project. All ten formal Core gates remain open. [Release notes](RELEASE.md) · [Licence](LICENSE)
+**Source preview 2 · AGPL-3.0-only · synthetic identities and public test data.** The software has been exercised within the project. All ten formal Core gates remain open. [Release notes](RELEASE.md) · [Licence](LICENSE)
 
 | I want to… | Start here |
 | --- | --- |

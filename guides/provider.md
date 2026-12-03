@@ -2,6 +2,8 @@
 
 A provider holds other people’s signed records. Its own secret signs the service’s statements and receipts. Authors keep their identity keys. This rehearsal binds the Rust provider to your own machine and uses a new provider identity.
 
+If you downloaded the source archive, run `shasum -a 256 ion-protocol-source-preview-2.tar.gz` and compare the result with a checksum from a source you trust. Extract it with `tar -xzf ion-protocol-source-preview-2.tar.gz`, then run `cd ion-protocol-source-preview-2`. The operator works directly from that directory.
+
 ### Start the provider
 
 Use macOS or Linux with Rust 1.85.0, a C build toolchain and OpenSSL. Start in the repository root. The provider uses port 8080. If that port is occupied, choose another loopback port and change the check below to match.
