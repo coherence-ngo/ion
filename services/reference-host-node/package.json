@@ -1,0 +1,23 @@
+{
+  "name": "@ion-protocol/reference-host-node",
+  "version": "0.0.1-dev",
+  "private": true,
+  "description": "Separate same-project filesystem Ion provider using the TypeScript SDK and actual Ion Core WASM",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build:wasm": "node ./scripts/build-wasm.mjs",
+    "start": "node ./src/main.ts",
+    "typecheck": "pnpm --dir ../.. --filter @ion-protocol/sdk exec tsc -p ../../services/reference-host-node/tsconfig.json",
+    "test:blob-storage": "node --test ./tests/blob-storage.test.mjs",
+    "test:custody-event": "node --test ./tests/custody-event-smoke.test.mjs",
+    "test:index": "node --test ./tests/chronological-index.test.mjs",
+    "test:cross": "sh ./tests/rust-node-smoke.sh",
+    "test:lifecycle-scheduler": "node --test ./tests/lifecycle-scheduler.test.mjs",
+    "test:namespace-allocation": "node --test ./tests/namespace-allocation.test.mjs",
+    "test:namespace-transaction": "node --test ./tests/namespace-transaction.test.mjs",
+    "check": "pnpm typecheck && pnpm test:blob-storage && pnpm test:index && pnpm test:lifecycle-scheduler && pnpm test:namespace-allocation && pnpm test:namespace-transaction && pnpm test:custody-event && pnpm test:cross"
+  }
+}

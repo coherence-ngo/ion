@@ -1,0 +1,2429 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "verification-result.schema.json",
+  "title": "Ion Gate 1 verification result",
+  "description": "Provisional 0.0.1-dev result schema. Hex strings are deterministic fixture/report representations of binary values, not human/public Ion identifier encodings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "taxonomy_version",
+    "verification_operation",
+    "subject",
+    "protocol_version",
+    "computed_identifiers",
+    "primary_verdict",
+    "primary_reason_code",
+    "reasons",
+    "syntax",
+    "cryptography",
+    "semantics",
+    "observation",
+    "authority",
+    "state",
+    "disposition",
+    "evidence",
+    "operation_limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.1-dev"
+    },
+    "taxonomy_version": {
+      "const": "0.0.1-dev"
+    },
+    "verification_operation": {
+      "$ref": "#/$defs/verificationOperation"
+    },
+    "subject": {
+      "$ref": "#/$defs/subjectReference"
+    },
+    "protocol_version": {
+      "$ref": "#/$defs/declaredVersions"
+    },
+    "computed_identifiers": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/computedIdentifiers"
+        },
+        {
+          "properties": {
+            "blob_digest": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "primary_verdict": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/primaryVerdict"
+        },
+        {
+          "not": {
+            "const": "unsupported_algorithm"
+          }
+        }
+      ]
+    },
+    "primary_reason_code": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reasonCode"
+        },
+        {
+          "not": {
+            "enum": [
+              "ION.VERIFY.CRYPTO.ALGORITHM_UNSUPPORTED",
+              "ION.VERIFY.CRYPTO.DIGEST_MISMATCH"
+            ]
+          }
+        }
+      ],
+      "description": "MUST equal the code of one item in reasons; standard JSON Schema cannot express that cross-field equality."
+    },
+    "reasons": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/reason"
+      },
+      "not": {
+        "contains": {
+          "properties": {
+            "code": {
+              "enum": [
+                "ION.VERIFY.CRYPTO.ALGORITHM_UNSUPPORTED",
+                "ION.VERIFY.CRYPTO.DIGEST_MISMATCH"
+              ]
+            }
+          },
+          "required": [
+            "code"
+          ]
+        }
+      },
+      "x-ion-sorted-by": [
+        "code",
+        "subject",
+        "path"
+      ],
+      "description": "Duplicate-free and sorted by (code, subject-or-empty, path-or-empty) in ascending Unicode scalar-value order."
+    },
+    "syntax": {
+      "$ref": "#/$defs/syntaxDimension"
+    },
+    "cryptography": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/cryptographyDimension"
+        },
+        {
+          "properties": {
+            "digest": {
+              "properties": {
+                "state": {
+                  "const": "not_evaluated"
+                },
+                "claimed": {
+                  "type": "null"
+                },
+                "computed": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "semantics": {
+      "$ref": "#/$defs/semanticsDimension"
+    },
+    "observation": {
+      "$ref": "#/$defs/observationDimension"
+    },
+    "authority": {
+      "$ref": "#/$defs/authorityDimension"
+    },
+    "state": {
+      "$ref": "#/$defs/stateDimension"
+    },
+    "disposition": {
+      "$ref": "#/$defs/disposition"
+    },
+    "evidence": {
+      "$ref": "#/$defs/evidenceSummary"
+    },
+    "operation_limitations": {
+      "$ref": "#/$defs/operationLimitationSet"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "malformed"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/earlyFailureDimensions",
+        "properties": {
+          "primary_reason_code": {
+            "enum": [
+              "ION.VERIFY.SYNTAX.BOUND_EXCEEDED",
+              "ION.VERIFY.SYNTAX.DECODE_FAILED",
+              "ION.VERIFY.SYNTAX.DUPLICATE_FIELD",
+              "ION.VERIFY.SYNTAX.REQUIRED_FIELD_MISSING",
+              "ION.VERIFY.SYNTAX.FIELD_TYPE_INVALID",
+              "ION.VERIFY.SYNTAX.TRAILING_DATA"
+            ]
+          },
+          "disposition": {
+            "const": "reject"
+          },
+          "syntax": {
+            "properties": {
+              "state": {
+                "const": "malformed"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "noncanonical"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/earlyFailureDimensions",
+        "properties": {
+          "primary_reason_code": {
+            "const": "ION.VERIFY.SYNTAX.NONCANONICAL_ENCODING"
+          },
+          "disposition": {
+            "const": "reject"
+          },
+          "syntax": {
+            "properties": {
+              "state": {
+                "const": "noncanonical"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "unsupported_protocol_version"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "primary_reason_code": {
+            "const": "ION.VERIFY.SEMANTICS.PROTOCOL_VERSION_UNSUPPORTED"
+          },
+          "disposition": {
+            "const": "reject_unsupported"
+          },
+          "protocol_version": {
+            "properties": {
+              "profiles": {
+                "maxItems": 0
+              }
+            }
+          },
+          "computed_identifiers": {
+            "properties": {
+              "event_id": {
+                "type": "null"
+              },
+              "identity_id": {
+                "type": "null"
+              },
+              "key_id": {
+                "type": "null"
+              },
+              "key_fingerprint": {
+                "type": "null"
+              },
+              "blob_digest": {
+                "type": "null"
+              }
+            }
+          },
+          "syntax": {
+            "properties": {
+              "state": {
+                "const": "dispatchable"
+              }
+            }
+          },
+          "cryptography": {
+            "properties": {
+              "state": {
+                "const": "not_evaluated"
+              },
+              "identifier": {
+                "properties": {
+                  "state": {
+                    "const": "not_evaluated"
+                  },
+                  "computed": {
+                    "type": "null"
+                  }
+                }
+              },
+              "digest": {
+                "properties": {
+                  "state": {
+                    "const": "not_evaluated"
+                  },
+                  "computed": {
+                    "type": "null"
+                  }
+                }
+              },
+              "algorithm": {
+                "properties": {
+                  "state": {
+                    "const": "not_evaluated"
+                  },
+                  "cose_algorithm": {
+                    "type": "null"
+                  }
+                }
+              },
+              "signature": {
+                "properties": {
+                  "state": {
+                    "const": "not_evaluated"
+                  }
+                }
+              }
+            }
+          },
+          "semantics": {
+            "properties": {
+              "state": {
+                "const": "unsupported"
+              },
+              "profile": {
+                "type": "null"
+              },
+              "unsupported_profiles": {
+                "maxItems": 0
+              },
+              "preserved_optional_extensions": {
+                "maxItems": 0
+              },
+              "rejected_critical_extensions": {
+                "maxItems": 0
+              }
+            }
+          },
+          "observation": {
+            "properties": {
+              "state": {
+                "const": "not_evaluated"
+              },
+              "accepted_evidence_ids": {
+                "maxItems": 0
+              },
+              "rejected_evidence_ids": {
+                "maxItems": 0
+              }
+            }
+          },
+          "authority": {
+            "properties": {
+              "state": {
+                "const": "not_evaluated"
+              },
+              "scope": {
+                "type": "null"
+              }
+            }
+          },
+          "state": {
+            "properties": {
+              "state": {
+                "const": "not_evaluated"
+              },
+              "projection": {
+                "properties": {
+                  "accepted_event_ids": {
+                    "maxItems": 0
+                  },
+                  "rejected_subjects": {
+                    "maxItems": 0
+                  },
+                  "preserved_unsupported_subjects": {
+                    "maxItems": 0
+                  },
+                  "identity_id": {
+                    "type": "null"
+                  },
+                  "genesis_event_id": {
+                    "type": "null"
+                  },
+                  "root_signing_keys": {
+                    "maxItems": 0
+                  },
+                  "delegated_signing_keys": {
+                    "maxItems": 0
+                  },
+                  "revoked_signing_key_ids": {
+                    "maxItems": 0
+                  },
+                  "known_signer_heads": {
+                    "maxItems": 0
+                  },
+                  "competing_heads": {
+                    "maxItems": 0
+                  },
+                  "unresolved_dependencies": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "unsupported_algorithm"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "primary_reason_code": {
+            "const": "ION.VERIFY.CRYPTO.ALGORITHM_UNSUPPORTED"
+          },
+          "disposition": {
+            "const": "reject_unsupported"
+          },
+          "cryptography": {
+            "properties": {
+              "state": {
+                "const": "unsupported"
+              },
+              "algorithm": {
+                "properties": {
+                  "state": {
+                    "const": "unsupported"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "invalid_signature"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/invalidSignatureDimensions",
+        "properties": {
+          "primary_reason_code": {
+            "enum": [
+              "ION.VERIFY.CRYPTO.SIGNATURE_INVALID",
+              "ION.VERIFY.CRYPTO.SIGNATURE_INPUT_INVALID"
+            ]
+          },
+          "disposition": {
+            "const": "reject"
+          },
+          "cryptography": {
+            "properties": {
+              "state": {
+                "const": "invalid"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "identifier_mismatch"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "primary_reason_code": {
+            "const": "ION.VERIFY.CRYPTO.IDENTIFIER_MISMATCH"
+          },
+          "disposition": {
+            "const": "reject"
+          },
+          "cryptography": {
+            "properties": {
+              "state": {
+                "const": "invalid"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "unsupported_event_kind"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "allOf": [
+          { "$ref": "#/$defs/supportedAuthenticEvent" },
+          { "$ref": "#/$defs/noAuthoritySuccess" }
+        ],
+        "properties": {
+          "primary_reason_code": {
+            "const": "ION.VERIFY.SEMANTICS.EVENT_KIND_UNSUPPORTED"
+          },
+          "disposition": {
+            "const": "preserve_without_semantic_claim"
+          },
+          "semantics": {
+            "properties": {
+              "state": { "const": "unsupported" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "semantic_invalid"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "allOf": [
+          { "$ref": "#/$defs/canonicalEventWithId" },
+          { "$ref": "#/$defs/noAuthoritySuccess" }
+        ],
+        "properties": {
+          "primary_reason_code": {
+            "enum": [
+              "ION.VERIFY.CRYPTO.ALGORITHM_FORBIDDEN",
+              "ION.VERIFY.SEMANTICS.SCHEMA_INVALID",
+              "ION.VERIFY.SEMANTICS.UNKNOWN_AUTHORITY_FORBIDDEN",
+              "ION.VERIFY.SEMANTICS.SIGNER_SEQUENCE_INVALID",
+              "ION.VERIFY.SEMANTICS.SIGNER_PREVIOUS_INVALID",
+              "ION.VERIFY.SEMANTICS.DELEGATION_INVALID"
+            ]
+          },
+          "disposition": {
+            "const": "reject"
+          },
+          "semantics": {
+            "properties": {
+              "state": { "const": "invalid" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "unsupported_critical_extension"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "allOf": [
+          { "$ref": "#/$defs/supportedAuthenticEvent" },
+          { "$ref": "#/$defs/noAuthoritySuccess" }
+        ],
+        "properties": {
+          "primary_reason_code": {
+            "const": "ION.VERIFY.SEMANTICS.CRITICAL_EXTENSION_UNSUPPORTED"
+          },
+          "disposition": {
+            "const": "reject"
+          },
+          "semantics": {
+            "properties": {
+              "state": { "const": "unsupported" },
+              "rejected_critical_extensions": { "minItems": 1 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "unsupported_profile"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "allOf": [
+          { "$ref": "#/$defs/supportedAuthenticEvent" },
+          { "$ref": "#/$defs/noAuthoritySuccess" }
+        ],
+        "properties": {
+          "primary_reason_code": {
+            "const": "ION.VERIFY.SEMANTICS.PROFILE_UNSUPPORTED"
+          },
+          "disposition": {
+            "const": "preserve_without_semantic_claim"
+          },
+          "semantics": {
+            "properties": {
+              "state": { "const": "unsupported" },
+              "unsupported_profiles": { "minItems": 1 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "conflicting"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "allOf": [
+          { "$ref": "#/$defs/supportedAuthenticEvent" },
+          { "$ref": "#/$defs/noAuthoritySuccess" }
+        ],
+        "properties": {
+          "primary_reason_code": {
+            "const": "ION.VERIFY.STATE.COMPETING_HEADS"
+          },
+          "disposition": {
+            "const": "preserve_conflict"
+          },
+          "semantics": {
+            "properties": {
+              "state": { "const": "valid" }
+            }
+          },
+          "state": {
+            "properties": {
+              "state": { "const": "conflicting" },
+              "projection": {
+                "properties": {
+                  "competing_heads": { "minItems": 1 }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "unobserved"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "allOf": [
+          { "$ref": "#/$defs/supportedAuthenticEvent" },
+          { "$ref": "#/$defs/noAuthoritySuccess" }
+        ],
+        "properties": {
+          "primary_reason_code": {
+            "enum": [
+              "ION.VERIFY.OBSERVATION.REQUIRED_EVIDENCE_MISSING",
+              "ION.VERIFY.OBSERVATION.EVIDENCE_INVALID",
+              "ION.VERIFY.OBSERVATION.EFFECTIVE_TIME_UNRESOLVED"
+            ]
+          },
+          "disposition": {
+            "const": "preserve_pending_evidence"
+          },
+          "semantics": {
+            "properties": {
+              "state": { "const": "valid" }
+            }
+          },
+          "observation": {
+            "properties": {
+              "state": { "const": "unobserved" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "unverified"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/noAuthoritySuccess",
+        "anyOf": [
+          {
+            "properties": {
+              "authority": { "properties": { "state": { "const": "unverified" } } }
+            }
+          },
+          {
+            "properties": {
+              "state": { "properties": { "state": { "const": "incomplete" } } }
+            }
+          },
+          {
+            "properties": {
+              "evidence": { "properties": { "missing_reference_ids": { "minItems": 1 } } }
+            }
+          },
+          {
+            "properties": {
+              "evidence": { "properties": { "unverified_reference_ids": { "minItems": 1 } } }
+            }
+          }
+        ],
+        "properties": {
+          "primary_reason_code": {
+            "enum": [
+              "ION.VERIFY.EVIDENCE.REFERENCE_MISSING",
+              "ION.VERIFY.EVIDENCE.REFERENCE_UNVERIFIED",
+              "ION.VERIFY.AUTHORITY.PROOF_MISSING"
+            ]
+          },
+          "disposition": {
+            "const": "preserve_pending_evidence"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "valid_non_authoritative"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/validNonAuthoritativeDimensions",
+        "properties": {
+          "primary_reason_code": {
+            "enum": [
+              "ION.VERIFY.AUTHORITY.NOT_REQUESTED",
+              "ION.VERIFY.AUTHORITY.CLAIM_NON_AUTHORITATIVE",
+              "ION.VERIFY.AUTHORITY.ACTION_NOT_GRANTED"
+            ]
+          },
+          "disposition": {
+            "const": "accept_without_authority"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "const": "valid_authoritative_within_scope"
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "primary_reason_code": {
+            "const": "ION.VERIFY.AUTHORITY.WITHIN_SCOPE"
+          },
+          "disposition": {
+            "const": "accept_authority_within_scope"
+          },
+          "syntax": {
+            "properties": {
+              "state": {
+                "const": "canonical"
+              }
+            }
+          },
+          "cryptography": {
+            "properties": {
+              "state": {
+                "const": "valid"
+              }
+            }
+          },
+          "semantics": {
+            "properties": {
+              "state": {
+                "const": "valid"
+              },
+              "profile": {
+                "$ref": "#/$defs/versionedIdentifier"
+              },
+              "unsupported_profiles": {
+                "maxItems": 0
+              },
+              "rejected_critical_extensions": {
+                "maxItems": 0
+              }
+            }
+          },
+          "observation": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "not_required",
+                  "observed"
+                ]
+              }
+            }
+          },
+          "authority": {
+            "properties": {
+              "state": {
+                "const": "authoritative_within_scope"
+              }
+            }
+          },
+          "state": {
+            "properties": {
+              "state": {
+                "const": "reconstructed"
+              }
+            }
+          },
+          "evidence": {
+            "properties": {
+              "complete_for_requested_operation": {
+                "const": true
+              },
+              "missing_reference_ids": {
+                "maxItems": 0
+              },
+              "unverified_reference_ids": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "not": {
+              "const": "malformed"
+            }
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "protocol_version": {
+            "properties": {
+              "wire": {
+                "$ref": "#/$defs/wireVersion"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subject": {
+            "$ref": "#/$defs/verificationRequestSubject"
+          }
+        },
+        "required": [
+          "subject"
+        ]
+      },
+      "then": {
+        "properties": {
+          "protocol_version": {
+            "properties": {
+              "wire": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "primary_reason_code": {
+                "const": "ION.VERIFY.CRYPTO.ALGORITHM_FORBIDDEN"
+              }
+            },
+            "required": [
+              "primary_reason_code"
+            ]
+          },
+          {
+            "properties": {
+              "reasons": {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "const": "ION.VERIFY.CRYPTO.ALGORITHM_FORBIDDEN"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "reasons"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "computed_identifiers": {
+            "properties": {
+              "event_id": {
+                "$ref": "#/$defs/hex32"
+              }
+            }
+          },
+          "cryptography": {
+            "properties": {
+              "algorithm": {
+                "properties": {
+                  "state": {
+                    "const": "invalid"
+                  }
+                }
+              },
+              "signature": {
+                "properties": {
+                  "state": {
+                    "const": "not_evaluated"
+                  }
+                }
+              }
+            }
+          },
+          "semantics": {
+            "properties": {
+              "state": {
+                "const": "invalid"
+              },
+              "profile": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_reason_code": {
+            "const": "ION.VERIFY.CRYPTO.IDENTIFIER_MISMATCH"
+          }
+        },
+        "required": ["primary_reason_code"]
+      },
+      "then": {
+        "properties": {
+          "computed_identifiers": {
+            "properties": {
+              "event_id": { "$ref": "#/$defs/hex32" }
+            }
+          },
+          "syntax": {
+            "properties": {
+              "state": { "const": "canonical" }
+            }
+          },
+          "cryptography": {
+            "properties": {
+              "identifier": {
+                "properties": {
+                  "state": { "const": "invalid" },
+                  "claimed": { "$ref": "#/$defs/typedReference" },
+                  "computed": { "$ref": "#/$defs/typedReference" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_reason_code": {
+            "const": "ION.VERIFY.CRYPTO.DIGEST_MISMATCH"
+          }
+        },
+        "required": ["primary_reason_code"]
+      },
+      "then": {
+        "properties": {
+          "computed_identifiers": {
+            "properties": {
+              "blob_digest": { "$ref": "#/$defs/hex32" }
+            }
+          },
+          "cryptography": {
+            "properties": {
+              "digest": {
+                "properties": {
+                  "state": { "const": "invalid" },
+                  "claimed": { "$ref": "#/$defs/hex32" },
+                  "computed": { "$ref": "#/$defs/hex32" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_verdict": {
+            "enum": [
+              "unobserved",
+              "unverified"
+            ]
+          }
+        },
+        "required": [
+          "primary_verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "complete_for_requested_operation": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "properties": {
+              "state": {
+                "const": "incomplete"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "complete_for_requested_operation": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "primary_verdict": {
+                "not": {
+                  "enum": [
+                    "unobserved",
+                    "unverified"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "primary_verdict"
+            ]
+          },
+          {
+            "properties": {
+              "state": {
+                "properties": {
+                  "state": {
+                    "not": {
+                      "const": "incomplete"
+                    }
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "complete_for_requested_operation": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "properties": {
+              "state": {
+                "const": "not_evaluated"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "properties": {
+              "projection": {
+                "$ref": "#/$defs/emptyStateProjection"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "verificationOperation": {
+      "const": "event.verify",
+      "description": "The sole operation registered by the 0.0.1-dev Gate 1 conformance contract."
+    },
+    "operationLimitationSet": {
+      "const": [
+        "completeness_not_globally_provable",
+        "device_event_authority_outside_gate1_minimum"
+      ],
+      "description": "Closed normative scope facts for event.verify, in canonical ascending order. Role implementation limitations live only in role/evidence artifacts."
+    },
+    "emptyStateProjection": {
+      "properties": {
+        "accepted_event_ids": { "maxItems": 0 },
+        "rejected_subjects": { "maxItems": 0 },
+        "preserved_unsupported_subjects": { "maxItems": 0 },
+        "identity_id": { "type": "null" },
+        "genesis_event_id": { "type": "null" },
+        "root_signing_keys": { "maxItems": 0 },
+        "delegated_signing_keys": { "maxItems": 0 },
+        "revoked_signing_key_ids": { "maxItems": 0 },
+        "known_signer_heads": { "maxItems": 0 },
+        "competing_heads": { "maxItems": 0 },
+        "unresolved_dependencies": { "maxItems": 0 }
+      }
+    },
+    "laterDimensionsNotEvaluated": {
+      "properties": {
+        "semantics": {
+          "properties": {
+            "state": { "const": "not_evaluated" },
+            "profile": { "type": "null" },
+            "unsupported_profiles": { "maxItems": 0 },
+            "preserved_optional_extensions": { "maxItems": 0 },
+            "rejected_critical_extensions": { "maxItems": 0 }
+          }
+        },
+        "observation": {
+          "properties": {
+            "state": { "const": "not_evaluated" },
+            "accepted_evidence_ids": { "maxItems": 0 },
+            "rejected_evidence_ids": { "maxItems": 0 }
+          }
+        },
+        "authority": {
+          "properties": {
+            "state": { "const": "not_evaluated" },
+            "scope": { "type": "null" }
+          }
+        },
+        "state": {
+          "properties": {
+            "state": { "const": "not_evaluated" },
+            "projection": { "$ref": "#/$defs/emptyStateProjection" }
+          }
+        }
+      }
+    },
+    "earlyFailureDimensions": {
+      "$ref": "#/$defs/laterDimensionsNotEvaluated",
+      "properties": {
+        "computed_identifiers": {
+          "properties": {
+            "event_id": { "type": "null" },
+            "identity_id": { "type": "null" },
+            "key_id": { "type": "null" },
+            "key_fingerprint": { "type": "null" },
+            "blob_digest": { "type": "null" }
+          }
+        },
+        "cryptography": {
+          "properties": {
+            "state": { "const": "not_evaluated" },
+            "identifier": {
+              "properties": {
+                "state": { "const": "not_evaluated" },
+                "computed": { "type": "null" }
+              }
+            },
+            "digest": {
+              "properties": {
+                "state": { "const": "not_evaluated" },
+                "computed": { "type": "null" }
+              }
+            },
+            "algorithm": {
+              "properties": {
+                "state": { "const": "not_evaluated" },
+                "cose_algorithm": { "type": "null" }
+              }
+            },
+            "signature": {
+              "properties": {
+                "state": { "const": "not_evaluated" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "invalidSignatureDimensions": {
+      "$ref": "#/$defs/laterDimensionsNotEvaluated",
+      "properties": {
+        "computed_identifiers": {
+          "properties": {
+            "event_id": { "$ref": "#/$defs/hex32" }
+          }
+        },
+        "syntax": {
+          "properties": {
+            "state": { "const": "canonical" }
+          }
+        },
+        "cryptography": {
+          "properties": {
+            "state": { "const": "invalid" },
+            "signature": {
+              "properties": {
+                "state": { "const": "invalid" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "validNonAuthoritativeDimensions": {
+      "properties": {
+        "syntax": {
+          "properties": {
+            "state": { "const": "canonical" }
+          }
+        },
+        "cryptography": {
+          "properties": {
+            "state": { "const": "valid" }
+          }
+        },
+        "semantics": {
+          "properties": {
+            "state": { "const": "valid" },
+            "unsupported_profiles": { "maxItems": 0 },
+            "rejected_critical_extensions": { "maxItems": 0 }
+          }
+        },
+        "observation": {
+          "properties": {
+            "state": { "enum": ["not_required", "observed"] }
+          }
+        },
+        "authority": {
+          "properties": {
+            "state": { "enum": ["not_requested", "non_authoritative"] },
+            "scope": { "type": "null" }
+          }
+        },
+        "state": {
+          "properties": {
+            "state": { "const": "reconstructed" }
+          }
+        },
+        "evidence": {
+          "properties": {
+            "complete_for_requested_operation": { "const": true },
+            "missing_reference_ids": { "maxItems": 0 },
+            "unverified_reference_ids": { "maxItems": 0 }
+          }
+        }
+      }
+    },
+    "canonicalEventWithId": {
+      "properties": {
+        "computed_identifiers": {
+          "properties": {
+            "event_id": { "$ref": "#/$defs/hex32" }
+          }
+        },
+        "syntax": {
+          "properties": {
+            "state": { "const": "canonical" }
+          }
+        }
+      }
+    },
+    "supportedAuthenticEvent": {
+      "$ref": "#/$defs/canonicalEventWithId",
+      "properties": {
+        "cryptography": {
+          "properties": {
+            "state": { "const": "valid" }
+          }
+        }
+      }
+    },
+    "noAuthoritySuccess": {
+      "properties": {
+        "authority": {
+          "properties": {
+            "state": {
+              "enum": [
+                "not_requested",
+                "not_evaluated",
+                "unverified",
+                "non_authoritative"
+              ]
+            },
+            "scope": { "type": "null" }
+          }
+        }
+      }
+    },
+    "hex32": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Exact 32-byte value as unprefixed lowercase hexadecimal for fixtures/reports only."
+    },
+    "nullableHex32": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/hex32"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "uint16": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "uint53": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "wireVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "major",
+        "minor"
+      ],
+      "properties": {
+        "major": {
+          "$ref": "#/$defs/uint16"
+        },
+        "minor": {
+          "$ref": "#/$defs/uint16"
+        }
+      }
+    },
+    "versionedIdentifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "major",
+        "minor"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "minLength": 3,
+          "maxLength": 96
+        },
+        "major": {
+          "$ref": "#/$defs/uint16"
+        },
+        "minor": {
+          "$ref": "#/$defs/uint16"
+        }
+      }
+    },
+    "declaredVersions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wire",
+        "profiles"
+      ],
+      "properties": {
+        "wire": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/wireVersion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null when verification fails before any event tuple is read, including aggregate request-bound, duplicate request-field, or subject-selection failures, or when a malformed generic frame cannot yield one unambiguous in-range wire tuple. Values are never clamped or invented."
+        },
+        "profiles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/versionedIdentifier"
+          },
+          "x-ion-sorted-by": [
+            "id",
+            "major",
+            "minor"
+          ]
+        }
+      }
+    },
+    "typedReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "hex"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "event_id",
+            "identity_id",
+            "key_id",
+            "key_fingerprint",
+            "blob_digest"
+          ]
+        },
+        "hex": {
+          "$ref": "#/$defs/hex32"
+        }
+      }
+    },
+    "evidenceViewId": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "hex"
+      ],
+      "properties": {
+        "type": {
+          "const": "evidence_view_id"
+        },
+        "hex": {
+          "$ref": "#/$defs/hex32"
+        }
+      },
+      "description": "Conformance-only SHA-256 identity of the exact transported input multiset. It is not a generic Ion protocol reference."
+    },
+    "eventIdReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "hex"
+      ],
+      "properties": {
+        "type": {
+          "const": "event_id"
+        },
+        "hex": {
+          "$ref": "#/$defs/hex32"
+        }
+      }
+    },
+    "nullableEventIdReference": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/eventIdReference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fixtureInputSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixture_input_label"
+      ],
+      "properties": {
+        "fixture_input_label": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$"
+        }
+      }
+    },
+    "verificationRequestSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verification_request_label"
+      ],
+      "properties": {
+        "verification_request_label": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,135}$",
+          "maxLength": 136,
+          "description": "Stable fixture request labels may be the full 128-character fixture_id plus '.request'."
+        }
+      },
+      "description": "Local subject for an aggregate request/selection failure. It is distinct from an input subject and never identifies input bytes."
+    },
+    "subjectReference": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/typedReference"
+        },
+        {
+          "$ref": "#/$defs/fixtureInputSubject"
+        },
+        {
+          "$ref": "#/$defs/verificationRequestSubject"
+        }
+      ]
+    },
+    "nullableSubjectReference": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/subjectReference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reasonCode": {
+      "enum": [
+        "ION.VERIFY.SYNTAX.BOUND_EXCEEDED",
+        "ION.VERIFY.SYNTAX.DECODE_FAILED",
+        "ION.VERIFY.SYNTAX.DUPLICATE_FIELD",
+        "ION.VERIFY.SYNTAX.REQUIRED_FIELD_MISSING",
+        "ION.VERIFY.SYNTAX.FIELD_TYPE_INVALID",
+        "ION.VERIFY.SYNTAX.TRAILING_DATA",
+        "ION.VERIFY.SYNTAX.NONCANONICAL_ENCODING",
+        "ION.VERIFY.CRYPTO.SIGNATURE_INVALID",
+        "ION.VERIFY.CRYPTO.SIGNATURE_INPUT_INVALID",
+        "ION.VERIFY.CRYPTO.IDENTIFIER_MISMATCH",
+        "ION.VERIFY.CRYPTO.DIGEST_MISMATCH",
+        "ION.VERIFY.CRYPTO.ALGORITHM_UNSUPPORTED",
+        "ION.VERIFY.CRYPTO.ALGORITHM_FORBIDDEN",
+        "ION.VERIFY.SEMANTICS.SCHEMA_INVALID",
+        "ION.VERIFY.SEMANTICS.PROTOCOL_VERSION_UNSUPPORTED",
+        "ION.VERIFY.SEMANTICS.EVENT_KIND_UNSUPPORTED",
+        "ION.VERIFY.SEMANTICS.CRITICAL_EXTENSION_UNSUPPORTED",
+        "ION.VERIFY.SEMANTICS.OPTIONAL_EXTENSION_PRESERVED",
+        "ION.VERIFY.SEMANTICS.PROFILE_UNSUPPORTED",
+        "ION.VERIFY.SEMANTICS.UNKNOWN_AUTHORITY_FORBIDDEN",
+        "ION.VERIFY.SEMANTICS.SIGNER_SEQUENCE_INVALID",
+        "ION.VERIFY.SEMANTICS.SIGNER_PREVIOUS_INVALID",
+        "ION.VERIFY.SEMANTICS.DELEGATION_INVALID",
+        "ION.VERIFY.OBSERVATION.REQUIRED_EVIDENCE_MISSING",
+        "ION.VERIFY.OBSERVATION.EVIDENCE_INVALID",
+        "ION.VERIFY.OBSERVATION.EFFECTIVE_TIME_UNRESOLVED",
+        "ION.VERIFY.EVIDENCE.REFERENCE_MISSING",
+        "ION.VERIFY.EVIDENCE.REFERENCE_UNVERIFIED",
+        "ION.VERIFY.AUTHORITY.PROOF_MISSING",
+        "ION.VERIFY.AUTHORITY.NOT_REQUESTED",
+        "ION.VERIFY.AUTHORITY.CLAIM_NON_AUTHORITATIVE",
+        "ION.VERIFY.AUTHORITY.ACTION_NOT_GRANTED",
+        "ION.VERIFY.AUTHORITY.SCOPE_MISMATCH",
+        "ION.VERIFY.AUTHORITY.EXPIRED",
+        "ION.VERIFY.AUTHORITY.REVOKED",
+        "ION.VERIFY.AUTHORITY.WITHIN_SCOPE",
+        "ION.VERIFY.STATE.COMPETING_HEADS",
+        "ION.VERIFY.STATE.INCOMPLETE"
+      ]
+    },
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "subject",
+        "path"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/reasonCode"
+        },
+        "subject": {
+          "$ref": "#/$defs/nullableSubjectReference"
+        },
+        "path": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^/(?:request(?:/(?:[^~/]|~0|~1)+)*|payload(?:/(?:[^~/]|~0|~1)+)*|envelope(?:/(?:tag|unprotected|payload|signature|protected(?:/(?:[^~/]|~0|~1)+)*))?)$",
+              "maxLength": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "primaryVerdict": {
+      "enum": [
+        "malformed",
+        "noncanonical",
+        "unsupported_protocol_version",
+        "unsupported_algorithm",
+        "invalid_signature",
+        "identifier_mismatch",
+        "unsupported_event_kind",
+        "semantic_invalid",
+        "unsupported_critical_extension",
+        "unsupported_profile",
+        "conflicting",
+        "unobserved",
+        "unverified",
+        "valid_non_authoritative",
+        "valid_authoritative_within_scope"
+      ]
+    },
+    "disposition": {
+      "enum": [
+        "reject",
+        "reject_unsupported",
+        "preserve_without_semantic_claim",
+        "preserve_conflict",
+        "preserve_pending_evidence",
+        "accept_without_authority",
+        "accept_authority_within_scope"
+      ]
+    },
+    "syntaxDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "not_evaluated",
+            "dispatchable",
+            "malformed",
+            "noncanonical",
+            "canonical"
+          ]
+        }
+      }
+    },
+    "cryptographyState": {
+      "enum": [
+        "not_evaluated",
+        "invalid",
+        "unsupported",
+        "valid"
+      ]
+    },
+    "identifierSubresult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "claimed",
+        "computed"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/cryptographyState"
+        },
+        "claimed": {
+          "$ref": "#/$defs/nullableEventIdReference"
+        },
+        "computed": {
+          "$ref": "#/$defs/nullableSubjectReference"
+        }
+      }
+    },
+    "digestSubresult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "claimed",
+        "computed"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/cryptographyState"
+        },
+        "claimed": {
+          "$ref": "#/$defs/nullableHex32"
+        },
+        "computed": {
+          "$ref": "#/$defs/nullableHex32"
+        }
+      }
+    },
+    "algorithmSubresult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "cose_algorithm"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/cryptographyState"
+        },
+        "cose_algorithm": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "signatureSubresult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/cryptographyState"
+        }
+      }
+    },
+    "cryptographyDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "identifier",
+        "digest",
+        "algorithm",
+        "signature"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/cryptographyState"
+        },
+        "identifier": {
+          "$ref": "#/$defs/identifierSubresult"
+        },
+        "digest": {
+          "$ref": "#/$defs/digestSubresult"
+        },
+        "algorithm": {
+          "$ref": "#/$defs/algorithmSubresult"
+        },
+        "signature": {
+          "$ref": "#/$defs/signatureSubresult"
+        }
+      }
+    },
+    "semanticsDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "profile",
+        "unsupported_profiles",
+        "preserved_optional_extensions",
+        "rejected_critical_extensions"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "not_evaluated",
+            "invalid",
+            "unsupported",
+            "valid"
+          ]
+        },
+        "profile": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/versionedIdentifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unsupported_profiles": {
+          "$ref": "#/$defs/versionedIdentifierSet"
+        },
+        "preserved_optional_extensions": {
+          "$ref": "#/$defs/versionedIdentifierSet"
+        },
+        "rejected_critical_extensions": {
+          "$ref": "#/$defs/versionedIdentifierSet"
+        }
+      }
+    },
+    "observationDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "policy_reference",
+        "accepted_evidence_ids",
+        "rejected_evidence_ids"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "not_required",
+            "not_evaluated",
+            "unobserved",
+            "observed"
+          ]
+        },
+        "policy_reference": {
+          "$ref": "#/$defs/nullableSubjectReference"
+        },
+        "accepted_evidence_ids": {
+          "$ref": "#/$defs/typedReferenceSet"
+        },
+        "rejected_evidence_ids": {
+          "$ref": "#/$defs/typedReferenceSet"
+        }
+      }
+    },
+    "authorityScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "resource",
+        "constraints",
+        "profile",
+        "effective_time_basis",
+        "expires_at_ms"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$",
+          "maxLength": 96
+        },
+        "resource": {
+          "$ref": "#/$defs/nullableSubjectReference"
+        },
+        "constraints": {
+          "$ref": "#/$defs/stringSet"
+        },
+        "profile": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/versionedIdentifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effective_time_basis": {
+          "$ref": "#/$defs/nullableSubjectReference"
+        },
+        "expires_at_ms": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/uint53"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "authorityDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "scope"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "not_requested",
+            "not_evaluated",
+            "unverified",
+            "non_authoritative",
+            "authoritative_within_scope"
+          ]
+        },
+        "scope": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/authorityScope"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "authoritative_within_scope"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scope": {
+                "$ref": "#/$defs/authorityScope"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "computedIdentifiers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "identity_id",
+        "key_id",
+        "key_fingerprint",
+        "blob_digest"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/nullableHex32"
+        },
+        "identity_id": {
+          "$ref": "#/$defs/nullableHex32"
+        },
+        "key_id": {
+          "$ref": "#/$defs/nullableHex32"
+        },
+        "key_fingerprint": {
+          "$ref": "#/$defs/nullableHex32"
+        },
+        "blob_digest": {
+          "$ref": "#/$defs/nullableHex32"
+        }
+      }
+    },
+    "rootSigningKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key_id",
+        "key_fingerprint",
+        "canonical_descriptor_hex",
+        "genesis_event_id",
+        "head_event_ids"
+      ],
+      "properties": {
+        "key_id": {
+          "$ref": "#/$defs/hex32"
+        },
+        "key_fingerprint": {
+          "$ref": "#/$defs/hex32"
+        },
+        "canonical_descriptor_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{84}$"
+        },
+        "genesis_event_id": {
+          "$ref": "#/$defs/hex32"
+        },
+        "head_event_ids": {
+          "$ref": "#/$defs/hex32Set"
+        }
+      }
+    },
+    "delegatedSigningKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key_id",
+        "key_fingerprint",
+        "canonical_descriptor_hex",
+        "permitted_event_kinds",
+        "scope",
+        "expires_at_ms",
+        "parent_root_key_id",
+        "delegation_event_id",
+        "device_event_authority"
+      ],
+      "properties": {
+        "key_id": {
+          "$ref": "#/$defs/hex32"
+        },
+        "key_fingerprint": {
+          "$ref": "#/$defs/hex32"
+        },
+        "canonical_descriptor_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{84}$"
+        },
+        "permitted_event_kinds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+            "minLength": 3,
+            "maxLength": 64,
+            "not": {
+              "enum": [
+                "identity.genesis",
+                "key.delegate",
+                "key.revoke",
+                "key.rotate",
+                "identity.retire"
+              ]
+            }
+          },
+          "x-ion-sorted": "ascending-ascii"
+        },
+        "scope": {
+          "$ref": "#/$defs/nullableHex32"
+        },
+        "expires_at_ms": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/uint53"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_root_key_id": {
+          "$ref": "#/$defs/hex32"
+        },
+        "delegation_event_id": {
+          "$ref": "#/$defs/hex32"
+        },
+        "device_event_authority": {
+          "const": "not_evaluated"
+        }
+      }
+    },
+    "rejectedSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "primary_verdict"
+      ],
+      "properties": {
+        "subject": {
+          "$ref": "#/$defs/subjectReference"
+        },
+        "primary_verdict": {
+          "$ref": "#/$defs/primaryVerdict"
+        }
+      }
+    },
+    "preservedUnsupportedSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "profiles",
+        "extensions"
+      ],
+      "properties": {
+        "subject": {
+          "$ref": "#/$defs/subjectReference"
+        },
+        "profiles": {
+          "$ref": "#/$defs/versionedIdentifierSet"
+        },
+        "extensions": {
+          "$ref": "#/$defs/versionedIdentifierSet"
+        }
+      }
+    },
+    "signerHeads": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key_id",
+        "head_event_ids"
+      ],
+      "properties": {
+        "key_id": {
+          "$ref": "#/$defs/hex32"
+        },
+        "head_event_ids": {
+          "$ref": "#/$defs/hex32Set"
+        }
+      }
+    },
+    "competingHeads": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key_id",
+        "head_event_ids"
+      ],
+      "properties": {
+        "key_id": {
+          "$ref": "#/$defs/hex32"
+        },
+        "head_event_ids": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/hex32"
+          },
+          "x-ion-sorted": "ascending-bytewise"
+        }
+      }
+    },
+    "stateProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted_event_ids",
+        "rejected_subjects",
+        "preserved_unsupported_subjects",
+        "identity_id",
+        "genesis_event_id",
+        "root_signing_keys",
+        "delegated_signing_keys",
+        "revoked_signing_key_ids",
+        "known_signer_heads",
+        "competing_heads",
+        "unresolved_dependencies",
+        "device_event_authority"
+      ],
+      "properties": {
+        "accepted_event_ids": {
+          "$ref": "#/$defs/hex32Set"
+        },
+        "rejected_subjects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/rejectedSubject"
+          },
+          "x-ion-sorted-by": [
+            "subject"
+          ]
+        },
+        "preserved_unsupported_subjects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/preservedUnsupportedSubject"
+          },
+          "x-ion-sorted-by": [
+            "subject"
+          ]
+        },
+        "identity_id": {
+          "$ref": "#/$defs/nullableHex32"
+        },
+        "genesis_event_id": {
+          "$ref": "#/$defs/nullableHex32"
+        },
+        "root_signing_keys": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/rootSigningKey"
+          },
+          "x-ion-sorted-by": [
+            "key_id"
+          ]
+        },
+        "delegated_signing_keys": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/delegatedSigningKey"
+          },
+          "x-ion-sorted-by": [
+            "key_id"
+          ]
+        },
+        "revoked_signing_key_ids": {
+          "$ref": "#/$defs/hex32Set"
+        },
+        "known_signer_heads": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/signerHeads"
+          },
+          "x-ion-sorted-by": [
+            "key_id"
+          ]
+        },
+        "competing_heads": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/competingHeads"
+          },
+          "x-ion-sorted-by": [
+            "key_id"
+          ]
+        },
+        "unresolved_dependencies": {
+          "$ref": "#/$defs/typedReferenceSet"
+        },
+        "device_event_authority": {
+          "const": "not_evaluated"
+        }
+      }
+    },
+    "stateDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "projection"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "not_evaluated",
+            "incomplete",
+            "reconstructed",
+            "conflicting"
+          ]
+        },
+        "projection": {
+          "$ref": "#/$defs/stateProjection"
+        }
+      }
+    },
+    "evidenceSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_view_id",
+        "supplied_reference_ids",
+        "missing_reference_ids",
+        "unverified_reference_ids",
+        "complete_for_requested_operation"
+      ],
+      "properties": {
+        "evidence_view_id": {
+          "$ref": "#/$defs/evidenceViewId"
+        },
+        "supplied_reference_ids": {
+          "$ref": "#/$defs/typedReferenceSet"
+        },
+        "missing_reference_ids": {
+          "$ref": "#/$defs/typedReferenceSet"
+        },
+        "unverified_reference_ids": {
+          "$ref": "#/$defs/typedReferenceSet"
+        },
+        "complete_for_requested_operation": {
+          "type": "boolean"
+        }
+      }
+    },
+    "hex32Set": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/hex32"
+      },
+      "x-ion-sorted": "ascending-bytewise"
+    },
+    "typedReferenceSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/typedReference"
+      },
+      "x-ion-sorted-by": [
+        "type",
+        "hex"
+      ]
+    },
+    "versionedIdentifierSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/versionedIdentifier"
+      },
+      "x-ion-sorted-by": [
+        "id",
+        "major",
+        "minor"
+      ]
+    },
+    "stringSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "x-ion-sorted": "ascending-unicode-scalar"
+    }
+  }
+}

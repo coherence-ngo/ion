@@ -1,0 +1,15 @@
+[package]
+name = "ion-custody"
+description = "Proposed bounded custody, audit, and repair reference for Ion Core Gate 8"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+ed25519-dalek.workspace = true
+hex.workspace = true
+minicbor = { workspace = true, features = ["alloc"] }
+serde = { workspace = true, features = ["derive"] }
+sha2.workspace = true
+thiserror.workspace = true

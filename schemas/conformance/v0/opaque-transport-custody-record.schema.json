@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "opaque-transport-custody-record.schema.json",
+  "title": "Ion Gate 1 opaque transport custody record",
+  "description": "Closed pre-invocation evidence binding one exact canonical opaque request to the exact staged object bytes and paths visible to a semantic role. It contains no stable fixture identity, corpus membership, expected answer, or collector mapping. Declarations and timestamps are auditable assertions; schema validation alone does not prove CSPRNG quality, filesystem custody, process isolation, read-only enforcement, or absence of an undisclosed side channel.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "gate_id",
+    "role_id",
+    "run_id",
+    "sealed_request",
+    "staged_run_root",
+    "prepared_at",
+    "case_count",
+    "object_count",
+    "aggregate_object_byte_length",
+    "cases",
+    "custody_declarations",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.1-dev"
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{2,255}$"
+    },
+    "gate_id": {
+      "const": "ION-G1"
+    },
+    "role_id": {
+      "$ref": "role-claim.schema.json#/properties/role_id"
+    },
+    "run_id": {
+      "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+    },
+    "sealed_request": {
+      "$ref": "#/$defs/sealedRequest"
+    },
+    "staged_run_root": {
+      "$ref": "#/$defs/stagedRoot"
+    },
+    "prepared_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "case_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 85
+    },
+    "object_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 90200
+    },
+    "aggregate_object_byte_length": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1476395096
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 85,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/caseCustody"
+      },
+      "x-ion-unique-by": [
+        "run_case_key"
+      ],
+      "description": "Order exactly preserves the randomly permuted role-run request; it is not sorted into a stable corpus order."
+    },
+    "custody_declarations": {
+      "$ref": "#/$defs/custodyDeclarations"
+    },
+    "limitations": {
+      "$ref": "#/$defs/limitationSet"
+    }
+  },
+  "$defs": {
+    "absolutePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^[^\\u0000]+$",
+      "description": "Runtime validation requires an absolute, lexically normal path."
+    },
+    "sealedRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "byte_length",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        }
+      }
+    },
+    "stagedRoot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invoked_path",
+        "resolved_path"
+      ],
+      "properties": {
+        "invoked_path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "resolved_path": {
+          "$ref": "#/$defs/absolutePath"
+        }
+      }
+    },
+    "evidenceViewId": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "hex"
+      ],
+      "properties": {
+        "type": {
+          "const": "evidence_view_id"
+        },
+        "hex": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        }
+      }
+    },
+    "transportObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transport_object_key",
+        "transport_path",
+        "staged_path",
+        "input_label",
+        "media_type",
+        "byte_length",
+        "sha256"
+      ],
+      "properties": {
+        "transport_object_key": {
+          "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+        },
+        "transport_path": {
+          "$ref": "role-run-request.schema.json#/$defs/inputObject/properties/transport_path"
+        },
+        "staged_path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "input_label": {
+          "$ref": "role-run-request.schema.json#/$defs/genericInputLabel"
+        },
+        "media_type": {
+          "const": "application/octet-stream"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        },
+        "sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        }
+      }
+    },
+    "caseCustody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_case_key",
+        "verification_request_label",
+        "evidence_view_id",
+        "object_count",
+        "aggregate_object_byte_length",
+        "objects"
+      ],
+      "properties": {
+        "run_case_key": {
+          "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+        },
+        "verification_request_label": {
+          "$ref": "role-run-request.schema.json#/$defs/genericRequestLabel"
+        },
+        "evidence_view_id": {
+          "$ref": "#/$defs/evidenceViewId"
+        },
+        "object_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1025
+        },
+        "aggregate_object_byte_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777217
+        },
+        "objects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1025,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/transportObject"
+          },
+          "x-ion-unique-by": [
+            "transport_object_key",
+            "transport_path",
+            "staged_path",
+            "input_label"
+          ],
+          "description": "Order exactly preserves the enclosing request's input_objects order."
+        }
+      }
+    },
+    "custodyDeclarations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prepared_before_semantic_invocation",
+        "sealed_request_bytes_verified",
+        "staged_object_bytes_verified",
+        "object_paths_derived_from_opaque_transport_keys",
+        "opaque_run_root_inventory_exact",
+        "stable_case_identity_available_to_semantic_path",
+        "answer_material_available_to_semantic_path",
+        "collector_mapping_available_to_semantic_path",
+        "staged_root_read_only_for_semantic_process",
+        "semantic_process_network_access",
+        "synthetic_test_data_only"
+      ],
+      "properties": {
+        "prepared_before_semantic_invocation": {
+          "const": true
+        },
+        "sealed_request_bytes_verified": {
+          "const": true
+        },
+        "staged_object_bytes_verified": {
+          "const": true
+        },
+        "object_paths_derived_from_opaque_transport_keys": {
+          "const": true
+        },
+        "opaque_run_root_inventory_exact": {
+          "const": true,
+          "description": "The opaque run root contains exactly its objects directory and the declared object leaves; the sealed request and executable are outside this root."
+        },
+        "stable_case_identity_available_to_semantic_path": {
+          "const": false
+        },
+        "answer_material_available_to_semantic_path": {
+          "const": false
+        },
+        "collector_mapping_available_to_semantic_path": {
+          "const": false
+        },
+        "staged_root_read_only_for_semantic_process": {
+          "const": true
+        },
+        "semantic_process_network_access": {
+          "const": false
+        },
+        "synthetic_test_data_only": {
+          "const": true
+        }
+      }
+    },
+    "limitationSet": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "controller_declarations_are_not_independent_proof",
+          "filesystem_inventory_is_not_descriptor_relative",
+          "object_digests_can_correlate_public_test_inputs",
+          "path_custody_is_not_descriptor_relative",
+          "same_project_execution_is_not_independent_verification",
+          "sandbox_enforcement_is_bound_separately",
+          "timestamp_is_controller_asserted"
+        ]
+      },
+      "x-ion-sorted": true
+    }
+  }
+}

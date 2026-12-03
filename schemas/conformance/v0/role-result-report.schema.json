@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "role-result-report.schema.json",
+  "title": "Ion Gate 1 role result report",
+  "description": "One role's post-collection report for a named corpus manifest. A neutral collector creates it only after sealing the opaque semantic response, capturing its digest, and releasing the separately held opaque-key mapping. Expected answers remain absent from its result rows.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "gate_id",
+    "role_id",
+    "run_id",
+    "fixture_set_id",
+    "fixture_manifest_digest",
+    "taxonomy_version",
+    "executable_fixture_count",
+    "bound_fixture_count",
+    "bound_corpus_complete",
+    "outcome_coverage_complete",
+    "execution_success",
+    "expected_results_supplied_to_semantic_path",
+    "answer_isolation_evidence",
+    "result_count",
+    "results",
+    "skipped_fixture_ids",
+    "crashed_fixture_ids",
+    "timed_out_fixture_ids",
+    "nondeterministic_fixture_ids",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.1-dev"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{2,255}$"
+    },
+    "gate_id": {
+      "const": "ION-G1"
+    },
+    "role_id": {
+      "$ref": "role-claim.schema.json#/properties/role_id"
+    },
+    "run_id": {
+      "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+    },
+    "fixture_set_id": {
+      "$ref": "corpus-manifest.schema.json#/properties/fixture_set_id"
+    },
+    "fixture_manifest_digest": {
+      "$ref": "verification-result.schema.json#/$defs/hex32"
+    },
+    "taxonomy_version": {
+      "const": "0.0.1-dev"
+    },
+    "executable_fixture_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 92,
+      "description": "Executable Gate 1 fixtures recorded in the referenced corpus at run time. The current catalog pins 85 executable cases after the executed D-series reclassification; historical runs legitimately recorded the corpus counts of their own eras and are bound by corpus_manifest_sha256."
+    },
+    "bound_fixture_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 85,
+      "description": "Exact number of fixtures in the bound corpus/run membership. Runtime validation derives this from the collector transcript and corpus manifest."
+    },
+    "bound_corpus_complete": {
+      "type": "boolean"
+    },
+    "outcome_coverage_complete": {
+      "const": true,
+      "description": "Every bound fixture has exactly one disjoint result or execution-failure outcome. This does not imply execution success."
+    },
+    "execution_success": {
+      "type": "boolean",
+      "description": "True exactly when every bound fixture produced an actual result and every execution-failure set is empty. Semantic rejection fixtures may still be successful executions."
+    },
+    "expected_results_supplied_to_semantic_path": {
+      "const": false,
+      "description": "Collector declaration only. This boolean is not proof of process isolation; the linked opaque request, sealed response, mapping record, custody evidence, and runtime checks are required."
+    },
+    "answer_isolation_evidence": {
+      "$ref": "#/$defs/answerIsolationEvidence"
+    },
+    "result_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 85,
+      "description": "MUST equal results.length; runtime validation enforces the cross-field equality."
+    },
+    "results": {
+      "type": "array",
+      "maxItems": 85,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/roleFixtureResult"
+      },
+      "x-ion-sorted-by": [
+        "fixture_id",
+        "fixture_version"
+      ],
+      "x-ion-unique-by": [
+        "fixture_id"
+      ],
+      "description": "At most one result per active corpus fixture ID; the version must match the corpus entry during neutral comparison."
+    },
+    "skipped_fixture_ids": {
+      "$ref": "#/$defs/fixtureIdSet"
+    },
+    "crashed_fixture_ids": {
+      "$ref": "#/$defs/fixtureIdSet"
+    },
+    "timed_out_fixture_ids": {
+      "$ref": "#/$defs/fixtureIdSet"
+    },
+    "nondeterministic_fixture_ids": {
+      "$ref": "#/$defs/fixtureIdSet"
+    },
+    "limitations": {
+      "$ref": "verification-result.schema.json#/$defs/stringSet"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "bound_corpus_complete": {
+            "const": true
+          }
+        },
+        "required": [
+          "bound_corpus_complete"
+        ]
+      },
+      "then": {
+        "properties": {
+          "bound_fixture_count": {
+            "const": 85
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "execution_success": {
+            "const": true
+          }
+        },
+        "required": [
+          "execution_success"
+        ]
+      },
+      "then": {
+        "properties": {
+          "skipped_fixture_ids": {
+            "maxItems": 0
+          },
+          "crashed_fixture_ids": {
+            "maxItems": 0
+          },
+          "timed_out_fixture_ids": {
+            "maxItems": 0
+          },
+          "nondeterministic_fixture_ids": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "answerIsolationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sealed_run_request_sha256",
+        "sealed_run_response_sha256",
+        "collector_mapping_record_sha256",
+        "collector_verified_request_digest",
+        "response_digest_captured_before_mapping_release"
+      ],
+      "properties": {
+        "sealed_run_request_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32",
+          "description": "SHA-256 of the exact opaque role-run-request bytes supplied to the semantic process."
+        },
+        "sealed_run_response_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32",
+          "description": "SHA-256 captured from the exact opaque role-run-response bytes before the collector mapping was released."
+        },
+        "collector_mapping_record_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32",
+          "description": "SHA-256 of the exact separately held record mapping opaque run keys to corpus fixture identity and input bindings."
+        },
+        "collector_verified_request_digest": {
+          "const": true,
+          "description": "The neutral collector verified that role-run-response.sealed_request_sha256 equals sealed_run_request_sha256."
+        },
+        "response_digest_captured_before_mapping_release": {
+          "const": true,
+          "description": "Auditable collector declaration. Schema validation alone cannot prove the timing or custody claim."
+        }
+      }
+    },
+    "fixtureIdSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "fixture-manifest.schema.json#/properties/fixture_id"
+      },
+      "x-ion-sorted": "ascending-ascii"
+    },
+    "roleFixtureResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixture_id",
+        "fixture_version",
+        "input_files",
+        "actual"
+      ],
+      "properties": {
+        "fixture_id": {
+          "$ref": "fixture-manifest.schema.json#/properties/fixture_id"
+        },
+        "fixture_version": {
+          "$ref": "fixture-manifest.schema.json#/properties/fixture_version"
+        },
+        "input_files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1025,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "fixture-manifest.schema.json#/$defs/inputFile"
+          },
+          "x-ion-sorted-by": [
+            "path"
+          ],
+          "x-ion-unique-by": [
+            "path"
+          ],
+          "x-ion-aggregate-byte-length-maximum": 16777217
+        },
+        "actual": {
+          "$ref": "verification-result.schema.json"
+        }
+      }
+    }
+  }
+}

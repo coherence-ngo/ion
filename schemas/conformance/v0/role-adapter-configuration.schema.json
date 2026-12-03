@@ -1,0 +1,666 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "role-adapter-configuration.schema.json",
+  "title": "Ion Gate 1 role adapter configuration",
+  "description": "Closed controller evidence for the exact executable, launch vector, environment, request delivery, sandbox, resource bounds, and source/build identity selected before a Gate 1 role invocation. Digests and declarations are auditable bindings; schema validation alone does not prove filesystem identity, build reproducibility, sandbox enforcement, source cleanliness, or truthful capture.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "configuration_id",
+    "gate_id",
+    "role_id",
+    "adapter_id",
+    "executable",
+    "launch",
+    "limits",
+    "source",
+    "build",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.1-dev"
+    },
+    "configuration_id": {
+      "$ref": "#/$defs/evidenceId"
+    },
+    "gate_id": {
+      "const": "ION-G1"
+    },
+    "role_id": {
+      "$ref": "role-claim.schema.json#/properties/role_id"
+    },
+    "adapter_id": {
+      "$ref": "role-run-attempt.schema.json#/$defs/adapterBinding/properties/adapter_id"
+    },
+    "executable": {
+      "$ref": "#/$defs/executableArtifact"
+    },
+    "launch": {
+      "$ref": "#/$defs/launchConfiguration"
+    },
+    "limits": {
+      "$ref": "#/$defs/executionLimits"
+    },
+    "source": {
+      "$ref": "#/$defs/sourceIdentity"
+    },
+    "build": {
+      "$ref": "#/$defs/buildIdentity"
+    },
+    "limitations": {
+      "$ref": "#/$defs/limitationSet"
+    }
+  },
+  "$defs": {
+    "evidenceId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{2,255}$"
+    },
+    "absolutePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^[^\\u0000]+$",
+      "description": "Runtime validation requires an absolute, lexically normal path. A recorded resolved_path is supplied by the controller after symlink resolution."
+    },
+    "argument": {
+      "type": "string",
+      "maxLength": 4096,
+      "pattern": "^[^\\u0000]*$"
+    },
+    "argumentVector": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/argument"
+      },
+      "description": "The complete argument vector as observed by the launched process, including argv[0]. Order and repeated arguments are significant."
+    },
+    "environmentEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "value"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 32768,
+          "pattern": "^[^\\u0000]*$"
+        }
+      }
+    },
+    "environment": {
+      "type": "array",
+      "maxItems": 512,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/environmentEntry"
+      },
+      "x-ion-sorted-by": [
+        "name"
+      ],
+      "x-ion-unique-by": [
+        "name"
+      ],
+      "description": "The complete environment supplied to the process. Runtime validation uses Unicode scalar ordering and unique names."
+    },
+    "fileArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invoked_path",
+        "resolved_path",
+        "byte_length",
+        "sha256"
+      ],
+      "properties": {
+        "invoked_path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "resolved_path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        },
+        "sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        }
+      }
+    },
+    "executableArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "invoked_path",
+        "resolved_path",
+        "byte_length",
+        "sha256"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "native-executable",
+            "wasm-module",
+            "javascript-entrypoint"
+          ]
+        },
+        "invoked_path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "resolved_path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        },
+        "sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        }
+      }
+    },
+    "nullableFileArtifact": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/fileArtifact"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "profileArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delivery",
+        "content_byte_length",
+        "content_sha256",
+        "preserved_path"
+      ],
+      "properties": {
+        "delivery": {
+          "const": "inline-argument"
+        },
+        "content_byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "content_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "preserved_path": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/absolutePath"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Optional evidence-storage path only. The launcher receives the exact profile text inline and does not read this path."
+        }
+      }
+    },
+    "nullableProfileArtifact": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/profileArtifact"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nullableIndex": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "requestDelivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "path",
+        "argv_index"
+      ],
+      "properties": {
+        "mode": {
+          "const": "argv-file"
+        },
+        "path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "argv_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 255
+        }
+      }
+    },
+    "sandboxConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mechanism",
+        "applied",
+        "launcher",
+        "profile",
+        "adapter_argv_index",
+        "profile_argv_index"
+      ],
+      "properties": {
+        "mechanism": {
+          "enum": [
+            "darwin-sandbox-profile",
+            "external-sandbox",
+            "process-boundary-only",
+            "unavailable"
+          ]
+        },
+        "applied": {
+          "type": "boolean"
+        },
+        "launcher": {
+          "$ref": "#/$defs/nullableFileArtifact"
+        },
+        "profile": {
+          "$ref": "#/$defs/nullableProfileArtifact"
+        },
+        "adapter_argv_index": {
+          "$ref": "#/$defs/nullableIndex"
+        },
+        "profile_argv_index": {
+          "$ref": "#/$defs/nullableIndex"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mechanism": {
+                "enum": [
+                  "darwin-sandbox-profile",
+                  "external-sandbox"
+                ]
+              }
+            },
+            "required": [
+              "mechanism"
+            ]
+          },
+          "then": {
+            "properties": {
+              "applied": {
+                "const": true
+              },
+              "launcher": {
+                "$ref": "#/$defs/fileArtifact"
+              },
+              "profile": {
+                "$ref": "#/$defs/profileArtifact"
+              },
+              "adapter_argv_index": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 255
+              },
+              "profile_argv_index": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 255
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "applied": {
+                "const": false
+              },
+              "launcher": {
+                "type": "null"
+              },
+              "profile": {
+                "type": "null"
+              },
+              "adapter_argv_index": {
+                "type": "null"
+              },
+              "profile_argv_index": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "launchConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spawn_executable_path",
+        "argv",
+        "environment",
+        "environment_secret_material_present",
+        "working_directory",
+        "request_delivery",
+        "transport_root_delivery",
+        "sandbox"
+      ],
+      "properties": {
+        "spawn_executable_path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "argv": {
+          "$ref": "#/$defs/argumentVector"
+        },
+        "environment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/environment"
+            },
+            {
+              "items": {
+                "properties": {
+                  "name": {
+                    "enum": [
+                      "LANG",
+                      "LC_ALL",
+                      "PATH",
+                      "TZ"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "environment_secret_material_present": {
+          "const": false,
+          "description": "The exact minimal launch environment contains no credential, key, token, private plaintext, or other secret material. This remains a controller declaration, not standalone proof."
+        },
+        "working_directory": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "request_delivery": {
+          "$ref": "#/$defs/requestDelivery"
+        },
+        "transport_root_delivery": {
+          "$ref": "#/$defs/transportRootDelivery"
+        },
+        "sandbox": {
+          "$ref": "#/$defs/sandboxConfiguration"
+        }
+      }
+    },
+    "transportRootDelivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "argv_index"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/absolutePath",
+          "description": "Exact opaque transport/custody root supplied to the semantic process. Runtime validation also binds it to an independently captured root."
+        },
+        "argv_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 255
+        }
+      }
+    },
+    "executionLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maximum_invocations",
+        "invocation_timeout_ms",
+        "termination_grace_ms",
+        "maximum_attempt_duration_ms",
+        "maximum_request_bytes",
+        "maximum_input_objects_per_case",
+        "maximum_aggregate_input_bytes_per_case",
+        "maximum_stdout_bytes",
+        "maximum_stderr_bytes"
+      ],
+      "properties": {
+        "maximum_invocations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "invocation_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600000
+        },
+        "termination_grace_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "maximum_attempt_duration_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000000
+        },
+        "maximum_request_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "maximum_input_objects_per_case": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1025
+        },
+        "maximum_aggregate_input_bytes_per_case": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777217
+        },
+        "maximum_stdout_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "maximum_stderr_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        }
+      }
+    },
+    "sourceIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository_path",
+        "revision",
+        "tree_sha256",
+        "tree_clean"
+      ],
+      "properties": {
+        "repository_path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\u0000]+$"
+        },
+        "tree_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "tree_clean": {
+          "type": "boolean"
+        }
+      }
+    },
+    "toolchainIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "target",
+        "feature_set"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\u0000]+$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[^\\u0000]+$"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\u0000]+$"
+        },
+        "feature_set": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000]+$"
+          },
+          "x-ion-sorted": true
+        }
+      }
+    },
+    "buildIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command_argv",
+        "working_directory",
+        "environment",
+        "environment_secret_material_present",
+        "toolchain",
+        "dependency_lock",
+        "completed_at",
+        "output_byte_length",
+        "output_sha256"
+      ],
+      "properties": {
+        "command_argv": {
+          "$ref": "#/$defs/argumentVector"
+        },
+        "working_directory": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "environment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/environment"
+            },
+            {
+              "items": {
+                "properties": {
+                  "name": {
+                    "enum": [
+                      "CARGO_HOME",
+                      "CARGO_INCREMENTAL",
+                      "LANG",
+                      "LC_ALL",
+                      "MACOSX_DEPLOYMENT_TARGET",
+                      "NODE_ENV",
+                      "PATH",
+                      "PNPM_HOME",
+                      "RUSTFLAGS",
+                      "RUSTUP_HOME",
+                      "SDKROOT",
+                      "SOURCE_DATE_EPOCH",
+                      "TZ"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "environment_secret_material_present": {
+          "const": false,
+          "description": "The recorded build environment contains no credential, key, token, private plaintext, or other secret material."
+        },
+        "toolchain": {
+          "$ref": "#/$defs/toolchainIdentity"
+        },
+        "dependency_lock": {
+          "$ref": "#/$defs/fileArtifact"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "output_byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        },
+        "output_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        }
+      }
+    },
+    "limitationSet": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "configuration_declarations_are_not_standalone_proof",
+          "filesystem_path_identity_not_descriptor_relative",
+          "path_custody_is_not_descriptor_relative",
+          "process_boundary_only_is_not_os_sandbox",
+          "same_project_execution_is_not_independent_verification",
+          "same_project_preflight_is_not_independent_verification",
+          "sandbox_exec_is_deprecated_and_development_only",
+          "source_and_build_reproducibility_not_independently_verified",
+          "source_tree_dirty"
+        ]
+      },
+      "x-ion-sorted": true
+    }
+  }
+}

@@ -1,0 +1,984 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "role-run-attempt.schema.json",
+  "title": "Ion Gate 1 role-run attempt evidence",
+  "description": "Closed controller-produced pre-mapping evidence for bounded execution and deterministic repetition of one exact opaque role-run request. A durable_success binds a selected response only after repeated byte-identical schema-and-runtime-valid responses. Terminal, invalid, limited, incomplete, and nondeterministic histories preserve every invocation honestly and select no response. Declarations and timestamps remain auditable evidence, not standalone proof of CSPRNG quality, process isolation, or sandbox enforcement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "attempt_id",
+    "gate_id",
+    "role_id",
+    "run_id",
+    "fixture_set_id",
+    "bound_fixture_count",
+    "corpus_manifest_sha256",
+    "adapter_binding",
+    "sealed_request_sha256",
+    "transport_custody_sha256",
+    "randomization",
+    "isolation",
+    "limits",
+    "started_at",
+    "finished_at",
+    "invocation_count",
+    "invocations",
+    "selected_response_sha256",
+    "selected_response_byte_length",
+    "deterministic_repetition_observed",
+    "collector_mapping_available_before_response_digest",
+    "attempt_outcome"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.1-dev"
+    },
+    "attempt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{2,255}$"
+    },
+    "gate_id": {
+      "const": "ION-G1"
+    },
+    "role_id": {
+      "$ref": "role-claim.schema.json#/properties/role_id"
+    },
+    "run_id": {
+      "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+    },
+    "fixture_set_id": {
+      "$ref": "corpus-manifest.schema.json#/properties/fixture_set_id"
+    },
+    "bound_fixture_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 85
+    },
+    "corpus_manifest_sha256": {
+      "$ref": "verification-result.schema.json#/$defs/hex32",
+      "description": "SHA-256 of the exact corpus-manifest bytes used to construct the opaque request."
+    },
+    "adapter_binding": {
+      "$ref": "#/$defs/adapterBinding"
+    },
+    "sealed_request_sha256": {
+      "$ref": "verification-result.schema.json#/$defs/hex32",
+      "description": "SHA-256 of the exact role-run-request bytes supplied to every invocation."
+    },
+    "transport_custody_sha256": {
+      "$ref": "verification-result.schema.json#/$defs/hex32",
+      "description": "SHA-256 of the exact canonical pre-invocation opaque-transport-custody record binding the staged bytes visible to the semantic process."
+    },
+    "randomization": {
+      "$ref": "#/$defs/randomizationEvidence"
+    },
+    "isolation": {
+      "$ref": "#/$defs/isolationEvidence"
+    },
+    "limits": {
+      "$ref": "#/$defs/attemptLimits"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "invocation_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "MUST equal invocations.length and remain within limits.maximum_invocations."
+    },
+    "invocations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/invocation"
+      },
+      "x-ion-sorted-by": [
+        "invocation_index"
+      ],
+      "x-ion-unique-by": [
+        "invocation_index"
+      ]
+    },
+    "selected_response_sha256": {
+      "$ref": "#/$defs/nullableHex32",
+      "description": "Non-null only for durable_success, where it equals every repeated response digest."
+    },
+    "selected_response_byte_length": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deterministic_repetition_observed": {
+      "type": "boolean"
+    },
+    "collector_mapping_available_before_response_digest": {
+      "const": false,
+      "description": "The fixture mapping remained unavailable to the semantic path through response capture. For a failed attempt this remains false through terminal attempt capture."
+    },
+    "attempt_outcome": {
+      "enum": [
+        "durable_success",
+        "terminal_failure",
+        "nondeterministic_response",
+        "repetition_incomplete"
+      ],
+      "description": "Runtime-derived from the complete bounded invocation set; it is never accepted as an unverified caller assertion."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "attempt_outcome": {
+            "const": "durable_success"
+          }
+        },
+        "required": [
+          "attempt_outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "invocation_count": {
+            "minimum": 2
+          },
+          "invocations": {
+            "minItems": 2,
+            "items": {
+              "properties": {
+                "invocation_outcome": {
+                  "const": "valid_response"
+                },
+                "exit_code": {
+                  "const": 0
+                },
+                "signal": {
+                  "type": "null"
+                },
+                "response_sha256": {
+                  "$ref": "verification-result.schema.json#/$defs/hex32"
+                },
+                "response_byte_length": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 67108864
+                }
+              }
+            }
+          },
+          "selected_response_sha256": {
+            "$ref": "verification-result.schema.json#/$defs/hex32"
+          },
+          "selected_response_byte_length": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 67108864
+          },
+          "deterministic_repetition_observed": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "attempt_outcome": {
+            "const": "terminal_failure"
+          }
+        },
+        "required": [
+          "attempt_outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "invocations": {
+            "contains": {
+              "properties": {
+                "invocation_outcome": {
+                  "enum": [
+                    "invalid_response",
+                    "no_response_exit",
+                    "no_response_signal",
+                    "timed_out",
+                    "spawn_failed",
+                    "output_limit_exceeded"
+                  ]
+                }
+              },
+              "required": [
+                "invocation_outcome"
+              ]
+            },
+            "minContains": 1,
+            "maxContains": 1
+          },
+          "selected_response_sha256": {
+            "type": "null"
+          },
+          "selected_response_byte_length": {
+            "type": "null"
+          },
+          "deterministic_repetition_observed": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "attempt_outcome": {
+            "const": "nondeterministic_response"
+          }
+        },
+        "required": [
+          "attempt_outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "invocations": {
+            "minItems": 2,
+            "contains": {
+              "properties": {
+                "invocation_outcome": {
+                  "const": "valid_response"
+                }
+              },
+              "required": [
+                "invocation_outcome"
+              ]
+            },
+            "minContains": 2
+          },
+          "selected_response_sha256": {
+            "type": "null"
+          },
+          "selected_response_byte_length": {
+            "type": "null"
+          },
+          "deterministic_repetition_observed": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "attempt_outcome": {
+            "const": "repetition_incomplete"
+          }
+        },
+        "required": [
+          "attempt_outcome"
+        ]
+      },
+      "then": {
+        "properties": {
+          "invocation_count": {
+            "const": 1
+          },
+          "invocations": {
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "properties": {
+                "invocation_outcome": {
+                  "const": "valid_response"
+                }
+              }
+            }
+          },
+          "selected_response_sha256": {
+            "type": "null"
+          },
+          "selected_response_byte_length": {
+            "type": "null"
+          },
+          "deterministic_repetition_observed": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "attempt_outcome": {
+            "const": "durable_success"
+          },
+          "isolation": {
+            "properties": {
+              "platform": {
+                "const": "darwin"
+              }
+            },
+            "required": [
+              "platform"
+            ]
+          }
+        },
+        "required": [
+          "attempt_outcome",
+          "isolation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "isolation": {
+            "properties": {
+              "mechanism": {
+                "const": "darwin-sandbox-profile"
+              },
+              "darwin_sandbox_mechanism_applied": {
+                "const": true
+              },
+              "darwin_sandbox_probe_passed": {
+                "const": true
+              },
+              "darwin_sandbox_probe_executed": {
+                "const": true
+              },
+              "darwin_sandbox_profile_sha256": {
+                "$ref": "verification-result.schema.json#/$defs/hex32"
+              },
+              "darwin_sandbox_probe_sha256": {
+                "$ref": "verification-result.schema.json#/$defs/hex32"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "absolutePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^[^\\u0000]+$",
+      "description": "Runtime requires an absolute, lexically normal path captured for the invocation."
+    },
+    "argumentVector": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "string",
+        "maxLength": 4096,
+        "pattern": "^[^\\u0000]*$"
+      },
+      "description": "The complete argument vector captured for this invocation, including argv[0]."
+    },
+    "environment": {
+      "type": "array",
+      "maxItems": 512,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 32768,
+            "pattern": "^[^\\u0000]*$"
+          }
+        }
+      },
+      "x-ion-sorted-by": [
+        "name"
+      ],
+      "x-ion-unique-by": [
+        "name"
+      ]
+    },
+    "nullableHex32": {
+      "oneOf": [
+        {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "adapterBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter_id",
+        "adapter_artifact_sha256",
+        "adapter_configuration_sha256"
+      ],
+      "properties": {
+        "adapter_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._/-]{2,127}$"
+        },
+        "adapter_artifact_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "adapter_configuration_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        }
+      }
+    },
+    "randomizationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id_fresh_csprng",
+        "case_keys_fresh_csprng",
+        "transport_keys_fresh_csprng",
+        "keys_derived_from_fixture_ids_or_digests",
+        "case_order_randomly_permuted"
+      ],
+      "properties": {
+        "run_id_fresh_csprng": {
+          "const": true
+        },
+        "case_keys_fresh_csprng": {
+          "const": true
+        },
+        "transport_keys_fresh_csprng": {
+          "const": true
+        },
+        "keys_derived_from_fixture_ids_or_digests": {
+          "const": false
+        },
+        "case_order_randomly_permuted": {
+          "const": true
+        }
+      }
+    },
+    "isolationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "mechanism",
+        "semantic_process_separate",
+        "fixture_metadata_available_to_semantic_path",
+        "expected_results_available_to_semantic_path",
+        "collector_mapping_available_to_semantic_path",
+        "darwin_sandbox_mechanism_applied",
+        "darwin_sandbox_probe_executed",
+        "darwin_sandbox_probe_passed",
+        "darwin_sandbox_profile_sha256",
+        "darwin_sandbox_probe_sha256"
+      ],
+      "properties": {
+        "platform": {
+          "enum": [
+            "darwin",
+            "linux",
+            "windows",
+            "other"
+          ]
+        },
+        "mechanism": {
+          "enum": [
+            "darwin-sandbox-profile",
+            "external-sandbox",
+            "process-boundary-only",
+            "unavailable"
+          ]
+        },
+        "semantic_process_separate": {
+          "const": true
+        },
+        "fixture_metadata_available_to_semantic_path": {
+          "const": false
+        },
+        "expected_results_available_to_semantic_path": {
+          "const": false
+        },
+        "collector_mapping_available_to_semantic_path": {
+          "const": false
+        },
+        "darwin_sandbox_mechanism_applied": {
+          "type": "boolean"
+        },
+        "darwin_sandbox_probe_executed": {
+          "type": "boolean"
+        },
+        "darwin_sandbox_probe_passed": {
+          "type": "boolean"
+        },
+        "darwin_sandbox_profile_sha256": {
+          "$ref": "#/$defs/nullableHex32"
+        },
+        "darwin_sandbox_probe_sha256": {
+          "$ref": "#/$defs/nullableHex32"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "darwin_sandbox_mechanism_applied": {
+                "const": true
+              }
+            },
+            "required": [
+              "darwin_sandbox_mechanism_applied"
+            ]
+          },
+          "then": {
+            "properties": {
+              "darwin_sandbox_profile_sha256": {
+                "$ref": "verification-result.schema.json#/$defs/hex32"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "darwin_sandbox_profile_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "darwin_sandbox_probe_executed": {
+                "const": true
+              }
+            },
+            "required": [
+              "darwin_sandbox_probe_executed"
+            ]
+          },
+          "then": {
+            "properties": {
+              "darwin_sandbox_probe_sha256": {
+                "$ref": "verification-result.schema.json#/$defs/hex32"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "darwin_sandbox_probe_passed": {
+                "const": false
+              },
+              "darwin_sandbox_probe_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "attemptLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maximum_invocations",
+        "invocation_timeout_ms",
+        "termination_grace_ms",
+        "maximum_attempt_duration_ms",
+        "maximum_stdout_bytes",
+        "maximum_stderr_bytes"
+      ],
+      "properties": {
+        "maximum_invocations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "invocation_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600000
+        },
+        "termination_grace_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000,
+          "description": "Bounded controller cleanup window after an invocation timeout. Only timed_out may consume it."
+        },
+        "maximum_attempt_duration_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 14400000
+        },
+        "maximum_stdout_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "maximum_stderr_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        }
+      }
+    },
+    "nullableExitCode": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nullableSignal": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,31}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invocation_index",
+        "started_at",
+        "finished_at",
+        "invocation_outcome",
+        "adapter_id",
+        "adapter_artifact_sha256",
+        "adapter_configuration_sha256",
+        "spawn_executable_path",
+        "argv",
+        "environment",
+        "working_directory",
+        "request_delivery_mode",
+        "request_delivery_path",
+        "transport_root_delivery_path",
+        "sealed_request_byte_length",
+        "sealed_request_sha256",
+        "exit_code",
+        "signal",
+        "response_sha256",
+        "response_byte_length",
+        "stdout_byte_length",
+        "stdout_sha256",
+        "stderr_byte_length",
+        "stderr_sha256"
+      ],
+      "properties": {
+        "invocation_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "invocation_outcome": {
+          "enum": [
+            "valid_response",
+            "invalid_response",
+            "no_response_exit",
+            "no_response_signal",
+            "timed_out",
+            "spawn_failed",
+            "output_limit_exceeded"
+          ]
+        },
+        "adapter_id": {
+          "$ref": "#/$defs/adapterBinding/properties/adapter_id",
+          "description": "Resolved adapter identity independently captured for this invocation; runtime requires equality with adapter_binding."
+        },
+        "adapter_artifact_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "adapter_configuration_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "spawn_executable_path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "argv": {
+          "$ref": "#/$defs/argumentVector"
+        },
+        "environment": {
+          "$ref": "#/$defs/environment"
+        },
+        "working_directory": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "request_delivery_mode": {
+          "const": "argv-file"
+        },
+        "request_delivery_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]+$"
+        },
+        "transport_root_delivery_path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "sealed_request_byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 67108864,
+          "description": "Exact byte length of the sealed request delivered to this invocation."
+        },
+        "sealed_request_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32",
+          "description": "SHA-256 of the exact request bytes delivered through request_delivery_mode; runtime requires the sealed request bytes."
+        },
+        "exit_code": {
+          "$ref": "#/$defs/nullableExitCode"
+        },
+        "signal": {
+          "$ref": "#/$defs/nullableSignal"
+        },
+        "response_sha256": {
+          "$ref": "#/$defs/nullableHex32"
+        },
+        "response_byte_length": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 67108864
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stdout_byte_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 67108864
+        },
+        "stdout_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "stderr_byte_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        },
+        "stderr_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "properties": {
+              "exit_code": {
+                "type": "integer"
+              },
+              "signal": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "exit_code",
+              "signal"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "invocation_outcome": {
+                "const": "valid_response"
+              }
+            },
+            "required": [
+              "invocation_outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 0
+              },
+              "signal": {
+                "type": "null"
+              },
+              "response_sha256": {
+                "$ref": "verification-result.schema.json#/$defs/hex32"
+              },
+              "response_byte_length": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 67108864
+              },
+              "stdout_byte_length": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 67108864
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "invocation_outcome": {
+                "enum": [
+                  "invalid_response",
+                  "no_response_exit",
+                  "no_response_signal",
+                  "timed_out",
+                  "spawn_failed",
+                  "output_limit_exceeded"
+                ]
+              }
+            },
+            "required": [
+              "invocation_outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "response_sha256": {
+                "type": "null"
+              },
+              "response_byte_length": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "invocation_outcome": {
+                "const": "invalid_response"
+              }
+            },
+            "required": [
+              "invocation_outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "const": 0
+              },
+              "signal": {
+                "type": "null"
+              },
+              "stdout_byte_length": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 67108864
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "invocation_outcome": {
+                "const": "no_response_exit"
+              }
+            },
+            "required": [
+              "invocation_outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              "signal": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "invocation_outcome": {
+                "const": "no_response_signal"
+              }
+            },
+            "required": [
+              "invocation_outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "type": "null"
+              },
+              "signal": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9]{1,31}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "invocation_outcome": {
+                "const": "spawn_failed"
+              }
+            },
+            "required": [
+              "invocation_outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "exit_code": {
+                "type": "null"
+              },
+              "signal": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

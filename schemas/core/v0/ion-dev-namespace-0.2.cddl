@@ -1,0 +1,87 @@
+; Ion founder-controlled namespace profile 0.2 — PROPOSED / UNRATIFIED.
+; Canonical prose: spec/profiles/ion-dev-namespace-0.2.md.
+; This is the permanent Ion wire envelope, not the private 0.1 component form.
+
+ion-dev-namespace-0-2-event = #6.18([
+  protected: h'A10127',
+  unprotected: {},
+  payload: (bstr .size (1..61440)) .cbor ion-dev-namespace-0-2-payload,
+  signature: bstr .size 64
+])
+
+ion-dev-namespace-0-2-payload = {
+  0  => [0, 0],
+  1  => ["ion.dev-namespace", 0, 2],
+  2  => ion-dev-namespace-0-2-kind,
+  3  => ion-dev-namespace-0-2-id,
+  4  => ion-dev-namespace-0-2-id,
+  5  => 0..9007199254740991,
+  6  => ion-dev-namespace-0-2-id / nil,
+  7  => ion-dev-namespace-0-2-id / nil,
+  8  => 0..9007199254740991,
+  9  => (bstr .size (1..8192)) .cbor ion-dev-namespace-0-2-body,
+  10 => [],
+  11 => [1*2 ion-dev-namespace-0-2-id],
+  12 => [],
+  13 => []
+}
+
+ion-dev-namespace-0-2-kind =
+  "namespace.genesis" /
+  "namespace.amend" /
+  "capability.grant" /
+  "capability.revoke" /
+  "capability.exercise"
+
+ion-dev-namespace-0-2-body =
+  ion-dev-namespace-0-2-genesis-body /
+  ion-dev-namespace-0-2-amend-body /
+  ion-dev-namespace-0-2-grant-body /
+  ion-dev-namespace-0-2-revoke-body /
+  ion-dev-namespace-0-2-exercise-body
+
+ion-dev-namespace-0-2-genesis-body = {
+  0 => bstr .size 32,
+  1 => ion-dev-namespace-0-2-id,
+  2 => ion-dev-namespace-0-2-id,
+  3 => tstr .size (1..128),
+  4 => "Development or founder-controlled namespace. Not Ion Democratic Community Profile conformant."
+}
+
+ion-dev-namespace-0-2-amend-body = {
+  0 => ion-dev-namespace-0-2-id,
+  1 => ion-dev-namespace-0-2-id
+}
+
+ion-dev-namespace-0-2-grant-body = {
+  0 => bstr .size 32,
+  1 => ion-dev-namespace-0-2-id,
+  2 => ion-dev-namespace-0-2-id,
+  3 => 0..3,
+  4 => ion-dev-namespace-0-2-path,
+  5 => tstr .size (1..128),
+  6 => ion-dev-namespace-0-2-id
+}
+
+ion-dev-namespace-0-2-revoke-body = {0 => ion-dev-namespace-0-2-id}
+
+ion-dev-namespace-0-2-exercise-body = {
+  0 => ion-dev-namespace-0-2-id,
+  1 => 0..3,
+  2 => ion-dev-namespace-0-2-path,
+  3 => ion-dev-namespace-0-2-id
+}
+
+ion-dev-namespace-0-2-path = [1*8 tstr .size (1..64)]
+ion-dev-namespace-0-2-id = bstr .size 32
+
+; CDDL cannot express these cross-field rules: genesis alone has null scope and
+; one bootstrap Core proof; every other event has the exact NamespaceId scope;
+; exercise has the named grant plus one Core proof; other kinds have one Core
+; proof; paths match lowercase ASCII grammar; arrays are sorted/unique; body is
+; selected by event kind; signer previous is null iff sequence is zero.
+
+ion-dev-namespace-0-2-namespace-id-domain =
+  h'696F6E3A6E616D6573706163653A69643A76302E3200'
+ion-dev-namespace-0-2-signing-summary-id-domain =
+  h'696F6E3A6465762D6E616D6573706163653A7369676E696E672D73756D6D6172793A69643A76302E3200'

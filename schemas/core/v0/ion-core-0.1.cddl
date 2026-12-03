@@ -1,0 +1,124 @@
+; Ion Core personal records profile 0.1 — PROPOSED / UNRATIFIED.
+; Cross-event rules are normative in spec/profiles/ion-core-0.1.md.
+
+ion-core-0-1-body = ion-profile-update-body / ion-text-publish-body /
+  ion-image-manifest-body / ion-content-supersede-body /
+  ion-content-retract-body / ion-key-revoke-body / ion-key-rotate-body /
+  ion-software-release-body
+
+ion-profile-update-body = {
+  0 => ion-event-id / nil,
+  1 => (tstr .size (1..128)) / nil,
+  2 => (tstr .size (0..2048)) / nil,
+  3 => ion-event-id / nil
+}
+
+ion-text-publish-body = {
+  0 => bstr .size 32,
+  1 => tstr .size (1..16384),
+  2 => [0*8 ion-event-id]
+}
+
+ion-image-manifest-body = {
+  0 => ion-sha256-ref,
+  1 => 1..10485760,
+  2 => ion-image-media-type,
+  3 => 1..16384,
+  4 => 1..16384,
+  5 => tstr .size (0..2048)
+}
+ion-sha256-ref = [1, bstr .size 32]
+ion-image-media-type = "image/avif" / "image/gif" / "image/jpeg" /
+  "image/png" / "image/webp"
+
+ion-content-supersede-body = {
+  0 => ion-record-key,
+  1 => ion-event-id,
+  2 => ion-event-id
+}
+ion-content-retract-body = {0 => ion-record-key, 1 => ion-event-id}
+ion-key-revoke-body = {
+  0 => ion-event-id,
+  1 => ion-key-id,
+  2 => ion-event-id / nil
+}
+ion-key-rotate-body = {
+  0 => ion-ed25519-public-cose-key,
+  1 => bstr .size 32,
+  2 => bstr .size 64
+}
+ion-ed25519-public-cose-key = {
+  1 => 1, 3 => -8, -1 => 6, -2 => bstr .size 32
+}
+
+ion-software-release-body = {
+  0 => tstr .size (3..64),
+  1 => tstr .size (1..64),
+  2 => ion-sha256-ref,
+  3 => [1*32 ion-release-artifact],
+  4 => ion-event-id / nil,
+  5 => [0*32 tstr .size (1..96)]
+}
+ion-release-artifact = {
+  0 => tstr .size (1..128),
+  1 => tstr .size (1..96),
+  2 => 1..9007199254740991,
+  3 => ion-sha256-ref
+}
+
+ion-event-id = bstr .size 32
+ion-key-id = bstr .size 32
+ion-record-key = bstr .size 32
+
+ion-signing-summary-input = {
+  0 => ["ion.signing-summary", 0, 1],
+  1 => 0 / 1,
+  2 => tstr .size (3..64),
+  3 => ion-event-id,
+  4 => ion-key-id,
+  5 => bstr .size 32 / nil,
+  6 => 0..9007199254740991,
+  7 => bstr .size (1..32768),
+  8 => [0*32 ion-relationship],
+  9 => [0*16 ion-event-id],
+  10 => bstr .size (1..61440),
+  11 => bstr .size (1..65536)
+}
+ion-relationship = [tstr .size (3..64), 0..3, bstr .size 32]
+
+ion-local-secret-container = {
+  0 => ["ion.local-secrets", 0, 1],
+  1 => ion-local-kdf-header,
+  2 => ion-local-aead-header,
+  3 => bstr .size (17..8388608)
+}
+ion-local-kdf-header = {
+  0 => 1,                         ; RFC 9106 Argon2id v19
+  1 => bstr .size 16,
+  2 => 65536..1048576,
+  3 => 3..10,
+  4 => 1..4
+}
+ion-local-aead-header = {
+  0 => 1,                         ; XChaCha20-Poly1305-IETF
+  1 => bstr .size 24
+}
+ion-local-secret-plaintext = {
+  0 => ["ion.local-secrets.plaintext", 0, 1],
+  1 => ion-event-id,
+  2 => [1*32 ion-local-key-secret],
+  3 => [1*256 bstr .size (1..65536)]
+}
+ion-local-key-secret = {
+  0 => ion-key-id,
+  1 => 0 / 1,                     ; root / device
+  2 => bstr .size 32,             ; Ed25519 seed
+  3 => ion-event-id / nil
+}
+
+ion-record-key-domain =
+  h'696F6E3A7265636F72643A6B65793A76302E3100'
+ion-signing-summary-id-domain =
+  h'696F6E3A7369676E696E672D73756D6D6172793A69643A76302E3100'
+ion-local-secret-aad-domain =
+  h'696F6E3A6C6F63616C2D736563726574733A6161643A76302E3100'

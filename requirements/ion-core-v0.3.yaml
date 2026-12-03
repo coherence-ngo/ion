@@ -1,0 +1,1959 @@
+schema_version: "0.1.0"
+ledger_id: "ion-core-requirements-v0.3"
+ledger_status: "foundation-mapping"
+generated_on: "2026-08-05"
+canonical_source:
+  path: "ION_PROTOCOL_CANONICAL_FOUNDATION_CONTEXT_v0.3.md"
+  document_id: "ion-canonical-foundation-context"
+  version: "0.3"
+  sha256: "6dc6bed471c9bfa05f0652b3f024c91451b4c3fb04d86e2877a74fc36097efb3"
+  physical_lines: 6295
+  reference_rule: "One-based physical lines in the exact source digest above."
+authority:
+  note: "This ledger traces the canonical source; it does not amend or replace it."
+  locked_collections: ["constitutional_invariants", "economic_invariants"]
+  evidence_semantics: "Every evidence target is planned until a separate evidence record captures a reproducible observed result."
+  conflict_rule: "Apply ION-PRECEDENCE-001 through ION-PRECEDENCE-006 and raise an ADR; never resolve a contradiction silently in code."
+evidence_targets:
+  ION-EVID-SPEC-CORE:
+    state: "planned"
+    kind: "specification"
+    planned_path: "spec/constitution.md"
+    proves: "Normative Ion Core clauses linked back to stable invariant IDs."
+  ION-EVID-SPEC-ECONOMIC:
+    state: "planned"
+    kind: "specification"
+    planned_path: "spec/economic-constitution.md"
+    proves: "Normative economic clauses linked back to every economic invariant."
+  ION-EVID-SPEC-CIVIC:
+    state: "planned"
+    kind: "specification"
+    planned_path: "spec/civic-constitution.md"
+    proves: "Normative optional Ion Civic clauses with explicit profile boundaries."
+  ION-EVID-SPEC-SUBJECTS:
+    state: "planned"
+    kind: "specification"
+    planned_path: "spec/"
+    proves: "Specialised normative files cite touched IDs, assumptions, provisional choices, and failure semantics."
+  ION-EVID-CORE-CONFORMANCE:
+    state: "planned"
+    kind: "executable-conformance"
+    planned_path: "tests/conformance/"
+    proves: "Valid, invalid, conflicting, unsupported, migration, downgrade, and resource-bound Core cases."
+  ION-EVID-CIVIC-CONFORMANCE:
+    state: "planned"
+    kind: "executable-conformance"
+    planned_path: "tests/civic/"
+    proves: "Civic authority-lineage, separation-of-powers, challenge, succession, and profile cases."
+  ION-EVID-ECONOMIC-CONFORMANCE:
+    state: "planned"
+    kind: "executable-conformance"
+    planned_path: "tests/economic-invariants/"
+    proves: "Economic boundary tests and inspectable provider/payment attribution cases."
+  ION-EVID-PROVIDER-INTEROP:
+    state: "planned"
+    kind: "interoperability"
+    planned_path: "tests/interoperability/"
+    proves: "Independent provider behaviour and direct provider attribution across unrelated deployments."
+  ION-EVID-CLIENT-UX:
+    state: "planned"
+    kind: "client-verification"
+    planned_path: "tests/client-integrity/"
+    proves: "Exact-byte signing, semantic summaries, honest diagnostics, and profile-claim presentation tests."
+  ION-EVID-EXIT:
+    state: "planned"
+    kind: "continuity-test"
+    planned_path: "tests/catastrophic-exit/"
+    proves: "Catastrophic Exit Test without the original provider, directory, installation, or trusted cache."
+  ION-EVID-CONTINUITY:
+    state: "planned"
+    kind: "continuity-test"
+    planned_path: "tests/continuity/"
+    proves: "Migration, succession, fork, interpretation, and 100-year acceptance evidence."
+  ION-EVID-PRIVACY:
+    state: "planned"
+    kind: "review-and-test"
+    planned_path: "tests/privacy/"
+    proves: "Data-minimisation, metadata, endpoint-plaintext, retention, and unlinkability review evidence."
+  ION-EVID-THREAT-MODEL:
+    state: "planned"
+    kind: "security-analysis"
+    planned_path: "spec/threat-model.md"
+    proves: "Threats, trust assumptions, privacy limits, dependencies, and residual risks linked to requirements."
+  ION-EVID-TRACEABILITY:
+    state: "planned"
+    kind: "process-control"
+    planned_path: "requirements/evidence-index.yaml"
+    proves: "Task-to-requirement-to-spec-to-fixture-to-observed-result traceability."
+  ION-EVID-ADR:
+    state: "planned"
+    kind: "decision-record"
+    planned_path: "decisions/architecture-decision-records/"
+    proves: "Contradictions and provisional decisions resolved visibly under canonical precedence."
+  ION-EVID-WORKFLOW:
+    state: "planned"
+    kind: "process-audit"
+    planned_path: "tests/process/"
+    proves: "Repository checks enforce the downstream implementation sequence and required risk disclosures."
+  ION-EVID-G1-SPECS:
+    state: "planned"
+    kind: "gate-artifact"
+    planned_path: "spec/"
+    proves: "All Gate 1 documents exist, cite requirements, and distinguish locked from provisional semantics."
+  ION-EVID-G1-FIXTURES:
+    state: "planned"
+    kind: "gate-artifact"
+    planned_path: "tests/fixtures/"
+    proves: "Deterministic fixture corpus with expected identifiers, signatures, extension results, and rejection classes."
+  ION-EVID-G1-PARITY:
+    state: "planned"
+    kind: "gate-result"
+    planned_path: "tests/semantic-conformance/"
+    proves: "Rust, WASM, TypeScript, and independent checker produce identical expected Gate 1 results."
+  ION-EVID-G1-INDEPENDENCE:
+    state: "planned"
+    kind: "review"
+    planned_path: "apps/independent-verifier/"
+    proves: "Dependency audit proves the independent checker does not wrap or import Rust semantic code."
+requirements:
+  constitutional_invariants:
+    - id: "ION-CON-001"
+      status: "locked"
+      scope: ["ion-core"]
+      statement: "1. **Identity is user-owned.** A provider cannot confiscate or revoke the underlying identity."
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3492
+        line_end: 3492
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 1 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-002"
+      status: "locked"
+      scope: ["ion-core"]
+      statement: "2. **Authored records are immutable and signed.** Edits, corrections, retractions, and remedies are new events."
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3493
+        line_end: 3493
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 2 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-003"
+      status: "locked"
+      scope: ["ion-core", "provider-service"]
+      statement: "3. **Content integrity is independently verifiable.** Providers cannot alter a blob while preserving its identifier."
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3494
+        line_end: 3494
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 3 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-004"
+      status: "locked"
+      scope: ["ion-core", "provider-service"]
+      statement: "4. **Current state derives from attributable history.** Provider database state is not final authority."
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3495
+        line_end: 3495
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 4 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-005"
+      status: "locked"
+      scope: ["ion-core"]
+      statement: "5. **No global blockchain, consensus ledger, clock, or universal timeline is required.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3496
+        line_end: 3496
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 5 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-006"
+      status: "locked"
+      scope: ["ion-core"]
+      statement: "6. **Authored time, observed time, and effective time are distinct claims.** High-impact authority cannot rely on unexplained timestamp precedence."
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3497
+        line_end: 3497
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 6 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-007"
+      status: "locked"
+      scope: ["ion-core"]
+      statement: "7. **Per-signer conflicts are preserved.** Absence of a visible conflict in one provider’s view is not proof that none exists."
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3498
+        line_end: 3498
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 7 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-008"
+      status: "locked"
+      scope: ["ion-core", "provider-service"]
+      statement: "8. **Identity, relay, blob storage, custody, moderation, indexing, ranking, settlement, assurance, civic administration, and audit are separable capabilities.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3499
+        line_end: 3499
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 8 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-009"
+      status: "locked"
+      scope: ["ion-core", "provider-service"]
+      statement: "9. **Users may use several providers simultaneously.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3500
+        line_end: 3500
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 9 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-010"
+      status: "locked"
+      scope: ["ion-core", "provider-service", "client-concern"]
+      statement: "10. **Changing providers does not require changing identity.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3501
+        line_end: 3501
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 10 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-011"
+      status: "locked"
+      scope: ["ion-core", "provider-service", "client-concern"]
+      statement: "11. **Portability means recoverability after provider and app disappearance, not merely a proprietary export button.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3502
+        line_end: 3502
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 11 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-012"
+      status: "locked"
+      scope: ["ion-core"]
+      statement: "12. **Moderation decisions remain separate from the records they judge.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3503
+        line_end: 3503
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 12 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-013"
+      status: "locked"
+      scope: ["ion-core", "provider-service"]
+      statement: "13. **AI classifications are attributed claims, not universal truth.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3504
+        line_end: 3504
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 13 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-014"
+      status: "locked"
+      scope: ["ion-core", "provider-service"]
+      statement: "14. **Policies are signed, versioned, inspectable, and deterministic over explicit inputs.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3505
+        line_end: 3505
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 14 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-015"
+      status: "locked"
+      scope: ["ion-core", "provider-service"]
+      statement: "15. **High-impact moderation may be reviewed and appealed.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3506
+        line_end: 3506
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 15 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-016"
+      status: "locked"
+      scope: ["ion-core"]
+      statement: "16. **Delegated authority may only remain equal or attenuate.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3507
+        line_end: 3507
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 16 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-017"
+      status: "locked"
+      scope: ["ion-core"]
+      statement: "17. **Descriptive relationships do not create authority or another person’s consent.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3508
+        line_end: 3508
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 17 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-018"
+      status: "locked"
+      scope: ["ion-core", "client-concern"]
+      statement: "18. **Unknown extensions and unknown profiles cannot grant authority.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3509
+        line_end: 3509
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 18 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-019"
+      status: "locked"
+      scope: ["ion-core", "client-concern"]
+      statement: "19. **No mandatory government identity, universal personhood registry, or universal reputation score exists.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3510
+        line_end: 3510
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-PRIVACY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 19 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-020"
+      status: "locked"
+      scope: ["ion-core", "client-concern"]
+      statement: "20. **Private plaintext remains at endpoints.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3511
+        line_end: 3511
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-PRIVACY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 20 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-021"
+      status: "locked"
+      scope: ["ion-core", "client-concern"]
+      statement: "21. **Private communication is not secretly classified by relays.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3512
+        line_end: 3512
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-PRIVACY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 21 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-022"
+      status: "locked"
+      scope: ["ion-core", "provider-service"]
+      statement: "22. **Durability claims require signed custody evidence.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3513
+        line_end: 3513
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 22 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-023"
+      status: "locked"
+      scope: ["ion-core", "provider-service"]
+      statement: "23. **Storage, serving, indexing, recommendation, and archival preservation remain distinct actions.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3514
+        line_end: 3514
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 23 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-024"
+      status: "locked"
+      scope: ["ion-core", "provider-service"]
+      statement: "24. **A host’s refusal concerns its own service, not universal erasure or invalidation.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3515
+        line_end: 3515
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 24 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-025"
+      status: "locked"
+      scope: ["ion-core", "provider-service", "client-concern"]
+      statement: "25. **No cloud vendor, model, payment system, transport, directory, standards body, or cryptocurrency is mandatory to protocol validity.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3516
+        line_end: 3516
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 25 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-026"
+      status: "locked"
+      scope: ["ion-core", "provider-service", "client-concern"]
+      statement: "26. **Ion never promises permanent storage or permanent deletion where neither can be guaranteed.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3517
+        line_end: 3517
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-PRIVACY", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 26 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-027"
+      status: "locked"
+      scope: ["ion-core", "provider-service", "client-concern"]
+      statement: "27. **Cloudflare-specific or provider-specific identifiers never appear in core protocol records.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3518
+        line_end: 3518
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 27 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-028"
+      status: "locked"
+      scope: ["ion-core"]
+      statement: "28. **Every stable core version requires semantic interoperability across independently developed implementations.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3519
+        line_end: 3519
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 28 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-029"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "29. **Cryptographic identity, procedural assurance, membership, standing or franchise, office, and reputation are distinct claims.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3520
+        line_end: 3520
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 29 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-030"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "30. **Personhood and uniqueness assurance are scoped, purpose-bound, time-bounded, attributable, challengeable, and minimally linkable by default.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3521
+        line_end: 3521
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-PRIVACY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 30 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-031"
+      status: "locked"
+      scope: ["optional-profile:ion-civic", "client-concern"]
+      statement: "31. **Ordinary Ion identity and communication cannot require entry into a universal personhood registry.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3522
+        line_end: 3522
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-PRIVACY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 31 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-032"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "32. **Procedural standing may reflect presence, continuity, responsibility, affected status, or constitutionally declared eligibility. It cannot be purchased merely through money, tokens, donations, infrastructure, or popularity.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3523
+        line_end: 3523
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 32 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-033"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "33. **Ion does not prescribe one universal voting or decision procedure. Binding decisions reference signed and versioned procedures.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3524
+        line_end: 3524
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 33 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-034"
+      status: "locked"
+      scope: ["optional-profile:ion-civic", "client-concern"]
+      statement: "34. **Proposal text, applicable constitution, eligible participant set, decision rule, privacy mode, and challenge route are fixed and identifiable before participation begins.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3525
+        line_end: 3525
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 34 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-035"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "35. **Governance procedures may establish scope-bounded finality. They cannot create a universal timeline or authority outside their scope.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3526
+        line_end: 3526
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 35 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-036"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "36. **Every binding collective act has a reconstructable authority lineage from constitution through procedure, eligibility, outcome, ratification, capability, and execution.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3527
+        line_end: 3527
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 36 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-037"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "37. **Membership administration, assurance, standing determination, proposal control, counting, ratification, execution, auditing, and appeal remain semantically separable capabilities.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3528
+        line_end: 3528
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 37 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-038"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "38. **Concentration of civic capabilities in one person, body, provider, or implementation remains visible.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3529
+        line_end: 3529
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 38 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-039"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "39. **Collective authority is scoped, attenuating, revocable, and expiring.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3530
+        line_end: 3530
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 39 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-040"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "40. **A collective result cannot silently grant authority broader than the proposal and procedure authorised.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3531
+        line_end: 3531
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 40 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-041"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "41. **Offices require declared scope, term, appointment process, succession, recusal, recall, emergency replacement, and expiry.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3532
+        line_end: 3532
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 41 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-042"
+      status: "locked"
+      scope: ["optional-profile:ion-civic"]
+      statement: "42. **No founder, donor, provider, family, organisation, or original controller key possesses permanent exceptional authority merely through historical precedence.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3533
+        line_end: 3533
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 42 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-043"
+      status: "locked"
+      scope: ["optional-profile:ion-civic", "client-concern"]
+      statement: "43. **Governance records preserve attributable disagreement, conflicts, challenges, reviews, and minority reports rather than flattening them into one unexplained result.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3534
+        line_end: 3534
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 43 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-044"
+      status: "locked"
+      scope: ["optional-profile:ion-civic", "client-concern"]
+      statement: "44. **AI may assist deliberation and administration but cannot silently define eligibility, alter a frozen proposal, determine a binding result, ratify authority, or acquire execution power.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3535
+        line_end: 3535
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 44 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-045"
+      status: "locked"
+      scope: ["optional-profile:ion-civic", "client-concern"]
+      statement: "45. **Secret or private participation mechanisms declare their actual privacy, verifiability, linkability, and coercion-resistance properties.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3536
+        line_end: 3536
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-PRIVACY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 45 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-046"
+      status: "locked"
+      scope: ["optional-profile:ion-civic", "client-concern"]
+      statement: "46. **Membership suspension or expulsion cannot erase underlying identity, authorship, evidence, public history, or the practical right to continue elsewhere.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3537
+        line_end: 3537
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 46 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-047"
+      status: "locked"
+      scope: ["ion-core", "optional-profile:ion-civic"]
+      statement: "47. **Constitutional amendments, migrations, forks, mergers, successions, remedies, and dissolutions create new attributable events. They never silently redefine old meanings.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3538
+        line_end: 3538
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 47 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-048"
+      status: "locked"
+      scope: ["optional-profile:ion-civic", "client-concern"]
+      statement: "48. **A community’s declared governance form is inspectable. Democratic conformance depends on observable procedure, not self-description.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3539
+        line_end: 3539
+      planned_evidence: ["ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 48 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-049"
+      status: "locked"
+      scope: ["ion-core", "optional-profile:ion-civic", "client-concern"]
+      statement: "49. **Forkability preserves public history and freedom of continuation but does not clone membership consent, private data, capabilities, contracts, or material assets.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3540
+        line_end: 3540
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-PRIVACY", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 49 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-050"
+      status: "locked"
+      scope: ["ion-core", "optional-profile:ion-civic"]
+      statement: "50. **Personal archives may survive their authors, but authority to speak as a person is not inherited. Organisational and community continuity requires attributable succession.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3541
+        line_end: 3541
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-PRIVACY", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 50 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-051"
+      status: "locked"
+      scope: ["ion-core", "client-concern"]
+      statement: "51. **Privacy is minimisation as well as encryption. Durable accountability does not justify indefinite retention of unnecessary linkable personal evidence.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3542
+        line_end: 3542
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-PRIVACY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 51 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-052"
+      status: "locked"
+      scope: ["ion-core", "provider-service", "client-concern"]
+      statement: "52. **Names and directories are contextual views, not the underlying identity or compulsory root of validity.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3543
+        line_end: 3543
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 52 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-053"
+      status: "locked"
+      scope: ["ion-core", "client-concern"]
+      statement: "53. **A software update cannot itself amend a constitution or silently redefine historical protocol semantics.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3544
+        line_end: 3544
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 53 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-054"
+      status: "locked"
+      scope: ["ion-core", "optional-profile:ion-civic", "client-concern"]
+      statement: "54. **Later review may change present status and require remedy, but it cannot erase the historical fact of a decision or execution.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3545
+        line_end: 3545
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CLIENT-UX", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 54 remains true across every listed scope; a passing happy path alone is insufficient."
+    - id: "ION-CON-055"
+      status: "locked"
+      scope: ["ion-core", "optional-profile:ion-civic", "provider-service", "client-concern"]
+      statement: "55. **A community must remain capable of replacing every founder, officeholder, controller, provider, client, implementation, directory, and cryptographic suite without surrendering its identity or fabricating its history.**"
+      source:
+        section: "51"
+        heading: "Constitutional invariants"
+        line_start: 3546
+        line_end: 3546
+      planned_evidence: ["ION-EVID-SPEC-CORE", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-CONTINUITY", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Demonstrate in normative specifications and adverse cases that invariant 55 remains true across every listed scope; a passing happy path alone is insufficient."
+  economic_invariants:
+    - id: "ION-ECON-001"
+      status: "locked"
+      scope: ["economic-constitution"]
+      statement: "1. Ion Protocol has no mandatory fee or toll."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3552
+        line_end: 3552
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 1 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-002"
+      status: "locked"
+      scope: ["economic-constitution"]
+      statement: "2. Identity validity cannot depend on payment to Ion Commons."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3553
+        line_end: 3553
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 2 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-003"
+      status: "locked"
+      scope: ["economic-constitution"]
+      statement: "3. Verification, portability, export, interoperability, and public authority verification cannot be conditioned on payment to Ion Commons."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3554
+        line_end: 3554
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 3 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-004"
+      status: "locked"
+      scope: ["economic-constitution", "provider-service", "client-concern"]
+      statement: "4. Independent provider capacity cannot be represented as though Ion Commons or Experience supplied it."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3555
+        line_end: 3555
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 4 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-005"
+      status: "locked"
+      scope: ["economic-constitution", "provider-service", "client-concern"]
+      statement: "5. Providers remain visible as the parties supplying services."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3556
+        line_end: 3556
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 5 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-006"
+      status: "locked"
+      scope: ["economic-constitution", "provider-service", "client-concern"]
+      statement: "6. Prices, sponsorships, quotas, service commitments, and civic administration fees must be attributable."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3557
+        line_end: 3557
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 6 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-007"
+      status: "locked"
+      scope: ["economic-constitution", "provider-service", "client-concern"]
+      statement: "7. Experience cannot secretly mark up, bundle, or redirect independent provider services."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3558
+        line_end: 3558
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 7 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-008"
+      status: "locked"
+      scope: ["economic-constitution", "provider-service", "client-concern"]
+      statement: "8. An optional payment coordinator must disclose recipients and fees and remain replaceable."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3559
+        line_end: 3559
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 8 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-009"
+      status: "locked"
+      scope: ["economic-constitution", "provider-service", "client-concern"]
+      statement: "9. Providers may bundle their own services, but the bundle cannot confiscate identity, hide dependencies, or prevent export."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3560
+        line_end: 3560
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 9 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-010"
+      status: "locked"
+      scope: ["economic-constitution", "provider-service"]
+      statement: "10. Ion Commons may operate a provider only under the same protocol rules as competitors."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3561
+        line_end: 3561
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 10 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-011"
+      status: "locked"
+      scope: ["economic-constitution"]
+      statement: "11. Payment cannot purchase protocol exceptions."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3562
+        line_end: 3562
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 11 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-012"
+      status: "locked"
+      scope: ["economic-constitution", "provider-service"]
+      statement: "12. Payment cannot purchase favourable moderation outcomes."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3563
+        line_end: 3563
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 12 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-013"
+      status: "locked"
+      scope: ["economic-constitution", "provider-service", "client-concern"]
+      statement: "13. Payment cannot purchase hidden algorithmic reach into another person’s feed."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3564
+        line_end: 3564
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 13 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-014"
+      status: "locked"
+      scope: ["economic-constitution"]
+      statement: "14. Technical conformance and financial contribution remain separate statuses."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3565
+        line_end: 3565
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 14 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-015"
+      status: "locked"
+      scope: ["economic-constitution", "optional-profile:ion-civic"]
+      statement: "15. Donors, members, and commercial contributors do not receive governance power proportional to money."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3566
+        line_end: 3566
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 15 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-016"
+      status: "locked"
+      scope: ["economic-constitution", "optional-profile:ion-civic", "provider-service"]
+      statement: "16. A sponsor may fund services but does not own a user’s identity, private communication, unrelated activity, or political standing."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3567
+        line_end: 3567
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 16 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-017"
+      status: "locked"
+      scope: ["economic-constitution", "provider-service", "client-concern"]
+      statement: "17. Experience remains usable for basic protocol participation without requiring a first-party infrastructure subscription."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3568
+        line_end: 3568
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 17 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-018"
+      status: "locked"
+      scope: ["economic-constitution", "provider-service"]
+      statement: "18. The protocol steward must be able to survive without becoming the compulsory intermediary for network activity."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3569
+        line_end: 3569
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 18 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-019"
+      status: "locked"
+      scope: ["economic-constitution", "optional-profile:ion-civic"]
+      statement: "19. Payment alone cannot establish personhood assurance, membership, franchise, vote weight, office, tally authority, ratification authority, execution authority, audit authority, or appeal authority."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3570
+        line_end: 3570
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 19 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-020"
+      status: "locked"
+      scope: ["economic-constitution", "optional-profile:ion-civic", "provider-service"]
+      statement: "20. A governance, assurance, counting, translation, accessibility, or audit provider may be paid for declared work, but payment does not make its output constitutionally binding without a valid capability and procedure."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3571
+        line_end: 3571
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 20 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-021"
+      status: "locked"
+      scope: ["economic-constitution", "optional-profile:ion-civic"]
+      statement: "21. Money, tokens, donations, resource contribution, follower count, or service history cannot multiply baseline vote weight in a one-person-one-vote procedure."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3572
+        line_end: 3572
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 21 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-022"
+      status: "locked"
+      scope: ["economic-constitution", "optional-profile:ion-civic", "provider-service"]
+      statement: "22. Collective-resource actions expose the authority, purpose, recipient, constraints, and receipts surrounding expenditure without requiring one universal payment ledger."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3573
+        line_end: 3573
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 22 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-023"
+      status: "locked"
+      scope: ["economic-constitution", "optional-profile:ion-civic", "provider-service"]
+      statement: "23. Funding of proposals, campaigns, civic services, and institutional infrastructure should be attributable where the applicable constitution requires disclosure."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3574
+        line_end: 3574
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 23 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+    - id: "ION-ECON-024"
+      status: "locked"
+      scope: ["economic-constitution", "optional-profile:ion-civic", "provider-service"]
+      statement: "24. A community fork does not automatically acquire the treasury, contracts, private assets, or infrastructure of its predecessor."
+      source:
+        section: "52"
+        heading: "Economic invariants"
+        line_start: 3575
+        line_end: 3575
+      planned_evidence: ["ION-EVID-SPEC-ECONOMIC", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-SPEC-CIVIC", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-EXIT", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Prove economic invariant 24 with inspectable attribution and a negative case showing that payment, bundling, sponsorship, or provider control cannot cross the stated boundary."
+  downstream_method_controls:
+    - id: "ION-METHOD-001"
+      status: "mandatory-method"
+      scope: ["all-downstream-work"]
+      statement: "1. identify the constitutional and economic invariants it touches;"
+      source:
+        section: "How downstream work must use this document"
+        heading: "Mandatory downstream controls"
+        line_start: 41
+        line_end: 41
+      planned_evidence: ["ION-EVID-TRACEABILITY"]
+      proof_obligation: "Repository review must block a downstream change that omits or violates method control 1."
+    - id: "ION-METHOD-002"
+      status: "mandatory-method"
+      scope: ["all-downstream-work"]
+      statement: "2. state whether it implements Ion Core, an optional profile, a provider service, or a client concern;"
+      source:
+        section: "How downstream work must use this document"
+        heading: "Mandatory downstream controls"
+        line_start: 42
+        line_end: 42
+      planned_evidence: ["ION-EVID-TRACEABILITY"]
+      proof_obligation: "Repository review must block a downstream change that omits or violates method control 2."
+    - id: "ION-METHOD-003"
+      status: "mandatory-method"
+      scope: ["all-downstream-work"]
+      statement: "3. distinguish locked requirements from provisional mechanisms;"
+      source:
+        section: "How downstream work must use this document"
+        heading: "Mandatory downstream controls"
+        line_start: 43
+        line_end: 43
+      planned_evidence: ["ION-EVID-TRACEABILITY", "ION-EVID-ADR"]
+      proof_obligation: "Repository review must block a downstream change that omits or violates method control 3."
+    - id: "ION-METHOD-004"
+      status: "mandatory-method"
+      scope: ["all-downstream-work"]
+      statement: "4. make trust assumptions, privacy limits, external dependencies, and residual risks explicit;"
+      source:
+        section: "How downstream work must use this document"
+        heading: "Mandatory downstream controls"
+        line_start: 44
+        line_end: 44
+      planned_evidence: ["ION-EVID-THREAT-MODEL", "ION-EVID-PRIVACY"]
+      proof_obligation: "Repository review must block a downstream change that omits or violates method control 4."
+    - id: "ION-METHOD-005"
+      status: "mandatory-method"
+      scope: ["all-downstream-work"]
+      statement: "5. add valid, invalid, conflicting, unsupported, migration, and downgrade fixtures where relevant;"
+      source:
+        section: "How downstream work must use this document"
+        heading: "Mandatory downstream controls"
+        line_start: 45
+        line_end: 45
+      planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-CORE-CONFORMANCE"]
+      proof_obligation: "Repository review must block a downstream change that omits or violates method control 5."
+    - id: "ION-METHOD-006"
+      status: "mandatory-method"
+      scope: ["all-downstream-work"]
+      statement: "6. preserve the Catastrophic Exit Test and the 100-year continuity test;"
+      source:
+        section: "How downstream work must use this document"
+        heading: "Mandatory downstream controls"
+        line_start: 46
+        line_end: 46
+      planned_evidence: ["ION-EVID-EXIT", "ION-EVID-CONTINUITY"]
+      proof_obligation: "Repository review must block a downstream change that omits or violates method control 6."
+    - id: "ION-METHOD-007"
+      status: "mandatory-method"
+      scope: ["all-downstream-work"]
+      statement: "7. raise contradictions through an architecture decision record rather than silently resolving them in code."
+      source:
+        section: "How downstream work must use this document"
+        heading: "Mandatory downstream controls"
+        line_start: 47
+        line_end: 47
+      planned_evidence: ["ION-EVID-ADR"]
+      proof_obligation: "Repository review must block a downstream change that omits or violates method control 7."
+  precedence_rules:
+    - id: "ION-PRECEDENCE-001"
+      status: "locked-order"
+      scope: ["all-downstream-work"]
+      statement: "1. constitutional invariants;"
+      source:
+        section: "How downstream work must use this document"
+        heading: "Conflict precedence"
+        line_start: 59
+        line_end: 59
+      planned_evidence: ["ION-EVID-ADR", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "ADR review must apply precedence rank 1 in this exact order and show why lower-ranked material cannot override it."
+    - id: "ION-PRECEDENCE-002"
+      status: "locked-order"
+      scope: ["all-downstream-work"]
+      statement: "2. economic invariants;"
+      source:
+        section: "How downstream work must use this document"
+        heading: "Conflict precedence"
+        line_start: 60
+        line_end: 60
+      planned_evidence: ["ION-EVID-ADR", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "ADR review must apply precedence rank 2 in this exact order and show why lower-ranked material cannot override it."
+    - id: "ION-PRECEDENCE-003"
+      status: "locked-order"
+      scope: ["all-downstream-work"]
+      statement: "3. the declared Ion Core or optional-profile boundary;"
+      source:
+        section: "How downstream work must use this document"
+        heading: "Conflict precedence"
+        line_start: 61
+        line_end: 61
+      planned_evidence: ["ION-EVID-ADR", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "ADR review must apply precedence rank 3 in this exact order and show why lower-ranked material cannot override it."
+    - id: "ION-PRECEDENCE-004"
+      status: "locked-order"
+      scope: ["all-downstream-work"]
+      statement: "4. explicit normative requirements in the relevant section;"
+      source:
+        section: "How downstream work must use this document"
+        heading: "Conflict precedence"
+        line_start: 62
+        line_end: 62
+      planned_evidence: ["ION-EVID-ADR", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "ADR review must apply precedence rank 4 in this exact order and show why lower-ranked material cannot override it."
+    - id: "ION-PRECEDENCE-005"
+      status: "locked-order"
+      scope: ["all-downstream-work"]
+      statement: "5. initial implementation profiles, examples, and repository suggestions;"
+      source:
+        section: "How downstream work must use this document"
+        heading: "Conflict precedence"
+        line_start: 63
+        line_end: 63
+      planned_evidence: ["ION-EVID-ADR", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "ADR review must apply precedence rank 5 in this exact order and show why lower-ranked material cannot override it."
+    - id: "ION-PRECEDENCE-006"
+      status: "locked-order"
+      scope: ["all-downstream-work"]
+      statement: "6. provisional and future mechanisms."
+      source:
+        section: "How downstream work must use this document"
+        heading: "Conflict precedence"
+        line_start: 64
+        line_end: 64
+      planned_evidence: ["ION-EVID-ADR", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "ADR review must apply precedence rank 6 in this exact order and show why lower-ranked material cannot override it."
+  engineering_rules:
+    - id: "ION-ENG-001"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "1. Identities are created and controlled locally."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5430
+        line_end: 5430
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CLIENT-UX"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 1; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-002"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "2. Providers never receive root private keys."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5431
+        line_end: 5431
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CLIENT-UX", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 2; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-003"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "3. Authored events are deterministically encoded and signed."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5432
+        line_end: 5432
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 3; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-004"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "4. Providers may add attestations but never modify authored events."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5433
+        line_end: 5433
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CORE-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 4; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-005"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "5. Cloudflare, database, application, and provider-specific identifiers never enter core protocol semantics."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5434
+        line_end: 5434
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 5; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-006"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "6. Relay, custody, classification, policy, review, indexing, ranking, directory, settlement, assurance, ballot administration, ratification, and execution remain distinct interfaces or powers."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5435
+        line_end: 5435
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 6; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-007"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "7. Every protocol feature requires schemas, fixtures, conformance tests, and explicit failure states."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5436
+        line_end: 5436
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 7; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-008"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "8. Never invent cryptographic primitives."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5437
+        line_end: 5437
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 8; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-009"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "9. Treat every network, file, media, extension, profile, and migration input as hostile."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5438
+        line_end: 5438
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 9; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-010"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "10. Bound length, nesting, decompression, recursion, field count, and resource use before allocation or execution."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5439
+        line_end: 5439
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 10; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-011"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "11. Verify signatures, hashes, authority lineage, and relevant profile semantics before indexing an authored claim as valid or acting on it."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5440
+        line_end: 5440
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CIVIC-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 11; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-012"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "12. Never trust authored timestamps for universal ordering or authority-sensitive expiry."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5441
+        line_end: 5441
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 12; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-013"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "13. Distinguish authored, observed, and effective time."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5442
+        line_end: 5442
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 13; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-014"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "14. Never log keys, recovery material, private plaintext, raw assurance evidence, ballot linkage, or unnecessary routing metadata."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5443
+        line_end: 5443
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-PRIVACY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 14; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-015"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "15. Reject unknown critical extensions."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5444
+        line_end: 5444
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 15; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-016"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "16. Preserve unknown optional extensions where required by the forwarding profile."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5445
+        line_end: 5445
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 16; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-017"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "17. Unknown extensions and unknown profiles can never grant authority."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5446
+        line_end: 5446
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CIVIC-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 17; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-018"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "18. A client may preserve unsupported profile events but must not imply that it verified their civic or institutional meaning."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5447
+        line_end: 5447
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CLIENT-UX", "ION-EVID-CORE-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 18; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-019"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "19. No blockchain, cryptocurrency, universal reputation score, universal personhood registry, mandatory government identity, or mandatory voting algorithm may be added without constitutional review."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5448
+        line_end: 5448
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 19; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-020"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "20. No mandatory Ion fee, provider marketplace, directory root, payment coordinator, or first-party update service may be added without constitutional review."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5449
+        line_end: 5449
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-ECONOMIC-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 20; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-021"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "21. Provider identity, operator dependencies, sponsorship, pricing, custody, and actual service responsibility must never be hidden."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5450
+        line_end: 5450
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 21; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-022"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "22. Experience must not treat third-party capacity, moderation, identity assurance, governance administration, or treasury action as its own invisible service."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5451
+        line_end: 5451
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 22; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-023"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "23. Identity, procedural assurance, membership, standing, office, delegated capability, and contextual reputation must remain distinct."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5452
+        line_end: 5452
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CIVIC-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 23; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-024"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "24. Proposal, electorate, procedure, participation, outcome, challenge, ratification, capability, execution, audit, and remedy must remain distinct."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5453
+        line_end: 5453
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CIVIC-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 24; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-025"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "25. A result never grants authority by itself. A capability never authorises action beyond its constraints."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5454
+        line_end: 5454
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CIVIC-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 25; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-026"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "26. High-impact signing must display a human-readable summary and permit verification of the exact signed bytes."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5455
+        line_end: 5455
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CLIENT-UX"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 26; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-027"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "27. Application updates cannot silently amend a constitution, policy, capability grammar, governance procedure, or old event meaning."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5456
+        line_end: 5456
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CLIENT-UX", "ION-EVID-CONTINUITY"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 27; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-028"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "28. Protocol-version negotiation must be authenticated and unsafe silent downgrade rejected."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5457
+        line_end: 5457
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 28; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-029"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "29. Names, directories, registries, certification marks, and defaults are replaceable views, not roots of cryptographic identity or protocol validity."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5458
+        line_end: 5458
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-PROVIDER-INTEROP", "ION-EVID-CLIENT-UX"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 29; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-030"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "30. Collect and retain only the information required for the declared purpose. Durable accountability is not a licence for permanent surveillance."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5459
+        line_end: 5459
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-PRIVACY"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 30; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-031"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "31. A fork preserves attributable lineage but does not inherit private data, active capabilities, member consent, contracts, treasury assets, domains, or physical property automatically."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5460
+        line_end: 5460
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CONTINUITY"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 31; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-032"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "32. Begin civic implementation with open attributable procedures. Do not deploy secret electronic voting merely because a cryptographic design appears elegant."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5461
+        line_end: 5461
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 32; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-033"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "33. Secret-ballot, personhood, uniqueness, recovery, and cryptographic-migration mechanisms require independent review before high-stakes use."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5462
+        line_end: 5462
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CONTINUITY", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 33; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-034"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "34. Distinguish invalid, conflicting, unsupported, unobserved, unverified, non-authoritative, and authoritative-within-scope states."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5463
+        line_end: 5463
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-CORE-CONFORMANCE", "ION-EVID-CIVIC-CONFORMANCE", "ION-EVID-CLIENT-UX"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 34; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-035"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "35. Every downstream task must identify the constitutional and economic invariants it touches and explain how its design preserves them."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5464
+        line_end: 5464
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 35; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-036"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "36. Specification changes precede incompatible implementation changes."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5465
+        line_end: 5465
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-ADR"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 36; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-037"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "37. Security-critical ambiguity is a specification defect, not an invitation for each implementation to guess."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5466
+        line_end: 5466
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-ADR", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 37; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-038"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "38. Test failure, provider exit, controller loss, and malicious forks as normal operating conditions rather than exceptional demonstrations."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5467
+        line_end: 5467
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-EXIT", "ION-EVID-CONTINUITY"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 38; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-039"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "39. No agent may treat a provisional mechanism as permanent merely because it appears in the first reference implementation."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5468
+        line_end: 5468
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-ADR"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 39; security-critical rules require a negative or adversarial case."
+    - id: "ION-ENG-040"
+      status: "mandatory-engineering"
+      scope: ["all-downstream-work"]
+      statement: "40. No agent may weaken a locked invariant for convenience without an explicit constitutional amendment proposal and adversarial analysis."
+      source:
+        section: "64"
+        heading: "Engineering rules for downstream agents and contributors"
+        line_start: 5469
+        line_end: 5469
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-ADR", "ION-EVID-THREAT-MODEL"]
+      proof_obligation: "Automated checks or review evidence must show compliance with engineering rule 40; security-critical rules require a negative or adversarial case."
+  implementation_workflow:
+    - id: "ION-WORKFLOW-001"
+      status: "ordered-method"
+      scope: ["all-downstream-work"]
+      statement: "read canonical context"
+      source:
+        section: "64"
+        heading: "Implementation method"
+        line_start: 5474
+        line_end: 5474
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Change evidence records completion of workflow step 1 before promotion, preserving the declared order unless an ADR documents a risk-appropriate exception."
+    - id: "ION-WORKFLOW-002"
+      status: "ordered-method"
+      scope: ["all-downstream-work"]
+      statement: "identify applicable invariants and profile"
+      source:
+        section: "64"
+        heading: "Implementation method"
+        line_start: 5475
+        line_end: 5475
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Change evidence records completion of workflow step 2 before promotion, preserving the declared order unless an ADR documents a risk-appropriate exception."
+    - id: "ION-WORKFLOW-003"
+      status: "ordered-method"
+      scope: ["all-downstream-work"]
+      statement: "state assumptions and unresolved decisions"
+      source:
+        section: "64"
+        heading: "Implementation method"
+        line_start: 5476
+        line_end: 5476
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Change evidence records completion of workflow step 3 before promotion, preserving the declared order unless an ADR documents a risk-appropriate exception."
+    - id: "ION-WORKFLOW-004"
+      status: "ordered-method"
+      scope: ["all-downstream-work"]
+      statement: "write or update the specification"
+      source:
+        section: "64"
+        heading: "Implementation method"
+        line_start: 5477
+        line_end: 5477
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Change evidence records completion of workflow step 4 before promotion, preserving the declared order unless an ADR documents a risk-appropriate exception."
+    - id: "ION-WORKFLOW-005"
+      status: "ordered-method"
+      scope: ["all-downstream-work"]
+      statement: "add valid, invalid, conflicting, migration, and downgrade fixtures"
+      source:
+        section: "64"
+        heading: "Implementation method"
+        line_start: 5478
+        line_end: 5478
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Change evidence records completion of workflow step 5 before promotion, preserving the declared order unless an ADR documents a risk-appropriate exception."
+    - id: "ION-WORKFLOW-006"
+      status: "ordered-method"
+      scope: ["all-downstream-work"]
+      statement: "add failing tests"
+      source:
+        section: "64"
+        heading: "Implementation method"
+        line_start: 5479
+        line_end: 5479
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Change evidence records completion of workflow step 6 before promotion, preserving the declared order unless an ADR documents a risk-appropriate exception."
+    - id: "ION-WORKFLOW-007"
+      status: "ordered-method"
+      scope: ["all-downstream-work"]
+      statement: "implement the smallest passing change"
+      source:
+        section: "64"
+        heading: "Implementation method"
+        line_start: 5480
+        line_end: 5480
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Change evidence records completion of workflow step 7 before promotion, preserving the declared order unless an ADR documents a risk-appropriate exception."
+    - id: "ION-WORKFLOW-008"
+      status: "ordered-method"
+      scope: ["all-downstream-work"]
+      statement: "add adversarial and resource-exhaustion tests"
+      source:
+        section: "64"
+        heading: "Implementation method"
+        line_start: 5481
+        line_end: 5481
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Change evidence records completion of workflow step 8 before promotion, preserving the declared order unless an ADR documents a risk-appropriate exception."
+    - id: "ION-WORKFLOW-009"
+      status: "ordered-method"
+      scope: ["all-downstream-work"]
+      statement: "assess Catastrophic Exit Test impact"
+      source:
+        section: "64"
+        heading: "Implementation method"
+        line_start: 5482
+        line_end: 5482
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Change evidence records completion of workflow step 9 before promotion, preserving the declared order unless an ADR documents a risk-appropriate exception."
+    - id: "ION-WORKFLOW-010"
+      status: "ordered-method"
+      scope: ["all-downstream-work"]
+      statement: "document security and privacy limits"
+      source:
+        section: "64"
+        heading: "Implementation method"
+        line_start: 5483
+        line_end: 5483
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Change evidence records completion of workflow step 10 before promotion, preserving the declared order unless an ADR documents a risk-appropriate exception."
+    - id: "ION-WORKFLOW-011"
+      status: "ordered-method"
+      scope: ["all-downstream-work"]
+      statement: "obtain review appropriate to the feature’s risk"
+      source:
+        section: "64"
+        heading: "Implementation method"
+        line_start: 5484
+        line_end: 5484
+      planned_evidence: ["ION-EVID-WORKFLOW", "ION-EVID-TRACEABILITY"]
+      proof_obligation: "Change evidence records completion of workflow step 11 before promotion, preserving the declared order unless an ADR documents a risk-appropriate exception."
+  gate_1:
+    gate_id: "ION-G1"
+    name: "Constitution, ontology, and event integrity"
+    source: {section: "59.1", heading: "Gate 1: Constitution, ontology, and event integrity", line_start: 4281, line_end: 4309}
+    promotion_rule: "All write and implement requirements must have observed evidence, and every parity condition must pass across all four named roles on the same deterministic corpus."
+    required_roles: ["rust-core", "wasm-binding", "typescript-sdk", "independent-fixture-checker"]
+    independence_constraint: "The independent fixture checker is separately implemented from the specification and does not import or wrap Rust semantic code."
+    write_requirements:
+      - id: "ION-G1-WRITE-001"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "constitution.md"
+        source:
+          section: "59.1"
+          heading: "Gate 1 write requirements"
+          line_start: 4285
+          line_end: 4285
+        planned_evidence: ["ION-EVID-G1-SPECS"]
+        proof_obligation: "The artifact spec/constitution.md exists, cites applicable stable IDs, labels provisional mechanisms, and passes its documentation or fixture validation."
+      - id: "ION-G1-WRITE-002"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "economic-constitution.md"
+        source:
+          section: "59.1"
+          heading: "Gate 1 write requirements"
+          line_start: 4286
+          line_end: 4286
+        planned_evidence: ["ION-EVID-G1-SPECS"]
+        proof_obligation: "The artifact spec/economic-constitution.md exists, cites applicable stable IDs, labels provisional mechanisms, and passes its documentation or fixture validation."
+      - id: "ION-G1-WRITE-003"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "ontology.md"
+        source:
+          section: "59.1"
+          heading: "Gate 1 write requirements"
+          line_start: 4287
+          line_end: 4287
+        planned_evidence: ["ION-EVID-G1-SPECS"]
+        proof_obligation: "The artifact spec/ontology.md exists, cites applicable stable IDs, labels provisional mechanisms, and passes its documentation or fixture validation."
+      - id: "ION-G1-WRITE-004"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "identity.md"
+        source:
+          section: "59.1"
+          heading: "Gate 1 write requirements"
+          line_start: 4288
+          line_end: 4288
+        planned_evidence: ["ION-EVID-G1-SPECS"]
+        proof_obligation: "The artifact spec/identity.md exists, cites applicable stable IDs, labels provisional mechanisms, and passes its documentation or fixture validation."
+      - id: "ION-G1-WRITE-005"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "events.md"
+        source:
+          section: "59.1"
+          heading: "Gate 1 write requirements"
+          line_start: 4289
+          line_end: 4289
+        planned_evidence: ["ION-EVID-G1-SPECS"]
+        proof_obligation: "The artifact spec/events.md exists, cites applicable stable IDs, labels provisional mechanisms, and passes its documentation or fixture validation."
+      - id: "ION-G1-WRITE-006"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "time-and-observation.md"
+        source:
+          section: "59.1"
+          heading: "Gate 1 write requirements"
+          line_start: 4290
+          line_end: 4290
+        planned_evidence: ["ION-EVID-G1-SPECS"]
+        proof_obligation: "The artifact spec/time-and-observation.md exists, cites applicable stable IDs, labels provisional mechanisms, and passes its documentation or fixture validation."
+      - id: "ION-G1-WRITE-007"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "extensions-and-profiles.md"
+        source:
+          section: "59.1"
+          heading: "Gate 1 write requirements"
+          line_start: 4291
+          line_end: 4291
+        planned_evidence: ["ION-EVID-G1-SPECS"]
+        proof_obligation: "The artifact spec/extensions-and-profiles.md exists, cites applicable stable IDs, labels provisional mechanisms, and passes its documentation or fixture validation."
+      - id: "ION-G1-WRITE-008"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "an initial threat model"
+        source:
+          section: "59.1"
+          heading: "Gate 1 write requirements"
+          line_start: 4292
+          line_end: 4292
+        planned_evidence: ["ION-EVID-G1-SPECS", "ION-EVID-THREAT-MODEL"]
+        proof_obligation: "The artifact spec/threat-model.md exists, cites applicable stable IDs, labels provisional mechanisms, and passes its documentation or fixture validation."
+      - id: "ION-G1-WRITE-009"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "deterministic valid and invalid fixtures"
+        source:
+          section: "59.1"
+          heading: "Gate 1 write requirements"
+          line_start: 4293
+          line_end: 4293
+        planned_evidence: ["ION-EVID-G1-FIXTURES"]
+        proof_obligation: "The artifact tests/fixtures/ exists, cites applicable stable IDs, labels provisional mechanisms, and passes its documentation or fixture validation."
+    implementation_requirements:
+      - id: "ION-G1-IMPLEMENT-001"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "deterministic encoding"
+        source:
+          section: "59.1"
+          heading: "Gate 1 implementation requirements"
+          line_start: 4297
+          line_end: 4297
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY"]
+        proof_obligation: "All required Gate 1 roles implement or consume deterministic encoding as applicable and produce the fixture-declared deterministic result."
+      - id: "ION-G1-IMPLEMENT-002"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "event identifiers"
+        source:
+          section: "59.1"
+          heading: "Gate 1 implementation requirements"
+          line_start: 4298
+          line_end: 4298
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY"]
+        proof_obligation: "All required Gate 1 roles implement or consume event identifiers as applicable and produce the fixture-declared deterministic result."
+      - id: "ION-G1-IMPLEMENT-003"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "signatures"
+        source:
+          section: "59.1"
+          heading: "Gate 1 implementation requirements"
+          line_start: 4299
+          line_end: 4299
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY"]
+        proof_obligation: "All required Gate 1 roles implement or consume signatures as applicable and produce the fixture-declared deterministic result."
+      - id: "ION-G1-IMPLEMENT-004"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "identity genesis"
+        source:
+          section: "59.1"
+          heading: "Gate 1 implementation requirements"
+          line_start: 4300
+          line_end: 4300
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY"]
+        proof_obligation: "All required Gate 1 roles implement or consume identity genesis as applicable and produce the fixture-declared deterministic result."
+      - id: "ION-G1-IMPLEMENT-005"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "device delegation"
+        source:
+          section: "59.1"
+          heading: "Gate 1 implementation requirements"
+          line_start: 4301
+          line_end: 4301
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY"]
+        proof_obligation: "All required Gate 1 roles implement or consume device delegation as applicable and produce the fixture-declared deterministic result."
+      - id: "ION-G1-IMPLEMENT-006"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "bounded parsing"
+        source:
+          section: "59.1"
+          heading: "Gate 1 implementation requirements"
+          line_start: 4302
+          line_end: 4302
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY"]
+        proof_obligation: "All required Gate 1 roles implement or consume bounded parsing as applicable and produce the fixture-declared deterministic result."
+      - id: "ION-G1-IMPLEMENT-007"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "critical and optional extension handling"
+        source:
+          section: "59.1"
+          heading: "Gate 1 implementation requirements"
+          line_start: 4303
+          line_end: 4303
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY"]
+        proof_obligation: "All required Gate 1 roles implement or consume critical and optional extension handling as applicable and produce the fixture-declared deterministic result."
+      - id: "ION-G1-IMPLEMENT-008"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "verification result classes"
+        source:
+          section: "59.1"
+          heading: "Gate 1 implementation requirements"
+          line_start: 4304
+          line_end: 4304
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY"]
+        proof_obligation: "All required Gate 1 roles implement or consume verification result classes as applicable and produce the fixture-declared deterministic result."
+      - id: "ION-G1-IMPLEMENT-009"
+        status: "gate-1-required"
+        scope: ["ion-core"]
+        statement: "cross-language fixture consumption"
+        source:
+          section: "59.1"
+          heading: "Gate 1 implementation requirements"
+          line_start: 4305
+          line_end: 4305
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY"]
+        proof_obligation: "All required Gate 1 roles implement or consume cross-language fixture consumption as applicable and produce the fixture-declared deterministic result."
+    pass_conditions:
+      - id: "ION-G1-PASS-001"
+        status: "gate-1-pass-condition"
+        scope: ["rust-core", "wasm-binding", "typescript-sdk", "independent-fixture-checker"]
+        statement: "identical event identifiers"
+        source:
+          section: "59.1"
+          heading: "Gate 1 pass condition"
+          line_start: 4307
+          line_end: 4309
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY", "ION-EVID-G1-INDEPENDENCE"]
+        proof_obligation: "Every required role derives byte-identical event identifiers for every applicable fixture."
+      - id: "ION-G1-PASS-002"
+        status: "gate-1-pass-condition"
+        scope: ["rust-core", "wasm-binding", "typescript-sdk", "independent-fixture-checker"]
+        statement: "identical signature results"
+        source:
+          section: "59.1"
+          heading: "Gate 1 pass condition"
+          line_start: 4307
+          line_end: 4309
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY", "ION-EVID-G1-INDEPENDENCE"]
+        proof_obligation: "Every required role agrees on signature validity and the declared invalid-signature reason."
+      - id: "ION-G1-PASS-003"
+        status: "gate-1-pass-condition"
+        scope: ["rust-core", "wasm-binding", "typescript-sdk", "independent-fixture-checker"]
+        statement: "identical extension handling"
+        source:
+          section: "59.1"
+          heading: "Gate 1 pass condition"
+          line_start: 4307
+          line_end: 4309
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY", "ION-EVID-G1-INDEPENDENCE"]
+        proof_obligation: "Every required role agrees on preservation, rejection, unsupported status, and authority denial for extension fixtures."
+      - id: "ION-G1-PASS-004"
+        status: "gate-1-pass-condition"
+        scope: ["rust-core", "wasm-binding", "typescript-sdk", "independent-fixture-checker"]
+        statement: "identical rejection reasons"
+        source:
+          section: "59.1"
+          heading: "Gate 1 pass condition"
+          line_start: 4307
+          line_end: 4309
+        planned_evidence: ["ION-EVID-G1-FIXTURES", "ION-EVID-G1-PARITY", "ION-EVID-G1-INDEPENDENCE"]
+        proof_obligation: "Every required role emits the same stable rejection class and reason code for every rejected fixture."
+counts:
+  constitutional_invariants: 55
+  economic_invariants: 24
+  downstream_method_controls: 7
+  precedence_rules: 6
+  engineering_rules: 40
+  implementation_workflow_steps: 11
+  gate_1_write_requirements: 9
+  gate_1_implementation_requirements: 9
+  gate_1_pass_conditions: 4

@@ -1,0 +1,20 @@
+[workspace]
+members = ["crates/ion-core", "crates/ion-custody", "crates/ion-dev-namespace", "crates/ion-moderation", "crates/ion-role-rust-core", "crates/ion-wasm"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.85"
+version = "0.0.0-dev"
+
+[workspace.dependencies]
+ed25519-dalek = "=3.0.0"
+hex = "=0.4.3"
+libc = "=0.2.189"
+minicbor = "=2.3.0"
+serde = "=1.0.229"
+serde_json = "=1.0.151"
+sha2 = "=0.11.0"
+thiserror = "=2.0.19"
+wasm-bindgen = "=0.2.126"
+zeroize = "=1.9.0"

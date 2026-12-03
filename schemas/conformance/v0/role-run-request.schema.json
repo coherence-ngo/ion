@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "role-run-request.schema.json",
+  "title": "Ion Gate 1 opaque role-run request",
+  "description": "Closed input to one Gate 1 semantic execution process. It exposes only fresh opaque run keys, opaque transport bindings, non-revealing input labels, and verification requests. The required declarations are auditable assertions; schema validation alone cannot prove CSPRNG use, permutation, mapping custody, or process isolation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "role_id",
+    "run_id",
+    "boundary_declaration",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.1-dev"
+    },
+    "role_id": {
+      "$ref": "role-claim.schema.json#/properties/role_id"
+    },
+    "run_id": {
+      "$ref": "#/$defs/opaqueKey",
+      "description": "Fresh CSPRNG run identifier, unrelated to corpus or fixture identity."
+    },
+    "boundary_declaration": {
+      "$ref": "#/$defs/boundaryDeclaration"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 85,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/runCase"
+      },
+      "x-ion-unique-by": [
+        "run_case_key"
+      ],
+      "description": "Freshly permuted for each role run. Catalog order is neither carried nor reconstructed here."
+    }
+  },
+  "$defs": {
+    "opaqueKey": {
+      "type": "string",
+      "pattern": "^(?!0{64}$)[0-9a-f]{64}$",
+      "description": "A fresh 256-bit CSPRNG token encoded as lowercase hex. It is an opaque routing capability, not a protocol identifier or a digest."
+    },
+    "boundaryDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opaque_keys_generated_by_csprng",
+        "opaque_keys_derived_from_fixture_ids_or_digests",
+        "case_order_randomly_permuted",
+        "fixture_metadata_available_to_semantic_path",
+        "expected_results_available_to_semantic_path",
+        "collector_mapping_available_to_semantic_path",
+        "collector_mapping_release_condition"
+      ],
+      "properties": {
+        "opaque_keys_generated_by_csprng": {
+          "const": true
+        },
+        "opaque_keys_derived_from_fixture_ids_or_digests": {
+          "const": false
+        },
+        "case_order_randomly_permuted": {
+          "const": true
+        },
+        "fixture_metadata_available_to_semantic_path": {
+          "const": false
+        },
+        "expected_results_available_to_semantic_path": {
+          "const": false
+        },
+        "collector_mapping_available_to_semantic_path": {
+          "const": false
+        },
+        "collector_mapping_release_condition": {
+          "const": "after_response_digest_captured"
+        }
+      }
+    },
+    "runCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_case_key",
+        "verification_request_label",
+        "input_objects",
+        "verification_request"
+      ],
+      "properties": {
+        "run_case_key": {
+          "$ref": "#/$defs/opaqueKey"
+        },
+        "verification_request_label": {
+          "$ref": "#/$defs/genericRequestLabel"
+        },
+        "input_objects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1025,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/inputObject"
+          },
+          "x-ion-unique-by": [
+            "transport_object_key"
+          ],
+          "x-ion-aggregate-byte-length-maximum": 16777217,
+          "description": "A bounded corpus-host container. Runtime checks bind each opaque key to its path, require positional generic labels, and enforce the 16,777,217-byte host ceiling."
+        },
+        "verification_request": {
+          "$ref": "#/$defs/sanitizedVerificationRequest"
+        }
+      }
+    },
+    "genericRequestLabel": {
+      "const": "request",
+      "description": "Non-revealing case-local label for aggregate request/selection failures."
+    },
+    "genericInputLabel": {
+      "type": "string",
+      "pattern": "^input-[0-9]{4}\\.bin$",
+      "maxLength": 14
+    },
+    "operationLimitationSet": {
+      "$ref": "verification-result.schema.json#/$defs/operationLimitationSet",
+      "description": "Closed normative operation-scope identifiers. Human role diagnostics stay outside the semantic request/response channel."
+    },
+    "sanitizedVerificationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "operation",
+        "subject_input_label",
+        "protocol_version",
+        "profiles",
+        "state_requirement",
+        "claimed_subject",
+        "claimed_action_and_scope",
+        "observation_requirement",
+        "supplied_reference_ids",
+        "evidence_view_id",
+        "evaluation_point_ms",
+        "resource_limits",
+        "operation_limitations"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.0.1-dev"
+        },
+        "operation": {
+          "$ref": "verification-result.schema.json#/$defs/verificationOperation"
+        },
+        "subject_input_label": {
+          "$ref": "#/$defs/genericInputLabel"
+        },
+        "protocol_version": {
+          "$ref": "verification-request.schema.json#/properties/protocol_version"
+        },
+        "profiles": {
+          "$ref": "verification-request.schema.json#/properties/profiles"
+        },
+        "state_requirement": {
+          "$ref": "verification-request.schema.json#/properties/state_requirement"
+        },
+        "claimed_subject": {
+          "$ref": "verification-request.schema.json#/properties/claimed_subject",
+          "description": "The exact identifier claim supplied for this operation. The role result MUST preserve this value in cryptography.identifier.claimed; it may not replace the claim with a computed value."
+        },
+        "claimed_action_and_scope": {
+          "$ref": "verification-request.schema.json#/properties/claimed_action_and_scope"
+        },
+        "observation_requirement": {
+          "$ref": "verification-request.schema.json#/properties/observation_requirement"
+        },
+        "supplied_reference_ids": {
+          "$ref": "verification-request.schema.json#/properties/supplied_reference_ids",
+          "description": "The exact bounded reference set supplied to the operation. The role result MUST preserve it in evidence.supplied_reference_ids."
+        },
+        "evidence_view_id": {
+          "$ref": "verification-request.schema.json#/properties/evidence_view_id",
+          "description": "The exact non-null evidence-view identity computed from all transported input bytes. The role result MUST preserve it in evidence.evidence_view_id."
+        },
+        "evaluation_point_ms": {
+          "$ref": "verification-request.schema.json#/properties/evaluation_point_ms"
+        },
+        "resource_limits": {
+          "$ref": "verification-request.schema.json#/properties/resource_limits"
+        },
+        "operation_limitations": {
+          "$ref": "#/$defs/operationLimitationSet"
+        }
+      },
+      "description": "Closed semantic projection. It omits fixture/catalog metadata and admits no free-form prose. Runtime validation recursively binds every local input/request label to its enclosing opaque case."
+    },
+    "inputObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transport_object_key",
+        "transport_path",
+        "fixture_input_label",
+        "media_type",
+        "byte_length"
+      ],
+      "properties": {
+        "transport_object_key": {
+          "$ref": "#/$defs/opaqueKey"
+        },
+        "transport_path": {
+          "type": "string",
+          "pattern": "^objects/[0-9a-f]{64}\\.bin$",
+          "maxLength": 76,
+          "description": "Opaque per-run path. Runtime validation requires its token to equal transport_object_key."
+        },
+        "fixture_input_label": {
+          "$ref": "#/$defs/genericInputLabel",
+          "description": "Generic case-local label. Runtime validation requires input-0001.bin, input-0002.bin, and so on in array order."
+        },
+        "media_type": {
+          "const": "application/octet-stream"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        }
+      }
+    }
+  }
+}

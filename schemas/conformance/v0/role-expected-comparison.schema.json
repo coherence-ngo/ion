@@ -1,0 +1,439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "role-expected-comparison.schema.json",
+  "title": "Ion Gate 1 expected-result comparison",
+  "description": "Closed neutral comparison of one bound role report against every expected result in the exact bound corpus. exact_match is scoped only to that corpus; when corpus_status is development-partial it is not a full Gate result, role claim, or conformance claim.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "comparison_id",
+    "gate_id",
+    "role_id",
+    "run_id",
+    "fixture_set_id",
+    "taxonomy_version",
+    "corpus_status",
+    "executable_fixture_count",
+    "bound_fixture_count",
+    "bound_corpus_complete",
+    "full_executable_corpus_compared",
+    "run_attempt_sha256",
+    "corpus_manifest_sha256",
+    "collector_transcript_sha256",
+    "role_result_report_sha256",
+    "object_digest_algorithm",
+    "row_count",
+    "exact_match_count",
+    "semantic_mismatch_count",
+    "execution_incomplete_count",
+    "comparison_status",
+    "rows"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.1-dev"
+    },
+    "comparison_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{2,255}$"
+    },
+    "gate_id": {
+      "const": "ION-G1"
+    },
+    "role_id": {
+      "$ref": "role-claim.schema.json#/properties/role_id"
+    },
+    "run_id": {
+      "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+    },
+    "fixture_set_id": {
+      "$ref": "corpus-manifest.schema.json#/properties/fixture_set_id"
+    },
+    "taxonomy_version": {
+      "const": "0.0.1-dev"
+    },
+    "corpus_status": {
+      "$ref": "corpus-manifest.schema.json#/properties/corpus_status"
+    },
+    "executable_fixture_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 92,
+      "description": "Executable Gate 1 fixtures recorded in the referenced corpus at comparison time. The current catalog pins 85 executable cases after the executed D-series reclassification; historical comparisons are bound by corpus_manifest_sha256."
+    },
+    "bound_fixture_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 85
+    },
+    "bound_corpus_complete": {
+      "type": "boolean"
+    },
+    "full_executable_corpus_compared": {
+      "type": "boolean",
+      "description": "True only for a complete 88-entry corpus. It says nothing about ratification, independence, or Gate promotion."
+    },
+    "run_attempt_sha256": {
+      "$ref": "verification-result.schema.json#/$defs/hex32"
+    },
+    "corpus_manifest_sha256": {
+      "$ref": "verification-result.schema.json#/$defs/hex32"
+    },
+    "collector_transcript_sha256": {
+      "$ref": "verification-result.schema.json#/$defs/hex32"
+    },
+    "role_result_report_sha256": {
+      "$ref": "verification-result.schema.json#/$defs/hex32"
+    },
+    "object_digest_algorithm": {
+      "const": "sha256-canonical-json-v1",
+      "description": "SHA-256 of UTF-8 JSON with recursively scalar-sorted object keys, preserved array order, JSON primitive encoding, and no insignificant whitespace. The entire expected or actual verification-result object is hashed."
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 85
+    },
+    "exact_match_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 85
+    },
+    "semantic_mismatch_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 85
+    },
+    "execution_incomplete_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 85
+    },
+    "comparison_status": {
+      "enum": [
+        "exact_match",
+        "semantic_mismatch",
+        "execution_incomplete"
+      ],
+      "description": "Derived over the exact bound corpus. execution_incomplete has precedence over semantic_mismatch; semantic_mismatch has precedence over exact_match."
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 85,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/comparisonRow"
+      },
+      "x-ion-sorted-by": [
+        "fixture_id",
+        "fixture_version"
+      ],
+      "x-ion-unique-by": [
+        "fixture_id"
+      ],
+      "description": "Exactly one row per active entry in the bound corpus, including an execution_incomplete row when no actual result exists."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "corpus_status": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "corpus_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "bound_fixture_count": {
+            "const": 85
+          },
+          "bound_corpus_complete": {
+            "const": true
+          },
+          "full_executable_corpus_compared": {
+            "const": true
+          },
+          "row_count": {
+            "const": 85
+          },
+          "rows": {
+            "minItems": 85,
+            "maxItems": 85
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "corpus_status": {
+            "const": "development-partial"
+          }
+        },
+        "required": [
+          "corpus_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "bound_fixture_count": {
+            "maximum": 84
+          },
+          "bound_corpus_complete": {
+            "const": false
+          },
+          "full_executable_corpus_compared": {
+            "const": false
+          },
+          "row_count": {
+            "maximum": 84
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "comparison_status": {
+            "const": "exact_match"
+          }
+        },
+        "required": [
+          "comparison_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "semantic_mismatch_count": {
+            "const": 0
+          },
+          "execution_incomplete_count": {
+            "const": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "comparison_status": {
+            "const": "semantic_mismatch"
+          }
+        },
+        "required": [
+          "comparison_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "semantic_mismatch_count": {
+            "minimum": 1
+          },
+          "execution_incomplete_count": {
+            "const": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "comparison_status": {
+            "const": "execution_incomplete"
+          }
+        },
+        "required": [
+          "comparison_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "execution_incomplete_count": {
+            "minimum": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "nullableHex32": {
+      "oneOf": [
+        {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "jsonPointer": {
+      "type": "string",
+      "pattern": "^(?:|(?:/(?:[^~/]|~[01])*)+)$",
+      "maxLength": 1024,
+      "description": "RFC 6901 JSON Pointer. The empty string denotes the complete object."
+    },
+    "mismatchPathSet": {
+      "type": "array",
+      "maxItems": 4096,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/jsonPointer"
+      },
+      "x-ion-sorted": "ascending-unicode-scalar"
+    },
+    "executionFailure": {
+      "oneOf": [
+        {
+          "enum": [
+            "skipped",
+            "crashed",
+            "timed_out",
+            "nondeterministic"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "comparisonRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixture_id",
+        "fixture_version",
+        "row_status",
+        "expected_sha256",
+        "actual_sha256",
+        "mismatch_paths",
+        "mismatch_paths_truncated",
+        "execution_failure"
+      ],
+      "properties": {
+        "fixture_id": {
+          "$ref": "fixture-manifest.schema.json#/properties/fixture_id"
+        },
+        "fixture_version": {
+          "$ref": "fixture-manifest.schema.json#/properties/fixture_version"
+        },
+        "row_status": {
+          "enum": [
+            "exact_match",
+            "semantic_mismatch",
+            "execution_incomplete"
+          ]
+        },
+        "expected_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "actual_sha256": {
+          "$ref": "#/$defs/nullableHex32"
+        },
+        "mismatch_paths": {
+          "$ref": "#/$defs/mismatchPathSet"
+        },
+        "mismatch_paths_truncated": {
+          "type": "boolean",
+          "description": "Runtime-derived true exactly when more than 4,096 distinct mismatch paths exist and mismatch_paths contains the canonical first 4,096 paths."
+        },
+        "execution_failure": {
+          "$ref": "#/$defs/executionFailure"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "row_status": {
+                "const": "exact_match"
+              }
+            },
+            "required": [
+              "row_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actual_sha256": {
+                "$ref": "verification-result.schema.json#/$defs/hex32"
+              },
+              "mismatch_paths": {
+                "maxItems": 0
+              },
+              "mismatch_paths_truncated": {
+                "const": false
+              },
+              "execution_failure": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "row_status": {
+                "const": "semantic_mismatch"
+              }
+            },
+            "required": [
+              "row_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actual_sha256": {
+                "$ref": "verification-result.schema.json#/$defs/hex32"
+              },
+              "mismatch_paths": {
+                "minItems": 1
+              },
+              "execution_failure": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "row_status": {
+                "const": "execution_incomplete"
+              }
+            },
+            "required": [
+              "row_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actual_sha256": {
+                "type": "null"
+              },
+              "mismatch_paths": {
+                "maxItems": 0
+              },
+              "mismatch_paths_truncated": {
+                "const": false
+              },
+              "execution_failure": {
+                "enum": [
+                  "skipped",
+                  "crashed",
+                  "timed_out",
+                  "nondeterministic"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

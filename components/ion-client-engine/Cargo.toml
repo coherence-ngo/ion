@@ -1,0 +1,28 @@
+[package]
+name = "ion-client-engine"
+description = "Shared secret-safe client capability boundary for Ion Community Pilot clients"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[lib]
+name = "ion_client_engine"
+path = "src/lib.rs"
+
+[dependencies]
+base64 = "=0.22.1"
+crc32fast = "=1.5.1"
+ed25519-dalek = "=3.0.0"
+getrandom = "=0.3.4"
+ion-core = { path = "../../crates/ion-core" }
+ion-vault = { path = "../ion-vault" }
+png = "=0.18.1"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+sha2 = "=0.11.0"
+thiserror = "=2.0.19"
+zeroize = { version = "=1.8.2", features = ["alloc"] }

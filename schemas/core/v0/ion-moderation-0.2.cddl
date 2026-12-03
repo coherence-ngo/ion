@@ -1,0 +1,121 @@
+; Ion moderation profile 0.2 — PROPOSED / UNRATIFIED.
+; Canonical prose: spec/profiles/ion-moderation-0.2.md.
+; This is the permanent Ion envelope, not the 0.1 component-record form.
+
+ion-moderation-0-2-event = #6.18([
+  protected: h'A10127',
+  unprotected: {},
+  payload: (bstr .size (1..61440)) .cbor ion-moderation-0-2-payload,
+  signature: bstr .size 64
+])
+
+ion-moderation-0-2-payload = {
+  0  => [0, 0],
+  1  => ["ion.moderation", 0, 2],
+  2  => ion-moderation-0-2-kind,
+  3  => ion-moderation-0-2-id,
+  4  => ion-moderation-0-2-id,
+  5  => 0..9007199254740991,
+  6  => ion-moderation-0-2-id / nil,
+  7  => nil,
+  8  => 0..9007199254740991,
+  9  => (bstr .size (1..16384)) .cbor ion-moderation-0-2-body,
+  10 => [],
+  11 => [ion-moderation-0-2-id],
+  12 => [],
+  13 => []
+}
+
+ion-moderation-0-2-kind =
+  "classification.attest" /
+  "policy.publish" /
+  "policy.decision" /
+  "appeal.submit" /
+  "review.decision"
+
+ion-moderation-0-2-body =
+  ion-moderation-0-2-classification /
+  ion-moderation-0-2-policy /
+  ion-moderation-0-2-decision /
+  ion-moderation-0-2-appeal /
+  ion-moderation-0-2-review
+
+ion-moderation-0-2-classification = {
+  0 => ion-moderation-0-2-id,
+  1 => tstr .size (1..96),
+  2 => tstr .size (1..64),
+  3 => "ion.moderation.categories@0.1",
+  4 => [1*4 ion-moderation-0-2-score],
+  5 => 0..10000,
+  6 => [*8 ion-moderation-0-2-id],
+  7 => ion-moderation-0-2-id,
+  8 => 0..9007199254740991
+}
+
+ion-moderation-0-2-score = [
+  category: 0..3,
+  basis_points: 0..10000
+]
+
+ion-moderation-0-2-policy = {
+  0 => tstr .size (1..96),
+  1 => 1..65535,
+  2 => tstr .size (1..64),
+  3 => [1*16 ion-moderation-0-2-rule],
+  4 => 0..4,
+  5 => tstr .size (1..160),
+  6 => 0..9007199254740991
+}
+
+ion-moderation-0-2-rule = [
+  conditions: [1*8 ion-moderation-0-2-condition],
+  action: 0..4,
+  reason_code: tstr .size (1..64)
+]
+
+ion-moderation-0-2-condition = [
+  category: 0..3,
+  comparator: 0..1,
+  threshold_basis_points: 0..10000
+]
+
+ion-moderation-0-2-decision = {
+  0 => ion-moderation-0-2-id,
+  1 => ion-moderation-0-2-id,
+  2 => ion-moderation-0-2-id,
+  3 => tstr .size (1..64),
+  4 => 0..4,
+  5 => [1*8 tstr .size (1..64)],
+  6 => true,
+  7 => 0..9007199254740991
+}
+
+ion-moderation-0-2-appeal = {
+  0 => ion-moderation-0-2-id,
+  1 => ion-moderation-0-2-id,
+  2 => 0..4,
+  3 => 0..9007199254740991
+}
+
+ion-moderation-0-2-review = {
+  0 => ion-moderation-0-2-id,
+  1 => ion-moderation-0-2-id / nil,
+  2 => 0..4,
+  3 => [1*8 tstr .size (1..64)],
+  4 => tstr .size (1..96),
+  5 => 0..9007199254740991
+}
+
+ion-moderation-0-2-id = bstr .size 32
+
+; CDDL cannot express these cross-field rules: signer predecessor is null iff
+; sequence is zero; device permission sets are role-exact; score categories,
+; evidence references, conditions, and reasons are sorted and unique; body is
+; selected by kind; decision and policy share one signer chain; decision target
+; matches attestation target and exact Policy IR evaluation; appeal/review
+; eligibility remains an explicit missing procedure rather than inferred. CDDL
+; also cannot express the profile-wide printable-ASCII restriction on every
+; text field; the prose specification and reducer enforce it.
+
+ion-moderation-0-2-signing-summary-id-domain =
+  h'696F6E3A6D6F6465726174696F6E3A7369676E696E672D73756D6D6172793A69643A76302E3200'

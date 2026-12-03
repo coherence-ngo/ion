@@ -1,0 +1,39 @@
+services:
+  reference-host:
+    image: ion-reference-host:development
+    build:
+      context: .
+      dockerfile: Dockerfile
+      additional_contexts:
+        ion-core: ../../crates/ion-core
+      args:
+        ION_RELEASE_VERSION: development
+        ION_SOURCE_REVISION: unrecorded-local-worktree
+        ION_BUILD_CONTEXT_SHA256: unrecorded-local-worktree
+    user: "${ION_PROVIDER_UID:-65532}:${ION_PROVIDER_GID:-65532}"
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ION_REFERENCE_DEPLOYMENT_MODE: development
+      ION_REFERENCE_LISTEN: 0.0.0.0:8080
+      ION_REFERENCE_DATA: /var/lib/ion-reference
+      ION_REFERENCE_DATA_LOCK_FILE: /run/ion-locks/provider.lock
+      ION_REFERENCE_PUBLIC_ENDPOINT: http://127.0.0.1:8080
+      ION_REFERENCE_PROVIDER_SECRET_FILE: /run/secrets/ion-provider.seed
+      ION_REFERENCE_PREVIEW_ADMISSION: required
+      ION_REFERENCE_OPERATOR_LABEL: ${ION_REFERENCE_OPERATOR_LABEL:-local development operator}
+    volumes:
+      # Both source paths must be absolute. The seed is exactly 32 raw bytes,
+      # mode 0600, and owned by ION_PROVIDER_UID on Unix. The distinct lock
+      # file is also mode 0600 and remains stable if the data root is restored.
+      - ${ION_REFERENCE_DATA:?set an absolute private data directory}:/var/lib/ion-reference
+      - ${ION_REFERENCE_PROVIDER_SECRET_FILE:?set an absolute private provider seed file}:/run/secrets/ion-provider.seed:ro
+      - ${ION_REFERENCE_DATA_LOCK_FILE:?set an absolute private data-root lock file}:/run/ion-locks/provider.lock
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=0700

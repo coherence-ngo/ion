@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "role-run-response.schema.json",
+  "title": "Ion Gate 1 opaque role-run response",
+  "description": "Closed output from one Gate 1 semantic execution process. It binds the exact sealed request by SHA-256 and otherwise carries only opaque run-case keys, actual verification results, and opaque-key failure sets. Fixture identity and expected answers are mapped only by the neutral collector after the exact response digest has been captured.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "role_id",
+    "run_id",
+    "sealed_request_sha256",
+    "results",
+    "skipped_run_case_keys",
+    "crashed_run_case_keys",
+    "timed_out_run_case_keys",
+    "nondeterministic_run_case_keys"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.1-dev"
+    },
+    "role_id": {
+      "$ref": "role-claim.schema.json#/properties/role_id"
+    },
+    "run_id": {
+      "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+    },
+    "sealed_request_sha256": {
+      "$ref": "verification-result.schema.json#/$defs/hex32",
+      "description": "SHA-256 of the exact role-run-request bytes supplied to the semantic process. The neutral collector verifies this against an independently captured request digest. It is not a fixture, catalog, protocol, or semantic identifier."
+    },
+    "results": {
+      "type": "array",
+      "maxItems": 85,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/runCaseResult"
+      },
+      "x-ion-sorted-by": [
+        "run_case_key"
+      ],
+      "x-ion-unique-by": [
+        "run_case_key"
+      ]
+    },
+    "skipped_run_case_keys": {
+      "$ref": "#/$defs/opaqueKeySet"
+    },
+    "crashed_run_case_keys": {
+      "$ref": "#/$defs/opaqueKeySet"
+    },
+    "timed_out_run_case_keys": {
+      "$ref": "#/$defs/opaqueKeySet"
+    },
+    "nondeterministic_run_case_keys": {
+      "$ref": "#/$defs/opaqueKeySet"
+    }
+  },
+  "$defs": {
+    "opaqueKey": {
+      "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+    },
+    "opaqueKeySet": {
+      "type": "array",
+      "maxItems": 85,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/opaqueKey"
+      },
+      "x-ion-sorted": "ascending-ascii"
+    },
+    "runCaseResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_case_key",
+        "actual"
+      ],
+      "properties": {
+        "run_case_key": {
+          "$ref": "#/$defs/opaqueKey"
+        },
+        "actual": {
+          "allOf": [
+            {
+              "$ref": "verification-result.schema.json"
+            },
+            {
+              "properties": {
+                "operation_limitations": {
+                  "$ref": "role-run-request.schema.json#/$defs/operationLimitationSet"
+                }
+              }
+            }
+          ],
+          "description": "Actual semantic result with the exact request-bound operation limitation IDs; free-form role diagnostics are not part of this channel. Cross-document runtime validation binds cryptography.identifier.claimed, evidence.supplied_reference_ids, evidence.evidence_view_id, and operation_limitations exactly to the corresponding sealed verification request fields."
+        }
+      }
+    }
+  }
+}

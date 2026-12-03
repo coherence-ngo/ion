@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bytes-materialization-record.schema.json",
+  "title": "Ion Gate 1 bytes-only materialization record",
+  "description": "A closed construction-provenance record for structurally interpretable archived version 1 or active version 2 materializations. It intentionally cannot carry an expected verification result, verification request, role report, or corpus membership.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "document_type",
+    "document_version",
+    "status",
+    "fixture_id",
+    "fixture_version",
+    "case_family",
+    "requirements",
+    "canonical_source_digest",
+    "governing_sources",
+    "materialization",
+    "input_files",
+    "recipe_assertions",
+    "limitations"
+  ],
+  "properties": {
+    "document_type": {
+      "const": "ion.gate1.fixture-materialization"
+    },
+    "document_version": {
+      "const": "0.1.0"
+    },
+    "status": {
+      "const": "bytes_materialized_expected_result_unreviewed"
+    },
+    "fixture_id": {
+      "$ref": "fixture-recipe.schema.json#/properties/fixture_id"
+    },
+    "fixture_version": {
+      "enum": [
+        1,
+        2
+      ],
+      "description": "Versions 1 and 2 remain structurally interpretable. The active recipe contract and materializer integrity checks require version 2; version 1 is immutable archived history."
+    },
+    "case_family": {
+      "$ref": "fixture-manifest.schema.json#/properties/case_family"
+    },
+    "requirements": {
+      "$ref": "fixture-manifest.schema.json#/properties/requirements"
+    },
+    "canonical_source_digest": {
+      "$ref": "verification-result.schema.json#/$defs/hex32"
+    },
+    "governing_sources": {
+      "$ref": "#/$defs/governingSources"
+    },
+    "materialization": {
+      "$ref": "fixture-manifest.schema.json#/$defs/materializationProvenance"
+    },
+    "input_files": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "fixture-manifest.schema.json#/$defs/inputFile"
+      }
+    },
+    "recipe_assertions": {
+      "oneOf": [
+        {
+          "$ref": "fixture-recipe.schema.json#/$defs/baseAssertions"
+        },
+        {
+          "$ref": "fixture-recipe.schema.json#/$defs/mutationAssertions"
+        }
+      ]
+    },
+    "limitations": {
+      "$ref": "verification-result.schema.json#/$defs/stringSet"
+    }
+  },
+  "$defs": {
+    "governingSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        }
+      }
+    },
+    "governingSources": {
+      "type": "array",
+      "minItems": 27,
+      "maxItems": 27,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/sourceCanonical"
+        },
+        {
+          "$ref": "#/$defs/sourceAdr0004"
+        },
+        {
+          "$ref": "#/$defs/sourceAdr0005"
+        },
+        {
+          "$ref": "#/$defs/sourceAdr0006"
+        },
+        {
+          "$ref": "#/$defs/sourceAdr0007"
+        },
+        {
+          "$ref": "#/$defs/sourceAdr0008"
+        },
+        {
+          "$ref": "#/$defs/sourceAdr0009"
+        },
+        {
+          "$ref": "#/$defs/sourceAdr0010"
+        },
+        {
+          "$ref": "#/$defs/sourceRequirements"
+        },
+        {
+          "$ref": "#/$defs/sourceMaterializationSchema"
+        },
+        {
+          "$ref": "#/$defs/sourceFixtureManifestSchema"
+        },
+        {
+          "$ref": "#/$defs/sourceRecipeSchema"
+        },
+        {
+          "$ref": "#/$defs/sourceVerificationRequestSchema"
+        },
+        {
+          "$ref": "#/$defs/sourceVerificationResultSchema"
+        },
+        {
+          "$ref": "#/$defs/sourceCddl"
+        },
+        {
+          "$ref": "#/$defs/sourceConformanceGate"
+        },
+        {
+          "$ref": "#/$defs/sourceConformanceRoles"
+        },
+        {
+          "$ref": "#/$defs/sourceConformanceResults"
+        },
+        {
+          "$ref": "#/$defs/sourceConstitution"
+        },
+        {
+          "$ref": "#/$defs/sourceEconomicConstitution"
+        },
+        {
+          "$ref": "#/$defs/sourceEvents"
+        },
+        {
+          "$ref": "#/$defs/sourceExtensions"
+        },
+        {
+          "$ref": "#/$defs/sourceIdentity"
+        },
+        {
+          "$ref": "#/$defs/sourceOntology"
+        },
+        {
+          "$ref": "#/$defs/sourceThreatModel"
+        },
+        {
+          "$ref": "#/$defs/sourceTime"
+        },
+        {
+          "$ref": "#/$defs/sourceVectorCatalog"
+        }
+      ],
+      "items": false
+    },
+    "sourceCanonical": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "ION_PROTOCOL_CANONICAL_FOUNDATION_CONTEXT_v0.3.md"
+        }
+      }
+    },
+    "sourceAdr0004": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "decisions/architecture-decision-records/0004-specification-names-and-conformance-roles.md"
+        }
+      }
+    },
+    "sourceAdr0005": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "decisions/architecture-decision-records/0005-wire-envelope-and-canonical-encoding.md"
+        }
+      }
+    },
+    "sourceAdr0006": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "decisions/architecture-decision-records/0006-genesis-and-identity-identifiers.md"
+        }
+      }
+    },
+    "sourceAdr0007": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "decisions/architecture-decision-records/0007-signer-chains-conflicts-and-reconstruction.md"
+        }
+      }
+    },
+    "sourceAdr0008": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "decisions/architecture-decision-records/0008-authored-observed-and-effective-time.md"
+        }
+      }
+    },
+    "sourceAdr0009": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "decisions/architecture-decision-records/0009-conformance-roles-and-verification-taxonomy.md"
+        }
+      }
+    },
+    "sourceAdr0010": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "decisions/architecture-decision-records/0010-gate1-operation-and-evidence-view-contract.md"
+        }
+      }
+    },
+    "sourceRequirements": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "requirements/ion-core-v0.3.yaml"
+        }
+      }
+    },
+    "sourceMaterializationSchema": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "schemas/conformance/v0/bytes-materialization-record.schema.json"
+        }
+      }
+    },
+    "sourceFixtureManifestSchema": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "schemas/conformance/v0/fixture-manifest.schema.json"
+        }
+      }
+    },
+    "sourceRecipeSchema": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "schemas/conformance/v0/fixture-recipe.schema.json"
+        }
+      }
+    },
+    "sourceVerificationRequestSchema": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "schemas/conformance/v0/verification-request.schema.json"
+        }
+      }
+    },
+    "sourceVerificationResultSchema": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "schemas/conformance/v0/verification-result.schema.json"
+        }
+      }
+    },
+    "sourceCddl": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "schemas/core/v0/ion-event.cddl"
+        }
+      }
+    },
+    "sourceConformanceGate": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "spec/conformance/gate-1.md"
+        }
+      }
+    },
+    "sourceConformanceRoles": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "spec/conformance/roles.md"
+        }
+      }
+    },
+    "sourceConformanceResults": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "spec/conformance/verification-results.md"
+        }
+      }
+    },
+    "sourceConstitution": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "spec/constitution.md"
+        }
+      }
+    },
+    "sourceEconomicConstitution": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "spec/economic-constitution.md"
+        }
+      }
+    },
+    "sourceEvents": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "spec/events.md"
+        }
+      }
+    },
+    "sourceExtensions": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "spec/extensions-and-profiles.md"
+        }
+      }
+    },
+    "sourceIdentity": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "spec/identity.md"
+        }
+      }
+    },
+    "sourceOntology": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "spec/ontology.md"
+        }
+      }
+    },
+    "sourceThreatModel": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "spec/threat-model.md"
+        }
+      }
+    },
+    "sourceTime": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "spec/time-and-observation.md"
+        }
+      }
+    },
+    "sourceVectorCatalog": {
+      "$ref": "#/$defs/governingSource",
+      "properties": {
+        "path": {
+          "const": "tests/fixtures/gate-1/vector-sources.json"
+        }
+      }
+    }
+  }
+}

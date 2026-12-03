@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "0.0.3-dev/role-run-request.schema.json",
+  "title": "Ion Gate 1 opaque role-run request (0.0.3-dev)",
+  "description": "Mixed-corpus role-run envelope of the accepted ION-PROTO-2026-0004 reconciliation. Its closed sanitized-request union admits an unmodified 0.0.1-dev request, an accepted 0.0.2-dev request, or a 0.0.3-dev request carrying the required claimed_authority_dependency and required_references fields. Every role dispatches each sanitized request by its exact embedded schema_version; an unknown version rejects the run rather than defaulting.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "role_id",
+    "run_id",
+    "boundary_declaration",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.3-dev"
+    },
+    "role_id": {
+      "$ref": "../role-run-request.schema.json#/properties/role_id"
+    },
+    "run_id": {
+      "$ref": "../role-run-request.schema.json#/properties/run_id"
+    },
+    "boundary_declaration": {
+      "$ref": "../role-run-request.schema.json#/properties/boundary_declaration"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 88,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/runCase"
+      },
+      "x-ion-unique-by": [
+        "run_case_key"
+      ],
+      "description": "Freshly permuted for each role run. The active corpus may mix immutable 0.0.1-dev, 0.0.2-dev and 0.0.3-dev fixture requests."
+    }
+  },
+  "$defs": {
+    "runCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_case_key",
+        "verification_request_label",
+        "input_objects",
+        "verification_request"
+      ],
+      "properties": {
+        "run_case_key": {
+          "$ref": "../role-run-request.schema.json#/$defs/opaqueKey"
+        },
+        "verification_request_label": {
+          "$ref": "../role-run-request.schema.json#/$defs/genericRequestLabel"
+        },
+        "input_objects": {
+          "$ref": "../role-run-request.schema.json#/$defs/runCase/properties/input_objects"
+        },
+        "verification_request": {
+          "oneOf": [
+            {
+              "$ref": "../role-run-request.schema.json#/$defs/sanitizedVerificationRequest"
+            },
+            {
+              "$ref": "../0.0.2-dev/role-run-request.schema.json#/$defs/sanitizedVerificationRequest"
+            },
+            {
+              "$ref": "#/$defs/sanitizedVerificationRequest"
+            }
+          ]
+        }
+      }
+    },
+    "sanitizedVerificationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "operation",
+        "subject_input_label",
+        "protocol_version",
+        "profiles",
+        "state_requirement",
+        "claimed_subject",
+        "claimed_action_and_scope",
+        "claimed_authority_dependency",
+        "required_references",
+        "observation_requirement",
+        "supplied_reference_ids",
+        "evidence_view_id",
+        "evaluation_point_ms",
+        "resource_limits",
+        "operation_limitations"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.0.3-dev"
+        },
+        "operation": {
+          "$ref": "../verification-result.schema.json#/$defs/verificationOperation"
+        },
+        "subject_input_label": {
+          "$ref": "../role-run-request.schema.json#/$defs/genericInputLabel"
+        },
+        "protocol_version": {
+          "$ref": "../verification-request.schema.json#/properties/protocol_version"
+        },
+        "profiles": {
+          "$ref": "../verification-request.schema.json#/properties/profiles"
+        },
+        "state_requirement": {
+          "$ref": "../verification-request.schema.json#/properties/state_requirement"
+        },
+        "claimed_subject": {
+          "$ref": "../verification-request.schema.json#/properties/claimed_subject"
+        },
+        "claimed_action_and_scope": {
+          "$ref": "../verification-request.schema.json#/properties/claimed_action_and_scope"
+        },
+        "claimed_authority_dependency": {
+          "$ref": "../0.0.2-dev/verification-request.schema.json#/properties/claimed_authority_dependency"
+        },
+        "required_references": {
+          "$ref": "verification-request.schema.json#/properties/required_references"
+        },
+        "observation_requirement": {
+          "$ref": "../verification-request.schema.json#/properties/observation_requirement"
+        },
+        "supplied_reference_ids": {
+          "$ref": "../verification-request.schema.json#/properties/supplied_reference_ids"
+        },
+        "evidence_view_id": {
+          "$ref": "../verification-request.schema.json#/properties/evidence_view_id"
+        },
+        "evaluation_point_ms": {
+          "$ref": "../verification-request.schema.json#/properties/evaluation_point_ms"
+        },
+        "resource_limits": {
+          "$ref": "../verification-request.schema.json#/properties/resource_limits"
+        },
+        "operation_limitations": {
+          "$ref": "../role-run-request.schema.json#/$defs/operationLimitationSet"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "claimed_action_and_scope": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "claimed_action_and_scope"
+            ]
+          },
+          "then": {
+            "properties": {
+              "claimed_authority_dependency": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ],
+      "description": "Closed 0.0.3-dev semantic projection with both required carriers. Runtime validation binds labels, derives missing/unverified sets from transported bytes and never treats schema validation as authority."
+    }
+  }
+}

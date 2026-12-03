@@ -1,0 +1,78 @@
+{
+  "corpus_version": "ion.moderation.corpus@0.1",
+  "target_event": "1111111111111111111111111111111111111111111111111111111111111111",
+  "classifier": {
+    "seed": "2121212121212121212121212121212121212121212121212121212121212121",
+    "identifier": "classifier.example",
+    "model_version": "1.0",
+    "scores": [
+      { "category": "graphic_injury", "basis_points": 8000 },
+      { "category": "personal_address", "basis_points": 9000 },
+      { "category": "targeted_threat", "basis_points": 1000 },
+      { "category": "documentary_context", "basis_points": 7500 }
+    ],
+    "uncertainty_basis_points": 500,
+    "evidence_references": [
+      "1212121212121212121212121212121212121212121212121212121212121212"
+    ],
+    "inference_settings_digest": "1313131313131313131313131313131313131313131313131313131313131313",
+    "created_time": 1
+  },
+  "policies": [
+    {
+      "seed": "3131313131313131313131313131313131313131313131313131313131313131",
+      "identifier": "strict-safety",
+      "version": 1,
+      "context": "host-publication",
+      "rules": [
+        {
+          "conditions": [
+            { "category": "personal_address", "comparator": "at_least", "threshold_basis_points": 8500 }
+          ],
+          "action": "quarantine",
+          "reason_code": "personal_address_high"
+        }
+      ],
+      "default_action": "accept",
+      "appeal_route": "review.example/strict",
+      "activated_time": 2,
+      "decision_time": 3,
+      "expected_action": "quarantine"
+    },
+    {
+      "seed": "3232323232323232323232323232323232323232323232323232323232323232",
+      "identifier": "contextual-documentary",
+      "version": 1,
+      "context": "host-publication",
+      "rules": [
+        {
+          "conditions": [
+            { "category": "graphic_injury", "comparator": "at_least", "threshold_basis_points": 7000 },
+            { "category": "documentary_context", "comparator": "at_least", "threshold_basis_points": 6000 }
+          ],
+          "action": "label",
+          "reason_code": "documentary_graphic_context"
+        }
+      ],
+      "default_action": "accept",
+      "appeal_route": "review.example/contextual",
+      "activated_time": 2,
+      "decision_time": 3,
+      "expected_action": "label"
+    }
+  ],
+  "appeal": {
+    "seed": "4141414141414141414141414141414141414141414141414141414141414141",
+    "policy_index": 0,
+    "statement_digest": "1414141414141414141414141414141414141414141414141414141414141414",
+    "requested_action": "label",
+    "created_time": 4
+  },
+  "review": {
+    "seed": "5151515151515151515151515151515151515151515151515151515151515151",
+    "reviewer_identifier": "independent-reviewer.example",
+    "outcome": "label",
+    "reason_codes": ["documentary_context_confirmed"],
+    "created_time": 5
+  }
+}

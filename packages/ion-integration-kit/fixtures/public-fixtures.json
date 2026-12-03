@@ -1,0 +1,31 @@
+{
+  "schema": "ion.mock-fixtures@0.1",
+  "fixtures": [
+    {
+      "id": "public-blob-001",
+      "kind": "blob",
+      "media_type": "application/octet-stream",
+      "byte_length": 25,
+      "sha256": "89c20e47bfffd8face797fa7046e27cba6619d449a0030ab606aafc947dea213",
+      "event_id": null,
+      "evidence_view_id": null,
+      "source": "integration-kit public synthetic UTF-8 fixture",
+      "bytes_hex": "696f6e206d6f636b206669787475726520626c6f622076300a"
+    },
+    {
+      "id": "public-genesis-001",
+      "kind": "event",
+      "media_type": "application/ion-event+cbor",
+      "byte_length": 213,
+      "sha256": "d7f606532a40b4014cb5d36107808f30670d2844166527a7fc03e198a42a7f3b",
+      "event_id": "9cb2914b801fc3b80f768902309efdcabafa65fb909c71482c36e853d250ce3e",
+      "evidence_view_id": "27117bd9394e095a034c5ef708a383aa349bc70be09c4ec2adc1e16c322d397e",
+      "source": "reviewed same-project ION-G1-FX-VALID-GENESIS-001/v2 public synthetic bytes",
+      "bytes_hex": "d28443a10127a0588aae00820000018368696f6e2e636f7265000002706964656e746974792e67656e6573697303f604f6050006f607f6080009584fa200a4010103272006215820d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a015820000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f0a800b800c800d805840cc7be018c8aba8f6b8f0f795788b7708e4da909b05b6721a70f36698858d4c146fdd587565dfdc0f4a64aa93be0929939594b8396fb2b15aa050a3daed92c801"
+    }
+  ],
+  "limitations": [
+    "Fixture material is synthetic and public; never reuse it as live identity or secret material.",
+    "Same-project fixtures and the same-project SDK are not independent conformance evidence."
+  ]
+}

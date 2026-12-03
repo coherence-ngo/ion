@@ -1,0 +1,76 @@
+; Ion custody profile 0.2 — PROPOSED / UNRATIFIED.
+; Canonical prose: spec/profiles/ion-custody-0.2.md.
+; Permanent Ion envelope; never reinterpret ion.custody@0.1 component bytes.
+
+ion-custody-0-2-event = #6.18([
+  protected: h'A10127', unprotected: {},
+  payload: (bstr .size (1..61440)) .cbor ion-custody-0-2-payload,
+  signature: bstr .size 64
+])
+
+ion-custody-0-2-payload = {
+  0 => [0, 0], 1 => ["ion.custody", 0, 2], 2 => ion-custody-0-2-kind,
+  3 => ion-custody-0-2-id, 4 => ion-custody-0-2-id,
+  5 => 0..9007199254740991, 6 => ion-custody-0-2-id / nil, 7 => nil,
+  8 => 0..9007199254740991,
+  9 => (bstr .size (1..16384)) .cbor ion-custody-0-2-body,
+  10 => [], 11 => [*1 ion-custody-0-2-id], 12 => [], 13 => []
+}
+
+ion-custody-0-2-kind = "availability.request" / "custody.receipt" /
+  "custody.audit" / "custody.release" / "custody.repair"
+ion-custody-0-2-body = ion-custody-0-2-request / ion-custody-0-2-receipt /
+  ion-custody-0-2-audit / ion-custody-0-2-release / ion-custody-0-2-repair
+
+ion-custody-0-2-request = {
+  0 => bstr .size 32, 1 => 0..1, 2 => ion-custody-0-2-id,
+  3 => 1..10485760, 4 => 1..315360000000, 5 => 1..8, 6 => 1..8,
+  7 => 0..1, 8 => 0..9007199254740991, 9 => 0..4,
+  10 => ion-custody-0-2-id / nil
+}
+
+ion-custody-0-2-receipt = {
+  0 => ion-custody-0-2-id, 1 => ion-custody-0-2-id,
+  2 => ion-custody-0-2-id, 3 => 0..1, 4 => ion-custody-0-2-id,
+  5 => 1..10485760, 6 => 0..9007199254740991,
+  7 => 0..9007199254740991, 8 => ion-custody-0-2-ascii-64,
+  9 => ion-custody-0-2-ascii-256, 10 => [*16 ion-custody-0-2-ascii-256],
+  11 => ion-custody-0-2-id / nil,
+  12 => "Distinct provider identities and disclosures do not cryptographically prove distinct organisations."
+}
+
+ion-custody-0-2-audit = {
+  0 => ion-custody-0-2-id, 1 => ion-custody-0-2-id,
+  2 => ion-custody-0-2-id, 3 => ion-custody-0-2-id,
+  4 => ion-custody-0-2-id, 5 => 1..10485760, 6 => bstr .size 32,
+  7 => 0..1, 8 => ion-custody-0-2-id / nil,
+  9 => 0..10485760, 10 => 0..9007199254740991
+}
+
+ion-custody-0-2-release = {
+  0 => ion-custody-0-2-id, 1 => ion-custody-0-2-id,
+  2 => ion-custody-0-2-id, 3 => 0..9007199254740991, 4 => 0..2
+}
+
+ion-custody-0-2-repair = {
+  0 => ion-custody-0-2-id, 1 => ion-custody-0-2-id,
+  2 => ion-custody-0-2-id, 3 => ion-custody-0-2-id,
+  4 => ion-custody-0-2-id, 5 => ion-custody-0-2-id,
+  6 => 1..10485760, 7 => 0..9007199254740991,
+  8 => "Distinct provider identities and disclosures do not cryptographically prove distinct organisations."
+}
+
+ion-custody-0-2-id = bstr .size 32
+ion-custody-0-2-ascii-64 = tstr .regexp "[ -~]{1,64}"
+ion-custody-0-2-ascii-256 = tstr .regexp "[ -~]{1,256}"
+
+; Cross-field rules are in prose/reducer: requests have exactly one settled
+; direct-device proof; provider events have none and use a profile-dedicated
+; current sole root; operator diversity does not exceed the replica target;
+; receipt funding reference exactly equals the request sponsor/contract field;
+; textual disclosures are printable ASCII; request/receipt/audit/repair
+; identifiers and lengths match; auditor and custodian ProviderIds differ;
+; service terms and observed times never select Core authority; provider
+; manifest/genesis bindings are exact; signer chains preserve absent
+; predecessors and conflicts; failed audit, surviving receipt, and replacement
+; receipt use three distinct ProviderIds.

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "0.0.2-dev/fixture-manifest.schema.json",
+  "title": "Ion Gate 1 fixture manifest entry (0.0.2-dev)",
+  "description": "Successor manifest for fixtures whose verification_request carries the 0.0.2-dev request shape with the required claimed_authority_dependency carrier. Every non-request field is the unchanged 0.0.1-dev manifest definition, referenced explicitly without shadowing; the taxonomy remains 0.0.1-dev.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "taxonomy_version",
+    "fixture_id",
+    "fixture_version",
+    "case_family",
+    "requirements",
+    "canonical_source_digest",
+    "materialization",
+    "input_files",
+    "verification_request",
+    "expected",
+    "evidence",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.2-dev"
+    },
+    "taxonomy_version": {
+      "const": "0.0.1-dev"
+    },
+    "fixture_id": {
+      "$ref": "../fixture-manifest.schema.json#/properties/fixture_id"
+    },
+    "fixture_version": {
+      "$ref": "../fixture-manifest.schema.json#/properties/fixture_version"
+    },
+    "case_family": {
+      "$ref": "../fixture-manifest.schema.json#/properties/case_family"
+    },
+    "requirements": {
+      "$ref": "../fixture-manifest.schema.json#/properties/requirements"
+    },
+    "canonical_source_digest": {
+      "$ref": "../fixture-manifest.schema.json#/properties/canonical_source_digest"
+    },
+    "materialization": {
+      "$ref": "../fixture-manifest.schema.json#/properties/materialization"
+    },
+    "input_files": {
+      "$ref": "../fixture-manifest.schema.json#/properties/input_files"
+    },
+    "verification_request": {
+      "$ref": "verification-request.schema.json",
+      "description": "The exact 0.0.2-dev request shape with the required claimed_authority_dependency field; a 0.0.1-dev request shape is rejected by this manifest version."
+    },
+    "expected": {
+      "$ref": "../fixture-manifest.schema.json#/properties/expected"
+    },
+    "evidence": {
+      "$ref": "../fixture-manifest.schema.json#/properties/evidence"
+    },
+    "limitations": {
+      "$ref": "../fixture-manifest.schema.json#/properties/limitations"
+    }
+  }
+}
