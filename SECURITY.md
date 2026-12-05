@@ -6,10 +6,7 @@ eligibility, ballots, material treasuries, or irreversible authority.
 
 ## Reporting
 
-No public vulnerability intake address has been configured. Until one exists,
-do not publish sensitive exploit details into a public issue tracker. Record the
-need for private coordination in the current task and notify the named project
-steward through an explicitly agreed channel.
+Email [hi@zauh.net](mailto:hi@zauh.net) with the affected version and a short description. Keep sensitive findings private. Share synthetic examples and omit passwords, signing keys and personal records.
 
 ## Security claims
 
