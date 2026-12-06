@@ -14000,6 +14000,26 @@ mod tests {
         (vault_path, credential_path, snapshot)
     }
 
+    #[test]
+    fn receipt_signing_checks_receiver_and_reuses_the_existing_acknowledgment() {
+        let directory = isolated_directory("receipt-signing");
+        let state = OperationState::default();
+        let (vault, credential, identity) = create_identity_through_native_boundary(&state, &directory);
+        let prepare = |receiver: &str| {
+            let text = format!(r#"{{"v":1,"type":"receipt.received","receiver":"{receiver}","ref":"R0123456789AB","cents":1200,"currency":"AUD","terms":"{}","previous":null}}"#, "ab".repeat(32));
+            prepare_text_publication_inner(&state, vault.to_string_lossy().into_owned(),
+                credential.to_string_lossy().into_owned(), text)
+        };
+        assert_eq!(prepare(&"00".repeat(32)).expect_err("wrong vault").code, "receipt_identity_mismatch");
+        let prepared = prepare(&identity.identity_id).expect("matching receiver");
+        assert_eq!(prepared.signing_review.issuer_identity.as_deref(), Some(identity.identity_id.as_str()));
+        confirm_text_publication_inner(&state, prepared.signing_review.summary_id).expect("signed");
+        let before = fs::read(&vault).expect("vault");
+        assert_eq!(prepare(&identity.identity_id).expect_err("already signed").code, "receipt_already_signed");
+        assert_eq!(fs::read(&vault).expect("same vault"), before);
+        fs::remove_dir_all(directory).expect("dispose test identity");
+    }
+
     fn queued_text_fixture(label: &str) -> (PathBuf, PathBuf, PathBuf, String) {
         let directory = isolated_directory(label);
         let state = OperationState::default();
