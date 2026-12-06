@@ -12,3 +12,5 @@ export function requestLink(request: TransferRequest, base: string): string;
 export function formatAmount(cents: number): string;
 export function readAmount(value: string, allowZero?: boolean): number;
 export function signedText(request: TransferRequest, options?: {previous: string; cents: number}): Promise<string>;
+
+export function senderText(request: TransferRequest): Promise<string>;

@@ -1,5 +1,6 @@
 export type RouteId =
   | "welcome"
+  | "communities"
   | "feed"
   | "moderation"
   | "publish"

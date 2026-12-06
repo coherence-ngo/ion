@@ -57,3 +57,9 @@ export async function signedText(request, {previous = null, cents = request.cent
   const terms = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,'0')).join('');
   return JSON.stringify({v:1,type:previous ? 'receipt.corrected' : 'receipt.received',receiver:request.receiver,ref:request.ref,cents,currency:'AUD',terms,previous});
 }
+
+// This separate statement is voluntary. It does not change the receiver's confirmation.
+export async function senderText(request) {
+  const original = JSON.parse(await signedText(request));
+  return JSON.stringify({v:1,type:'receipt.sender',receiver:request.receiver,ref:request.ref,terms:original.terms});
+}

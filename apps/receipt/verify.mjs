@@ -1,8 +1,8 @@
 // Verify exact Ion events on the reader's device. The request comes from the receiver's own link.
-import {signedText} from './request.mjs';
+import {signedText,senderText} from './request.mjs';
 export const maxEvents = 256;
 export const maxBytes = 2 * 1024 * 1024;
-export async function verifyReceipt(sdk, request, inputs) {
+export async function verifyReceipt(sdk, request, inputs, {includeParties=false}={}) {
   if (!Array.isArray(inputs) || !inputs.length || inputs.length > maxEvents) throw Error('Select up to 256 public Ion event files.');
   let total = 0;
   const events = inputs.map(({bytes}, i) => {
@@ -40,5 +40,15 @@ export async function verifyReceipt(sdk, request, inputs) {
     count++;
   }
   if (count !== matching.size) throw Error('A correction is missing its earlier signed record.');
-  return {status:count === 1 ? 'received':'corrected',originalId:original.id,currentId:latest.id,cents:latest.cents};
+  const verified = {status:count === 1 ? 'received':'corrected',originalId:original.id,currentId:latest.id,cents:latest.cents};
+  if (!includeParties) return verified;
+  const describe = identity => ({
+    id:identity.identity_id,
+    name:identity.profile?.status === 'settled' ? identity.profile.display_name : null
+  });
+  const expected = await senderText(request);
+  const senders = result.identities.filter(identity => identity.status==='settled' &&
+    identity.records.some(record=>record.status==='settled' && record.publications.some(post=>
+      post.event_id===record.current_publication && post.text===expected)));
+  return {...verified,receiver:describe(owner),senders:senders.map(describe)};
 }

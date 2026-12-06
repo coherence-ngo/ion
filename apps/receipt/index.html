@@ -3,7 +3,7 @@
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <title>Receipt · Bank transfers</title><link rel="stylesheet" href="./style.css">
 <script defer src="./vendor/qrcode.js"></script><script type="module" src="./app.mjs"></script></head>
-<body><header><a class="brand" href="./">Receipt</a><a href="./guide.html">User guide</a></header>
+<body><header><a class="brand" href="/networks/receipt/">Receipt Network</a><a href="./guide.html">User guide</a></header>
 <main>
 <section id="create"><h1>Request a transfer</h1><p>Make a link for one Australian bank transfer.</p>
 <form id="new-request"><label>Account name<input name="name" required maxlength="80" autocomplete="off" placeholder="Name shown by the bank"></label>
@@ -19,7 +19,7 @@
 <div id="qr" hidden></div>
 <details id="check"><summary>Check a signed receipt</summary>
 <p>Choose the proof from the receiver. It stays on this device.</p>
-<label>Signed proof or public Ion events<input type="file" id="files" multiple accept=".json,.cbor"></label>
+<label>Signed proof and public Ion events<input type="file" id="files" multiple accept=".json,.cbor"></label>
 <p id="verification" role="status"></p>
 <div id="verified-actions" hidden><details><summary>Save or share proof</summary>
 <p id="disclosure"></p><label class="inline"><input type="checkbox" id="share-consent">I’ve checked what these files contain and want to share them.</label>
@@ -28,6 +28,10 @@
 <label class="inline"><input type="checkbox" id="received">I matched the amount and reference in my bank.</label><button id="copy-text">Copy acknowledgment</button>
 <div id="correction" hidden><label>Corrected amount received (AUD)<input id="revised" inputmode="decimal" placeholder="0.00"></label><button class="quiet" id="correct">Copy correction for Ion</button></div>
 <p class="hint">Export public events in Ion, then open them here to share a verifiable receipt.</p></details>
-<details><summary>Receiver identity</summary><p id="identity" class="mono"></p><p class="hint">Check this identity with the receiver through a channel you already trust.</p></details>
+<details id="parties"><summary>People on this transfer</summary>
+<p>Receiver</p><strong id="receiver-profile"></strong><p id="identity" class="mono"></p>
+<p>Sender</p><div id="senders">No signed sender identity shared.</div>
+<button class="quiet" id="sender-text">Copy an optional sender statement</button>
+<p class="hint">To identify yourself, sign this statement in Ion. Open your public events together with the receiver’s proof. A sender statement records who claimed to send the transfer.</p><p class="hint">Check this identity with the receiver through a channel you already trust.</p></details>
 </section>
 <p id="notice" role="status"></p><noscript>Enable JavaScript to create or verify a receipt on this device.</noscript></main></body></html>

@@ -12327,6 +12327,7 @@ pub fn run() {
             inspect_local_authorship_queue,
             moderation_inspection::inspect_moderation_case,
             inspect_provider_status,
+            provider_transport::community_directory_read,
             select_remote_provider,
             inspect_provider_comparison,
             inspect_community_disclosure,

@@ -1,4 +1,4 @@
-import {newRequest, requestLink, parseLink, formatAmount, readAmount, signedText} from './request.mjs';
+import {newRequest, requestLink, parseLink, formatAmount, readAmount, signedText, senderText} from './request.mjs';
 import {verifyReceipt, maxEvents} from './verify.mjs';
 import {unpack} from './proof.mjs';
 const $ = id => document.getElementById(id);
@@ -7,6 +7,8 @@ let generation = 0;
 const note = message => { $('notice').textContent = message; };
 function resetProof() {
   proof = result = null;
+  $('receiver-profile').textContent='Identity supplied by the request';
+  $('senders').textContent='No signed sender identity shared.';
   $('verified-actions').hidden = $('correction').hidden = true;
   $('share-consent').checked = false;
   $('verification').textContent = '';
@@ -22,10 +24,18 @@ function base64(bytes) {
 async function check(inputs,version) {
   const {loadIonSdk} = await import('./sdk/browser.js');
   const sdk = await loadIonSdk();
-  const checked = await verifyReceipt(sdk,request,inputs);
+  const checked = await verifyReceipt(sdk,request,inputs,{includeParties:true});
   if (version !== generation) return;
   proof = {format:'ion-receipt-proof/1',events:inputs.map(e=>base64(e.bytes))};
   result = checked;
+  $('receiver-profile').textContent=checked.receiver.name || 'Signature checked';
+  if(checked.senders.length) {
+    $('senders').replaceChildren(...checked.senders.map(person=>{
+      const row=document.createElement('p');row.className='mono';
+      row.textContent=(person.name ? person.name+' · ' : '')+person.id+' · signed sender statement';
+      return row;
+    }));
+  }
   $('status').textContent = checked.status === 'corrected' ? 'Corrected by receiver' : 'Acknowledged by receiver';
   $('verification').textContent = 'Ion verified the receiver’s signature for ' + formatAmount(checked.cents) + ' and reference ' + request.ref + '. This covers the records supplied.';
   $('disclosure').textContent = 'The proof includes all ' + inputs.length + ' selected public Ion events. An export may contain other transfers or posts from this identity. Review the export in Ion before sharing.';
@@ -85,6 +95,7 @@ $('received').onchange = () => { $('copy-text').disabled = !$('received').checke
 $('copy-text').onclick = async () => {
   if ($('received').checked && !result) await copy(await signedText(request),'Acknowledgment');
 };
+$('sender-text').onclick = async () => copy(await senderText(request),'Sender statement');
 $('correct').onclick = async () => {
   try {
     if (!result) return;
@@ -101,12 +112,15 @@ $('files').onchange = async event => {
     if (!files.length) return;
     if (files.length > maxEvents || files.reduce((n,f)=>n+f.size,0) > 3*1024*1024) throw Error('Choose a proof under 3 MB or up to 2 MB of public events.');
     $('verification').textContent = 'Checking signature…';
-    let inputs;
-    if (files.length === 1 && files[0].name.endsWith('.json')) inputs = unpack(JSON.parse(await files[0].text()));
-    else {
-      if (files.some(f=>!f.name.endsWith('.cbor'))) throw Error('Choose a saved proof or public .cbor files from Ion.');
-      inputs = await Promise.all(files.map(async (f,i)=>({label:'event-'+i,bytes:new Uint8Array(await f.arrayBuffer())})));
+    const unique = new Map();
+    for(const file of files) {
+      let events;
+      if(file.name.endsWith('.json')) events=unpack(JSON.parse(await file.text()));
+      else if(file.name.endsWith('.cbor')) events=[{bytes:new Uint8Array(await file.arrayBuffer())}];
+      else throw Error('Choose a saved proof or public .cbor files from Ion.');
+      for(const e of events) unique.set(base64(e.bytes),e.bytes);
     }
+    const inputs=Array.from(unique.values(),(bytes,i)=>({label:'event-'+i,bytes}));
     await check(inputs,version);
   } catch(error) { if (version === generation) $('verification').textContent = 'Unverified. ' + error.message; }
 };

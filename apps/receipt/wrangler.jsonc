@@ -3,6 +3,53 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
   "preview_urls": false,
-  "assets": { "directory": "./public", "not_found_handling": "404-page" },
-  "routes": [{ "pattern": "ion.coherence.ngo/receipt", "zone_name": "coherence.ngo" }, { "pattern": "ion.coherence.ngo/receipt/*", "zone_name": "coherence.ngo" }]
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/networks/receipt/api/*",
+      "/.well-known/ion-communities.json"
+    ]
+  },
+  "routes": [
+    {
+      "pattern": "ion.coherence.ngo/receipt",
+      "zone_name": "coherence.ngo"
+    },
+    {
+      "pattern": "ion.coherence.ngo/receipt/*",
+      "zone_name": "coherence.ngo"
+    },
+    {
+      "pattern": "ion.coherence.ngo/.well-known/ion-communities.json",
+      "zone_name": "coherence.ngo"
+    },
+    {
+      "pattern": "ion.coherence.ngo/networks",
+      "zone_name": "coherence.ngo"
+    },
+    {
+      "pattern": "ion.coherence.ngo/networks/*",
+      "zone_name": "coherence.ngo"
+    }
+  ],
+  "main": "network/worker.mjs",
+  "d1_databases": [
+    {
+      "binding": "ASKS",
+      "database_name": "coherence-receipt-asks",
+      "database_id": "2610ea2b-c8be-40d1-90ef-3dd53123fe32"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "SUBMISSIONS",
+      "namespace_id": "101207",
+      "simple": {
+        "limit": 8,
+        "period": 60
+      }
+    }
+  ]
 }

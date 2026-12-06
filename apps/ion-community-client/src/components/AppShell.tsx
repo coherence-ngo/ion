@@ -1,5 +1,6 @@
 import {
   Activity,
+  Compass,
   Fingerprint,
   Home,
   KeyRound,
@@ -20,6 +21,7 @@ import type { ThemePreference } from "../app/theme";
 
 const routeIcons = {
   welcome: Home,
+  communities: Compass,
   feed: Newspaper,
   moderation: Scale,
   publish: PenLine,

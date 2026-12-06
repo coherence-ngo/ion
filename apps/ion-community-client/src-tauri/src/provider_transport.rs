@@ -685,3 +685,47 @@ mod tests {
         worker.join().expect("redirect TLS server exits");
     }
 }
+
+// Installed communities expose public JSON. This read-only path never carries
+// provider credentials or grants a community permission to submit Ion events.
+#[tauri::command]
+pub(super) async fn community_directory_read(
+    origin: String,
+    community: Option<String>,
+    after: Option<String>,
+) -> Result<serde_json::Value, String> {
+    if cfg!(any(target_os = "android", target_os = "ios")) {
+        return Err("Community installation is available on desktop.".into());
+    }
+    let host = remote_https_provider_hostname(&origin)
+        .ok_or("Use a public HTTPS network address.")?.to_owned();
+    let path = match community {
+        None if after.is_none() => "/.well-known/ion-communities.json".to_owned(),
+        Some(slug) if !slug.is_empty() && slug.len() <= 48
+            && slug.split('-').all(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())) => {
+                let mut path = format!("/networks/{slug}/api/asks");
+                if let Some(cursor) = after {
+                    if cursor.is_empty() || cursor.len() > 100 || !cursor.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-' || b == b'_') {
+                        return Err("Invalid next page.".into());
+                    }
+                    path.push_str("?after=");
+                    path.push_str(&cursor);
+                }
+                path
+            }
+        _ => return Err("Unsupported community address.".into()),
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        use std::io::Read;
+        let timeout = Duration::from_secs(8);
+        let addresses = resolve_public_addresses(&host, timeout).map_err(|_| "Network address unavailable.")?;
+        let client = build_remote_client(&host, &addresses, timeout).map_err(|_| "Could not connect securely.")?;
+        let response = client.get(format!("{origin}{path}")).header("accept", "application/json")
+            .send().map_err(|_| "Community is unreachable.")?;
+        if response.status().as_u16() != 200 { return Err("The network directory or community is unavailable.".into()); }
+        let mut bytes = Vec::new();
+        response.take(131_073).read_to_end(&mut bytes).map_err(|_| "Could not read community data.")?;
+        if bytes.len() > 131_072 { return Err("Community response is too large.".into()); }
+        serde_json::from_slice(&bytes).map_err(|_| "Unsupported community response.".into())
+    }).await.map_err(|_| "Community read interrupted.".to_owned())?
+}

@@ -8,6 +8,7 @@ export interface NavigationItem {
 
 export const desktopNavigation: NavigationItem[] = [
   { id: "welcome", label: "Home", shortLabel: "Home" },
+  { id: "communities", label: "Communities", shortLabel: "Communities" },
   { id: "feed", label: "Feed", shortLabel: "Feed" },
   { id: "moderation", label: "Moderation", shortLabel: "Moderation" },
   { id: "publish", label: "Publish", shortLabel: "Publish" },
@@ -54,7 +55,7 @@ export interface NavigationGroup {
 }
 
 const journeyGroupRoutes: Array<[JourneyGroupId, string, RouteId[]]> = [
-  ["read-share", "Read & share", ["feed", "publish", "moderation"]],
+  ["read-share", "Read & share", ["communities", "feed", "publish", "moderation"]],
   ["identity-devices", "Identity & devices", ["identity", "devices", "diagnostics"]],
   ["connection-custody", "Connections & recovery", ["providers", "link", "recovery"]],
 ];

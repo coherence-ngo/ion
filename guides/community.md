@@ -17,6 +17,12 @@ Ask who runs the service, who else holds a copy, what is public and who can reve
 
 Use synthetic members in this preview. Invitation acceptance, independent appeals and enrolment for a live community are still pilot work. A signed note is a good first trial. A resident register or a binding council vote requires protections beyond this release.
 
+### Add a community in Ion
+
+In the Mac app, open **Communities**. Choose **Add** beside Receipt or enter another operator’s HTTPS address and choose **Discover**. The app saves your choice on this device. Open a saved community to see its latest public asks. Each ask shows its goal, contact page and author’s Ion ID. You can also browse [Receipt Network](https://ion.coherence.ngo/networks/receipt/) in a browser. Reading public asks requires no membership.
+
+To list your own community, serve the [community catalog and public ask interface](../apps/receipt/network/README.md) at your address. The [operator guide](../apps/receipt/README.md#operate-a-community-directory) covers local setup, hosting and reviewing submissions.
+
 ### Before offering a network
 
 Write down the service you are offering in words a member can act on. Name an operator and a successor. Say what people should export, who maintains backups, what happens after closure and where someone can appeal. Rehearse a transfer with a second operator using disposable data. Ask them to recover a note and its image without help from the first operator. Preserve the original media as well as the signed history.

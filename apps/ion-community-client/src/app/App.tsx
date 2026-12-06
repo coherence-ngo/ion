@@ -24,6 +24,7 @@ import { ProvidersView } from "../views/ProvidersView";
 import { PublishView } from "../views/PublishView";
 import { RecoveryView } from "../views/RecoveryView";
 import { SettingsView } from "../views/SettingsView";
+import { CommunitiesView } from "../views/CommunitiesView";
 import { WelcomeView } from "../views/WelcomeView";
 import { surfaceNavigation } from "./navigation";
 import { useThemePreference } from "./theme";
@@ -130,6 +131,8 @@ export function App() {
 
   const currentView = (() => {
     switch (route) {
+      case "communities":
+        return <CommunitiesView />;
       case "welcome":
         return (
           <WelcomeView
