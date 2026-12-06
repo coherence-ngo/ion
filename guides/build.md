@@ -40,3 +40,7 @@ The kit starts a loopback fixture provider, verifies its signed manifest, sends 
 4. Make the external claim explicit. For a Receipt-style gift, link the amount and any correction to the evidence the reader can verify. For a Fact-style assertion, show who made the claim, what supports it and what remains disputed.
 
 [Wire contract](../spec/events.md) · [Verification results](../spec/conformance/verification-results.md) · [TypeScript interfaces](../packages/ion-sdk/src/types.ts)
+
+### Receive a bank transfer
+
+Use the [Receipt guide](https://ion.coherence.ngo/receipt/guide.html) to create a transfer link, sign what arrived and check a correction in the browser. The guide includes a downloadable copy you can run on your own machine.

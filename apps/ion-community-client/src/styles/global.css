@@ -1,0 +1,208 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--canvas);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--text);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-weight: 680;
+}
+
+h2 {
+  font-size: clamp(1.15rem, 1.7vw, 1.35rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+h3 {
+  font-size: 0.98rem;
+  line-height: 1.35;
+}
+
+p {
+  color: var(--text-secondary);
+  line-height: 1.62;
+}
+
+small {
+  color: var(--text-faint);
+  line-height: 1.45;
+}
+
+code {
+  font-family: var(--font-mono);
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--text);
+  color: var(--canvas);
+  transform: translateY(-180%);
+  transition: transform var(--motion-state) ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--accent-strong);
+  font-size: 0.72rem;
+  font-weight: 720;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.9rem;
+  border-radius: var(--radius-control);
+  padding: 0.78rem 1rem;
+  font-weight: 680;
+  transition:
+    transform var(--motion-fast) ease,
+    background var(--motion-state) ease,
+    border-color var(--motion-state) ease;
+}
+
+.primary-button {
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--canvas);
+}
+
+.secondary-button {
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.danger-button {
+  border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--border));
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface-raised));
+  color: color-mix(in srgb, var(--danger) 80%, var(--text));
+}
+
+.primary-button:not(:disabled):active,
+.secondary-button:not(:disabled):active,
+.danger-button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.status-badge {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.62rem;
+  border: 1px solid color-mix(in srgb, var(--badge-color) 28%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--badge-color) 9%, transparent);
+  color: color-mix(in srgb, var(--badge-color) 82%, var(--text));
+  font-size: 0.72rem;
+  font-weight: 690;
+  white-space: nowrap;
+  --badge-color: var(--text-secondary);
+}
+
+.status-badge[data-tone="positive"] { --badge-color: var(--continuity); }
+.status-badge[data-tone="informational"] { --badge-color: var(--accent); }
+.status-badge[data-tone="warning"] { --badge-color: var(--warning); }
+.status-badge[data-tone="danger"] { --badge-color: var(--danger); }
+.status-badge[data-tone="violet"] { --badge-color: var(--violet); }
+
+.status-badge__dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--badge-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--badge-color) 12%, transparent);
+}
+
+.notice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
+  color: var(--text-secondary);
+}
+
+.notice[data-tone="warning"] {
+  border-color: color-mix(in srgb, var(--warning) 32%, var(--border));
+}
+
+.notice[data-tone="danger"] {
+  border-color: color-mix(in srgb, var(--danger) 34%, var(--border));
+}
+
+.notice > svg {
+  color: var(--accent);
+  margin-top: 0.1rem;
+}
+
+.notice[data-tone="warning"] > svg { color: var(--warning); }
+.notice[data-tone="danger"] > svg { color: var(--danger); }
+.notice strong { color: var(--text); font-size: 0.88rem; }
+.notice__body { margin-top: var(--space-1); font-size: 0.86rem; line-height: 1.55; }

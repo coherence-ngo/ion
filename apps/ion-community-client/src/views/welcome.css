@@ -1,0 +1,72 @@
+.home-header {
+  max-width: 46rem;
+}
+
+.home-header h1 {
+  max-width: 24ch;
+}
+
+.home-note {
+  max-width: 42rem;
+  margin-top: var(--space-3);
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.home-custody {
+  max-width: 46rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  background: var(--surface);
+}
+
+.home-custody h2 {
+  font-size: 1rem;
+}
+
+.home-custody .definition-list {
+  margin-top: var(--space-3);
+  border-top: 0;
+}
+
+.home-custody .definition-list > div {
+  padding: var(--space-3) 0;
+}
+
+@media (max-width: 760px) {
+  .home-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-actions .primary-button,
+  .home-actions .secondary-button {
+    width: 100%;
+  }
+}
+
+.tour-link, .tour-controls > button:not(.secondary-button) {
+  color: var(--accent); background: none; border: 0; padding: .55rem .3rem; cursor: pointer;
+}
+.tour-link:hover, .tour-controls > button:hover { text-decoration: underline; }
+.tour-stop {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .7rem 1.5rem; padding: .8rem 0 1rem; margin-bottom: 1.3rem; border-bottom: 1px solid var(--border);
+}
+.tour-stop h2 { font-size: .85rem; color: var(--accent); }
+.tour-stop p { max-width: 52ch; margin: .25rem 0 0; }
+.tour-controls { display: flex; align-items: center; gap: .8rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .view-stack, .tour-stop { animation: view-arrival 145ms ease-out both; }
+  @keyframes view-arrival { from { opacity: .65; transform: translateY(3px); } }
+}

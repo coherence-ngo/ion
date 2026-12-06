@@ -1,0 +1,48 @@
+[package]
+name = "ion-community-client"
+version = "0.1.2"
+description = "Honest Tauri boundary for the Ion Community Client visual scaffold"
+authors = ["Ion Protocol contributors"]
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[lib]
+name = "ion_community_client_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.6.3", features = [] }
+
+[dependencies]
+base64 = "=0.22.1"
+ed25519-dalek = "=3.0.0"
+getrandom = "=0.3.4"
+ion-client-engine = { path = "../../../components/ion-client-engine" }
+ion-core = { path = "../../../crates/ion-core" }
+ion-vault = { path = "../../../components/ion-vault" }
+libc = "=0.2.189"
+reqwest = { version = "=0.13.4", default-features = false, features = ["blocking", "rustls"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+sha2 = "=0.11.0"
+tauri = { version = "=2.11.5", features = [] }
+tauri-plugin-dialog = { version = "=2.7.2", default-features = false, features = ["xdg-portal"] }
+zeroize = "=1.8.2"
+webpki-root-certs = "=1.0.9"
+
+[target.'cfg(target_os = "android")'.dependencies]
+ion-android-document-bridge = { path = "android-document-bridge" }
+ion-android-jni-bridge = { path = "android-jni-bridge" }
+ion-android-storage-bootstrap = { path = "android-storage-bootstrap" }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "=1.1.4", features = ["fs"] }
+
+[dev-dependencies]
+png = "=0.18.1"
+rcgen = { version = "=0.14.10", default-features = false, features = ["aws_lc_rs"] }
+rustls = { version = "=0.23.43", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }

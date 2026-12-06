@@ -1,0 +1,130 @@
+import {newRequest, requestLink, parseLink, formatAmount, readAmount, signedText} from './request.mjs';
+import {verifyReceipt, maxEvents} from './verify.mjs';
+import {unpack} from './proof.mjs';
+const $ = id => document.getElementById(id);
+let request, proof, result;
+let generation = 0;
+const note = message => { $('notice').textContent = message; };
+function resetProof() {
+  proof = result = null;
+  $('verified-actions').hidden = $('correction').hidden = true;
+  $('share-consent').checked = false;
+  $('verification').textContent = '';
+  $('status').textContent = 'Transfer request';
+  $('directions').hidden = false;
+  $('copy-text').disabled = !$('received').checked;
+}
+function base64(bytes) {
+  let text = '';
+  for (let i=0;i<bytes.length;i+=8192) text += String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(text);
+}
+async function check(inputs,version) {
+  const {loadIonSdk} = await import('./sdk/browser.js');
+  const sdk = await loadIonSdk();
+  const checked = await verifyReceipt(sdk,request,inputs);
+  if (version !== generation) return;
+  proof = {format:'ion-receipt-proof/1',events:inputs.map(e=>base64(e.bytes))};
+  result = checked;
+  $('status').textContent = checked.status === 'corrected' ? 'Corrected by receiver' : 'Acknowledged by receiver';
+  $('verification').textContent = 'Ion verified the receiver’s signature for ' + formatAmount(checked.cents) + ' and reference ' + request.ref + '. This covers the records supplied.';
+  $('disclosure').textContent = 'The proof includes all ' + inputs.length + ' selected public Ion events. An export may contain other transfers or posts from this identity. Review the export in Ion before sharing.';
+  $('verified-actions').hidden = $('correction').hidden = false;
+  $('copy-text').disabled = true;
+  $('directions').hidden = true;
+  $('amount').textContent = formatAmount(checked.cents);
+  if (checked.status === 'corrected') $('verification').textContent += ' The original was ' + formatAmount(request.cents) + '.';
+}
+async function openRequest() {
+  const version = ++generation;
+  resetProof(); note('');
+  $('transfer').hidden = $('create').hidden = true;
+  $('files').value = ''; $('received').checked = false; $('copy-text').disabled = true;
+  $('check').open = false; $('qr').hidden = true; $('show-qr').setAttribute('aria-expanded','false'); $('show-qr').textContent = 'Show QR';
+  try {
+    request = parseLink(location.href);
+    if (!request) { $('create').hidden = false; return; }
+    $('transfer').hidden = false;
+    for (const key of ['name','payid','ref']) $(key).textContent = request[key];
+    $('identity').textContent = request.receiver;
+    $('amount').textContent = formatAmount(request.cents);
+    const embedded = new URLSearchParams(location.hash.slice(1)).get('p');
+    if (embedded) {
+      $('check').open = true;
+      $('verification').textContent = 'Checking signature…';
+      await check(unpack(JSON.parse(atob(embedded.replaceAll('-','+').replaceAll('_','/')))),version);
+    }
+  } catch(error) { if(version === generation) { $('verification').textContent = ''; note('Could not open or verify this link. ' + error.message); } }
+}
+$('new-request').onsubmit = event => {
+  event.preventDefault();
+  try { location.href = requestLink(newRequest(Object.fromEntries(new FormData(event.currentTarget))),location.href); }
+  catch(error) {note(error.message);}
+};
+async function copy(value, label) {
+  try { await navigator.clipboard.writeText(value); note(label + ' copied.'); }
+  catch { window.prompt('Copy ' + label.toLowerCase(),value); }
+}
+$('copy-request').onclick = () => copy(requestLink(request,location.href),'Request link');
+$('show-qr').onclick = () => {
+  const el = $('qr');
+  if (el.hidden) {
+    try {
+      const qr = window.qrcode(0,'M');
+      qr.addData(requestLink(request,location.href)); qr.make();
+      const img = document.createElement('img');
+      img.src = qr.createDataURL(6,24); img.alt = 'Transfer request QR code';
+      el.replaceChildren(img);
+    } catch { note('Could not make the QR code. Use Copy request link.'); return; }
+  }
+  el.hidden = !el.hidden;
+  $('show-qr').setAttribute('aria-expanded',String(!el.hidden));
+  $('show-qr').textContent = el.hidden ? 'Show QR' : 'Hide QR';
+};
+$('received').onchange = () => { $('copy-text').disabled = !$('received').checked || !!result; };
+$('copy-text').onclick = async () => {
+  if ($('received').checked && !result) await copy(await signedText(request),'Acknowledgment');
+};
+$('correct').onclick = async () => {
+  try {
+    if (!result) return;
+    const cents = readAmount($('revised').value,true);
+    if (cents === result.cents) throw Error('Enter the corrected amount.');
+    await copy(await signedText(request,{previous:result.currentId,cents}),'Correction');
+  } catch(error) {note(error.message);}
+};
+$('files').onchange = async event => {
+  const version = ++generation;
+  resetProof(); $('amount').textContent = formatAmount(request.cents); note('');
+  try {
+    const files = Array.from(event.target.files);
+    if (!files.length) return;
+    if (files.length > maxEvents || files.reduce((n,f)=>n+f.size,0) > 3*1024*1024) throw Error('Choose a proof under 3 MB or up to 2 MB of public events.');
+    $('verification').textContent = 'Checking signature…';
+    let inputs;
+    if (files.length === 1 && files[0].name.endsWith('.json')) inputs = unpack(JSON.parse(await files[0].text()));
+    else {
+      if (files.some(f=>!f.name.endsWith('.cbor'))) throw Error('Choose a saved proof or public .cbor files from Ion.');
+      inputs = await Promise.all(files.map(async (f,i)=>({label:'event-'+i,bytes:new Uint8Array(await f.arrayBuffer())})));
+    }
+    await check(inputs,version);
+  } catch(error) { if (version === generation) $('verification').textContent = 'Unverified. ' + error.message; }
+};
+function shareable() {
+  if (proof && $('share-consent').checked) return true;
+  note('Review the public events before sharing.'); return false;
+}
+$('download').onclick = () => {
+  if (!shareable()) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(proof)],{type:'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'receipt-'+request.ref+'.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('proof-link').onclick = () => {
+  if (!shareable()) return;
+  const url = requestLink(request,location.href) + '&p=' + btoa(JSON.stringify(proof)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  if (url.length > 16000) {note('This proof is too large for a link. Send the saved proof with the original request link.'); return;}
+  copy(url,'Signed receipt link');
+};
+window.addEventListener('hashchange',openRequest);
+openRequest();

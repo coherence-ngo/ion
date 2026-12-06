@@ -1,0 +1,162 @@
+/*
+ * Scoped styles for the shared feed / publishing / delivery lane.
+ * Owned by FeedView, PublishView, OfflineSyncControl and ProviderDeliveryCard.
+ * These class names do not exist in styles/views.css.
+ */
+
+/* Compact authored / observed evidence line on a feed card. */
+.feed-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-4);
+  color: var(--text-faint);
+  font-size: 0.72rem;
+}
+
+.feed-card__meta span {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.feed-card__meta svg {
+  flex: 0 0 auto;
+}
+
+.feed-card__meta [data-clock="observed"] svg { color: var(--continuity); }
+.feed-card__meta [data-clock="authored"] svg { color: var(--accent-strong); }
+
+/* Quiet idle bar for the offline synchronisation runtime. */
+.sharing-quiet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
+.sharing-quiet-bar svg {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+}
+
+.sharing-quiet-bar strong { color: var(--text); font-weight: 640; }
+
+.sharing-quiet-bar small {
+  flex-basis: 100%;
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+/* Compact row of local-evidence actions on the publish view. */
+.publish-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.publish-tools__note {
+  display: block;
+  margin-top: var(--space-3);
+  max-width: 52rem;
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+
+/* Collapsed boundary disclosure replacing a persistent panel. */
+.sharing-boundary {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.sharing-boundary summary {
+  display: flex;
+  min-height: 2.9rem;
+  align-items: center;
+  padding: 0.82rem var(--space-4);
+  color: var(--text);
+  font-weight: 660;
+  cursor: pointer;
+}
+
+.sharing-boundary p {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  max-width: 52rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .publish-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .publish-tools {
+    grid-template-columns: 1fr;
+  }
+
+  .publish-tools .secondary-button,
+  .publish-tools .primary-button {
+    width: 100%;
+  }
+
+  .feed-card__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+}
+
+/* Collapsed source disclosure shown after a loaded provider page. */
+.feed-source-disclosure {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sheet);
+  background: color-mix(in srgb, var(--surface) 97%, var(--accent) 3%);
+  box-shadow: var(--shadow-soft);
+}
+
+.feed-source-disclosure > summary {
+  padding: var(--space-4) clamp(var(--space-5), 5vw, var(--space-8));
+  color: var(--text);
+  font-weight: 660;
+  cursor: pointer;
+}
+
+.feed-source-disclosure[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.feed-source-disclosure .feed-source-panel {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--surface);
+}
+
+/* Provenance facts restyled when shown inside the boundary disclosure. */
+.feed-boundary-disclosure .provider-feed-provenance__facts {
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.feed-boundary-disclosure .provider-feed-provenance__facts > div {
+  padding: var(--space-2) 0;
+}

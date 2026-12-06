@@ -1,0 +1,33 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const full = await import('../request.mjs').catch(()=>import('../public/receipt/request.mjs'));
+const {verifyReceipt} = await import('../verify.mjs').catch(()=>import('../public/receipt/verify.mjs'));
+const {parseLink,requestLink,newRequest,signedText} = full;
+const fixture = async name => JSON.parse(await readFile(new URL(name+'.json',import.meta.url),'utf8'));
+const sdkBase = await import('../../../packages/ion-sdk/dist/node.js').catch(()=>null);
+const webDir = new URL('../public/receipt/sdk/',import.meta.url);
+const sdk = sdkBase ? sdkBase.loadIonSdk() : await (await import(new URL('browser.js',webDir))).loadIonSdk({module_or_path:await readFile(new URL('wasm/web/ion_wasm_bg.wasm',webDir))});
+const inputs = f => f.events.map((e,i)=>({label:'event-'+i,bytes:Uint8Array.from(Buffer.from(e,'base64'))}));
+const original = await fixture('original'), corrected = await fixture('corrected');
+test('request links round-trip and reject ambiguous links',()=>{
+  const r=newRequest({receiver:original.request.receiver,name:'Library',payid:'library@example.invalid',amount:'13.09'});
+  const link=requestLink(r,'https://example.org/receipt/');
+  assert.deepEqual(parseLink(link),r); assert.equal(r.cents,1309);
+  assert.throws(()=>parseLink(link+'&r=other')); assert.throws(()=>parseLink(link+'!'));
+});
+test('native Ion signature and correction verify against original transfer',async()=>{
+  assert.equal((await verifyReceipt(sdk,original.request,inputs(original))).currentId,original.original);
+  assert.deepEqual(await verifyReceipt(sdk,corrected.request,inputs(corrected)),{
+    status:'corrected',originalId:corrected.original,currentId:corrected.correction,cents:1000
+  });
+});
+test('changed destination, amount, reference, receiver and signed bytes fail',async()=>{
+  for (const delta of [{payid:'changed@example.invalid'},{name:'Another receiver'},{cents:1},{ref:'RABCDEF123456'},{receiver:'00'.repeat(32)}]) {
+    await assert.rejects(verifyReceipt(sdk,{...original.request,...delta},inputs(original)));
+  }
+  const edited=inputs(original); edited[0].bytes[edited[0].bytes.length-1]^=1;
+  await assert.rejects(verifyReceipt(sdk,original.request,edited));
+  await assert.rejects(verifyReceipt(sdk,original.request,inputs(original).slice(1)));
+  await assert.rejects(signedText(original.request,{cents:1}));
+});

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>Receipt · Bank transfers</title><link rel="stylesheet" href="./style.css">
+<script defer src="./vendor/qrcode.js"></script><script type="module" src="./app.mjs"></script></head>
+<body><header><a class="brand" href="./">Receipt</a><a href="./guide.html">User guide</a></header>
+<main>
+<section id="create"><h1>Request a transfer</h1><p>Make a link for one Australian bank transfer.</p>
+<form id="new-request"><label>Account name<input name="name" required maxlength="80" autocomplete="off" placeholder="Name shown by the bank"></label>
+<label>PayID<input name="payid" required maxlength="120" placeholder="Email or Australian mobile"></label>
+<label>Amount (AUD)<input name="amount" required inputmode="decimal" placeholder="0.00"></label>
+<label>Receiver’s Ion identity<input name="receiver" required minlength="64" maxlength="64" spellcheck="false" autocomplete="off" placeholder="Copy from Identity in Ion"></label>
+<p class="hint">Anyone with the link can read these details. Share it directly with your donor.</p>
+<button>Create request</button></form></section>
+<section id="transfer" hidden><p class="eyebrow" id="status">Transfer request</p><h1 id="amount"></h1><p>For <strong id="name"></strong></p>
+<dl><dt>PayID</dt><dd id="payid"></dd><dt>Bank reference</dt><dd id="ref"></dd></dl>
+<p id="directions">In your bank app, check the account name and use this reference. If you’ve already paid, keep this link to check the receipt.</p>
+<div class="actions"><button id="copy-request">Copy request link</button><button class="quiet" id="show-qr" aria-expanded="false">Show QR</button></div>
+<div id="qr" hidden></div>
+<details id="check"><summary>Check a signed receipt</summary>
+<p>Choose the proof from the receiver. It stays on this device.</p>
+<label>Signed proof or public Ion events<input type="file" id="files" multiple accept=".json,.cbor"></label>
+<p id="verification" role="status"></p>
+<div id="verified-actions" hidden><details><summary>Save or share proof</summary>
+<p id="disclosure"></p><label class="inline"><input type="checkbox" id="share-consent">I’ve checked what these files contain and want to share them.</label>
+<div class="actions"><button id="download">Save proof</button><button class="quiet" id="proof-link">Copy receipt link</button></div></details></div></details>
+<details><summary>Receiver actions</summary><p>Check your bank for this exact transfer. Then copy the acknowledgment into Ion’s post editor, review it and sign.</p>
+<label class="inline"><input type="checkbox" id="received">I matched the amount and reference in my bank.</label><button id="copy-text">Copy acknowledgment</button>
+<div id="correction" hidden><label>Corrected amount received (AUD)<input id="revised" inputmode="decimal" placeholder="0.00"></label><button class="quiet" id="correct">Copy correction for Ion</button></div>
+<p class="hint">Export public events in Ion, then open them here to share a verifiable receipt.</p></details>
+<details><summary>Receiver identity</summary><p id="identity" class="mono"></p><p class="hint">Check this identity with the receiver through a channel you already trust.</p></details>
+</section>
+<p id="notice" role="status"></p><noscript>Enable JavaScript to create or verify a receipt on this device.</noscript></main></body></html>

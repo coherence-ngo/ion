@@ -1,0 +1,10 @@
+[package]
+name = "ion-android-storage-bootstrap"
+version = "0.1.0"
+description = "Narrow Android no-backup directory bootstrap for Ion custody storage"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+[dependencies]
+jni = "=0.21.1"

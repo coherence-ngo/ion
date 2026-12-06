@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Ion Community Client</title>
+  <defs>
+    <linearGradient id="field" x1="88" y1="72" x2="438" y2="452" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#171B24"/>
+      <stop offset="1" stop-color="#080A0F"/>
+    </linearGradient>
+    <linearGradient id="orbit" x1="115" y1="110" x2="406" y2="402" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B9C5FF"/>
+      <stop offset="0.52" stop-color="#8FA4FF"/>
+      <stop offset="1" stop-color="#62D8BE"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#field)"/>
+  <circle cx="256" cy="256" r="146" fill="none" stroke="#29303D" stroke-width="24"/>
+  <path d="M153 153a146 146 0 0 1 206 0 146 146 0 0 1 0 206" fill="none" stroke="url(#orbit)" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="54" fill="#10131A" stroke="#8FA4FF" stroke-width="18"/>
+  <circle cx="256" cy="256" r="14" fill="#62D8BE"/>
+  <circle cx="153" cy="153" r="15" fill="#B9C5FF"/>
+  <circle cx="359" cy="359" r="15" fill="#62D8BE"/>
+</svg>

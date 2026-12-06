@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "mobile-readonly",
+  "description": "Zero Tauri core or plugin permissions. The Android app allowlist has four snapshots, five root-free pairing commands, and two remote-read commands; the iOS allowlist has four snapshots only.",
+  "windows": ["main"],
+  "platforms": ["android", "iOS"],
+  "permissions": []
+}
