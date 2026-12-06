@@ -140,5 +140,6 @@ $('proof-link').onclick = () => {
   if (url.length > 16000) {note('This proof is too large for a link. Send the saved proof with the original request link.'); return;}
   copy(url,'Signed receipt link');
 };
+$('create-request').disabled=false;
 window.addEventListener('hashchange',openRequest);
 openRequest();

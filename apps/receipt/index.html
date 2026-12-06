@@ -4,14 +4,14 @@
 <title>Receipt · Bank transfers</title><link rel="stylesheet" href="./style.css">
 <script defer src="./vendor/qrcode.js"></script><script type="module" src="./app.mjs"></script></head>
 <body><header><a class="brand" href="/networks/receipt/">Receipt Network</a><a href="./guide.html">User guide</a></header>
-<main>
+<main><noscript>Enable JavaScript to use Receipt on this device.</noscript>
 <section id="create"><h1>Request a transfer</h1><p>Make a link for one Australian bank transfer.</p>
 <form id="new-request"><label>Account name<input name="name" required maxlength="80" autocomplete="off" placeholder="Name shown by the bank"></label>
 <label>PayID<input name="payid" required maxlength="120" placeholder="Email or Australian mobile"></label>
 <label>Amount (AUD)<input name="amount" required inputmode="decimal" placeholder="0.00"></label>
 <label>Receiver’s Ion identity<input name="receiver" required minlength="64" maxlength="64" spellcheck="false" autocomplete="off" placeholder="Copy from Identity in Ion"></label>
 <p class="hint">Anyone with the link can read these details. Share it directly with your donor.</p>
-<button>Create request</button></form></section>
+<button id="create-request" disabled>Create request</button></form></section>
 <section id="transfer" hidden><p class="eyebrow" id="status">Transfer request</p><h1 id="amount"></h1><p>For <strong id="name"></strong></p>
 <dl><dt>PayID</dt><dd id="payid"></dd><dt>Bank reference</dt><dd id="ref"></dd></dl>
 <p id="directions">In your bank app, check the account name and use this reference. If you’ve already paid, keep this link to check the receipt.</p>

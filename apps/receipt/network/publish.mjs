@@ -13,6 +13,7 @@ $('draft').onsubmit=e=>{
     $('ready').hidden=false;$('status').textContent='';
   } catch(err){$('status').textContent=err.message;}
 };
+$('prepare').disabled=false;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('text').value);$('status').textContent='Ask copied. Review and sign it in Ion.';}catch{$('text').select();}};
 $('files').onchange=async e=>{
   const current=++version;
