@@ -31,3 +31,10 @@ test('changed destination, amount, reference, receiver and signed bytes fail',as
   await assert.rejects(verifyReceipt(sdk,original.request,inputs(original).slice(1)));
   await assert.rejects(signedText(original.request,{cents:1}));
 });
+test('each receiver can acknowledge their own transfer and neither proof verifies the other',async()=>{
+  const second = await fixture('second');
+  assert.notEqual(second.request.receiver,original.request.receiver);
+  assert.equal((await verifyReceipt(sdk,second.request,inputs(second))).cents,2500);
+  await assert.rejects(verifyReceipt(sdk,original.request,inputs(second)));
+  await assert.rejects(verifyReceipt(sdk,second.request,inputs(original)));
+});
