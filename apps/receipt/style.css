@@ -17,3 +17,11 @@
 .shared-records summary{overflow-wrap:anywhere}
 .shared-records dl{border-left:2px solid var(--edge);padding-left:.8rem}
 .shared-records li>p{margin:.05rem 0 .45rem;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
+
+.receiver-open:not([hidden]){display:inline-block;background:var(--accent);color:var(--bg);padding:.58rem .86rem;border-radius:.5rem;font-weight:650;text-decoration:none;margin:.1rem 0 .7rem}#match-link{margin:.5rem 0 1rem}
+#transfer #amount{font-variant-numeric:lining-nums tabular-nums;margin-bottom:.5rem}#transfer #status{display:flex;align-items:center;gap:.55rem;font-weight:600;letter-spacing:.02em}#transfer #status::before{content:"";width:.48rem;height:.48rem;border:1px solid var(--accent);border-radius:50%}#transfer>dl:first-of-type{border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding-block:1.1rem;margin-block:1rem}#transfer dd{font-variant-numeric:tabular-nums}
+.bank-details .copy-value{flex:none;white-space:nowrap}
+@media(max-width:30rem){#transfer .bank-details{display:block;padding-block:.7rem}.bank-details dt{font-size:.8rem}.bank-details dd{align-items:center;line-height:1.35}.bank-details dt:not(:first-child){margin-top:.35rem}.bank-details .copy-value{min-height:2rem}}
+
+.guide-choices{display:flex;flex-wrap:wrap;gap:.25rem 1.3rem;margin:1.4rem 0 2rem;padding-block:.65rem;border-block:1px solid var(--edge)}
+.guide-choices a{display:inline-flex;align-items:center;min-height:2.5rem;font-size:.95rem}

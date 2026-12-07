@@ -4,24 +4,50 @@ A provider holds other people’s signed records. Its own secret signs the servi
 
 If you downloaded the source archive, run `shasum -a 256 ion-protocol-source-preview-2.tar.gz` and compare the result with a checksum from a source you trust. Extract it with `tar -xzf ion-protocol-source-preview-2.tar.gz`, then run `cd ion-protocol-source-preview-2`. The operator works directly from that directory.
 
-### Start the provider
+### First run
 
-Use macOS or Linux with Rust 1.85.0, a C build toolchain and OpenSSL. Start in the repository root. The provider uses port 8080. If that port is occupied, choose another loopback port and change the check below to match.
+On macOS or Linux, start in the extracted source directory with Rust 1.85.0, a C build toolchain, OpenSSL and curl. Build the provider once.
 
 ```sh
-cargo build --locked --manifest-path services/reference-host/Cargo.toml
-umask 077
-trial=$(mktemp -d)
-openssl rand 32 > "$trial/provider.seed"
-touch "$trial/data.lock"
-export ION_REFERENCE_DATA="$trial/data"
-export ION_REFERENCE_PROVIDER_SECRET_FILE="$trial/provider.seed"
-export ION_REFERENCE_DATA_LOCK_FILE="$trial/data.lock"
-export ION_REFERENCE_LISTEN=127.0.0.1:8080
+cargo build --locked --manifest-path services/reference-host/Cargo.toml --target-dir services/reference-host/target
+```
+
+Create a private folder outside the source checkout. It will hold this provider’s records and signing key across restarts. This step stops if the folder already exists, preserving the original key.
+
+```sh
+provider_state="${XDG_STATE_HOME:-$HOME/.local/state}/ion-provider"
+(
+  umask 077
+  mkdir -p "$(dirname "$provider_state")" &&
+    mkdir "$provider_state" &&
+    openssl rand -out "$provider_state/provider.seed" 32 &&
+    touch "$provider_state/data.lock"
+)
+```
+
+### Start or resume
+
+From the source directory, run this block each time you want the provider online. Leave that terminal open. Only this computer can connect. If port 8080 is busy, choose a free port and use it in both checks below.
+
+```sh
+provider_state="${XDG_STATE_HOME:-$HOME/.local/state}/ion-provider"
+ION_REFERENCE_DATA="$provider_state/data" \
+ION_REFERENCE_PROVIDER_SECRET_FILE="$provider_state/provider.seed" \
+ION_REFERENCE_DATA_LOCK_FILE="$provider_state/data.lock" \
+ION_REFERENCE_LISTEN=127.0.0.1:8080 \
 services/reference-host/target/debug/ion-reference-host
 ```
 
-In another terminal, run `curl --fail http://127.0.0.1:8080/healthz`. A successful response tells you the service is reachable. Stop it with Ctrl-C. Restart the same binary in the first terminal to reuse the same provider secret and stored records. A fresh secret creates a different provider identity.
+In a second terminal, check the running service.
+
+```sh
+curl --fail --silent --show-error http://127.0.0.1:8080/healthz
+curl --fail --silent --show-error http://127.0.0.1:8080/readyz
+```
+
+Look for `alive` in the first reply and `ready` with mode `normal` in the second. A `read_only` mode means the provider can answer reads while writes are restricted.
+
+To stop, press **Ctrl-C** in the provider terminal and wait for the prompt. To resume after closing the terminal or restarting the computer, repeat **Start or resume** with the same state folder. Keep the key and the data together through restarts. When making backups, keep a separately secured copy of the key. A different key cannot reopen that data as the same provider.
 
 ### Rehearse losing a provider
 

@@ -1,0 +1,27 @@
+.transfer-desk{box-sizing:border-box;width:min(32rem,calc(100vw - 1.5rem));max-height:88dvh;padding:clamp(1.2rem,4vw,2rem);overflow:auto;border:1px solid var(--border);border-radius:1.15rem;background:var(--surface);color:var(--text);box-shadow:var(--shadow-soft)}
+.transfer-desk::backdrop{background:rgb(7 10 14 / .6)}
+.transfer-desk header{display:flex;align-items:center;justify-content:space-between;color:var(--text-secondary);font-size:.85rem}
+.transfer-desk h1{font-family:Georgia,serif;font-weight:500;letter-spacing:-.045em;font-size:clamp(2rem,4vw,2.8rem);line-height:1.06;margin:.7rem 0 1.4rem}
+.transfer-desk h2{margin:.2rem 0 .35rem;font-size:1rem;letter-spacing:-.015em}
+.transfer-desk p,.transfer-desk label,.transfer-desk summary{font-size:.91rem;line-height:1.45}
+.transfer-desk label{display:grid;gap:.3rem;color:var(--text-secondary)}
+.transfer-desk input:not([type=checkbox]),.transfer-desk textarea{box-sizing:border-box;width:100%;border:1px solid var(--border-strong);border-radius:.52rem;background:var(--canvas);color:var(--text);font:inherit;padding:.62rem .75rem}
+.transfer-desk button{cursor:pointer;border:1px solid transparent;background:var(--text);color:var(--canvas);font:inherit;font-weight:600;font-size:.88rem;padding:.55rem .86rem;border-radius:.55rem;min-height:2.55rem}
+.transfer-desk button:disabled{opacity:.46;cursor:default}
+.transfer-desk header button,.transfer-desk button.secondary-button{background:transparent;color:var(--text-secondary);border-color:var(--border);box-shadow:none}
+.transfer-desk :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.transfer-form,.transfer-proof,.transfer-confirm{display:grid;align-items:start;gap:.65rem;margin-block:1.25rem}
+.transfer-form>button,.transfer-proof>button,.transfer-confirm>button{justify-self:start}
+.transfer-form+.transfer-form,.transfer-proof,.transfer-confirm{border-top:1px solid var(--border);padding-top:1.1rem}
+.transfer-slip{background:color-mix(in srgb,var(--surface-raised) 94%,var(--continuity));border-radius:.3rem .3rem .75rem .75rem;border-top:2px solid var(--continuity);padding:1.12rem 1.25rem;margin:.5rem 0 1rem;overflow-wrap:anywhere}
+.transfer-slip>strong{display:block;font:500 clamp(2rem,8vw,3.5rem)/1.12 Georgia,serif;letter-spacing:-.045em;color:var(--text)}
+.transfer-slip small{font:500 .72rem var(--font-mono);letter-spacing:.06em;color:var(--text-secondary)}
+.transfer-slip dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem .85rem;font-size:.86rem;margin:.85rem 0 .6rem}
+.transfer-slip dt,.transfer-slip summary{color:var(--text-secondary)}
+.transfer-slip dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.transfer-desk .transfer-check{display:flex;align-items:baseline;gap:.55rem;color:var(--text)}
+.transfer-desk summary{cursor:pointer;overflow-wrap:anywhere}
+.transfer-proof details details{margin:.4rem 0 .4rem .75rem}
+.transfer-proof pre,.transfer-desk code{white-space:pre-wrap;overflow-wrap:anywhere;font:.75rem/1.45 var(--font-mono)}
+.transfer-desk p[role=status]{margin:.8rem 0 0;color:var(--text-secondary)}
+.transfer-desk p[role=status]:empty{margin:0}

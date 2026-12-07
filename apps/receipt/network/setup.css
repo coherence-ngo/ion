@@ -1,0 +1,10 @@
+.workshop .workshop-nav{display:flex;gap:1.4rem;margin-bottom:2.4rem;border-bottom:1px solid var(--rule)}
+.workshop-nav a{padding:.3rem 0 .7rem;color:var(--muted);text-decoration:none;min-height:2.75rem}
+.workshop-nav a[aria-current=page]{color:var(--leaf);border-bottom:2px solid currentColor}
+.setup-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:clamp(2rem,7vw,6rem);align-items:start}
+.setup-grid form{margin:0}.setup-grid form>label:first-child{margin-top:0}.setup-grid h2{margin-top:0}
+.setup-instructions{border-left:1px solid var(--rule);padding-left:clamp(1rem,3vw,2.5rem)}
+.setup-instructions ol{padding-left:1.2em}.setup-instructions li{padding-left:.35em;margin:.7rem 0}
+.setup-grid pre{line-height:1.55;font-size:.85rem;background:#202820;padding:1rem;border-radius:.5rem;overflow:auto;max-height:19rem}
+.setup-grid form>button{margin-top:1.4rem}.setup-grid p:empty{display:none}
+@media(max-width:680px){.setup-grid{grid-template-columns:1fr;gap:2rem}.setup-instructions{padding:1.3rem 0 0;border-left:0;border-top:1px solid var(--rule)}}

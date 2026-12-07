@@ -28,15 +28,15 @@
 <label class="inline"><input type="checkbox" id="share-consent" disabled>I’ve reviewed what I’m sharing.</label>
 <div class="actions"><button id="proof-link" disabled>Copy signed receipt link</button><button class="quiet" id="download" disabled>Save proof file</button></div><p id="share-status" role="status"></p></details>
 <details id="check"><summary>Check a signed receipt</summary>
-<p>Choose the proof from the receiver. It stays on this device.</p>
+<form id="match-link"><label>Signed link from the receiver<input id="signed-link" type="url" maxlength="32000" required></label><button>Check against this request</button></form>
 <label>Choose a receipt file or exported Ion events<input type="file" id="files" multiple accept=".json,.cbor"></label>
 <p id="verification" role="status"></p>
 </details>
 <details id="original-request" hidden><summary>Original transfer request</summary><p id="original-description"></p><button class="quiet" id="copy-original">Copy original request link</button></details>
-<details><summary>Receiver actions</summary><p>Check your bank for this exact transfer. Then copy the acknowledgment into Ion’s post editor, review it and sign.</p>
+<details><summary>Receiver actions</summary><p>Match the transfer in your bank, then sign and share your receipt in Ion.</p><a id="receiver-open" class="receiver-open" aria-describedby="transfer-share-note" hidden>Open transfer in Ion</a><p id="transfer-share-note" class="hint" hidden>Send the private request to yourself. It includes the account name, PayID, amount and bank reference.</p><details><summary>Use the post editor instead</summary>
 <label class="inline"><input type="checkbox" id="received">I matched the amount and reference in my bank.</label><button id="copy-text">Copy acknowledgment</button>
 <div id="correction" hidden><label>Corrected amount received (AUD)<input id="revised" inputmode="decimal" placeholder="0.00"></label><button class="quiet" id="correct">Copy correction for Ion</button></div>
-<p class="hint">Export public events in Ion, then open them here to share a verifiable receipt.</p></details>
+<p class="hint">Export public events in Ion, then open them here to share a verifiable receipt.</p></details></details>
 <details id="parties"><summary>People on this transfer</summary>
 <p>Receiver</p><strong id="receiver-profile"></strong><p id="identity" class="mono"></p>
 <p>Sender</p><div id="senders">No signed sender identity shared.</div>

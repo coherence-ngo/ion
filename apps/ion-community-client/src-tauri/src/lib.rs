@@ -20,6 +20,10 @@ mod community_disclosure;
 #[cfg(not(mobile))]
 mod receipt_handoff;
 #[cfg(not(mobile))]
+mod receipt_review;
+#[cfg(not(mobile))]
+mod receipt_transfer;
+#[cfg(not(mobile))]
 mod moderation_inspection;
 mod provider_transport;
 
@@ -12308,6 +12312,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(OperationState::default())
         .manage(receipt_handoff::ReceiptState::default())
+        .manage(receipt_review::DeskState::default())
         .manage(OfflineSyncState::default())
         .manage(RemoteProviderState::default())
         .plugin(tauri_plugin_dialog::init())
@@ -12315,6 +12320,12 @@ pub fn run() {
             capability_snapshot,
             generate_credential_file,
             receipt_handoff::take_receipt_draft,
+            receipt_handoff::take_receipt_transfer,
+            receipt_transfer::inspect_private_transfer,
+            receipt_transfer::save_private_transfer_proof,
+            receipt_review::receipt_reviewer_identity,
+            receipt_review::receipt_review_queue,
+            receipt_review::receipt_review_decide,
             receipt_handoff::inspect_receipt_proof,
             receipt_handoff::submit_receipt_proof,
             receipt_handoff::receipt_project,

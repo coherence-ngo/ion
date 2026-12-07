@@ -16,6 +16,9 @@ test('only a current decision from the enrolled reviewer can list one exact requ
   db.prepare("INSERT INTO ask_updates(id,ask,author,note,signed_event) VALUES(?,?,?,'It arrived','event')").run(update,id,author);
   const signers=await Promise.all([1,2].map(()=>crypto.subtle.generateKey('Ed25519',true,['sign','verify'])));
   const credentials={identity:'f'.repeat(64),key:Buffer.from(await crypto.subtle.exportKey('raw',signers[0].publicKey)).toString('hex')};
+  const enrollment=await api(new Request(network+'api/reviewer'),binding(db),null,null,credentials);
+  assert.deepEqual(await enrollment.json(),credentials);
+  assert.equal((await api(new Request(network+'api/reviewer'),binding(db),null,null,{})).status,503);
   const now=Math.floor(Date.now()/1000);
   async function signed(action,target,index=0,issued_at=now){
     const message=new TextEncoder().encode(reviewMessage(network,credentials.identity,action,target,issued_at));

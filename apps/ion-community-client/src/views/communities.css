@@ -18,3 +18,16 @@
 .community-found small { margin-left: .35rem; }
 .community-discovery form { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
 .community-discovery form label { flex: 1 1 16rem; }
+
+/* Keep the network recognisable when switching between its web and Mac views. */
+.communities-view .receipt-community-cover {
+  display: grid; align-content: end; gap: .3rem; min-height: clamp(6.5rem,14vh,10rem);
+  padding: 1.1rem clamp(1rem,3vw,2rem); overflow: hidden; border-radius: .85rem;
+  color: #f5f2e6; background: linear-gradient(100deg,#1d2920 25%,rgba(32,45,35,.86) 50%,rgba(30,38,28,.16)),
+    url("../../../receipt/network/pump-repair.webp") right 45% / auto 190% no-repeat, #253428;
+}
+.communities-view .receipt-community-cover h1 { color: inherit; font: normal clamp(2.7rem,5vw,4rem)/1.04 Georgia,serif; letter-spacing:-.055em; }
+.community-receipt-actions { display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.3rem; }
+.community-receipt-actions :is(a,button) { color:var(--text);font:inherit;font-size:.94rem;background:transparent;border:0;padding:.6rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:.25em; }
+.community-receipt-actions a:first-child { color:var(--surface);background:var(--text);border-radius:2rem;padding:.65rem 1.1rem;text-decoration:none;font-weight:600; }
+@media(max-width:520px){.community-receipt-actions{gap:.25rem .8rem}.communities-view .receipt-community-cover{min-height:6rem}}

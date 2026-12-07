@@ -8,12 +8,12 @@
   <link rel="stylesheet" href="/receipt/style.css">
   <link rel="stylesheet" href="./network.css">
   <script type="module" src="./site.mjs"></script>
-</head>
+<script type="module" src="./community-brand.mjs"></script></head>
 <body class="market">
   <a class="skip-market" href="#main">Skip to requests</a>
   <header class="market-bar">
-    <a class="brand" href="./">Receipt<span> Network</span></a>
-    <nav aria-label="Main"><a href="/networks/">Ion networks</a><a class="post-link" href="./publish/">Post a request</a></nav>
+    <a data-community-name class="brand" href="./">Receipt<span> Network</span></a>
+    <nav aria-label="Main"><a id="saved-link" href="./notebook/" hidden>Saved projects</a><a href="/networks/">Ion networks</a><a class="post-link" href="./publish/">Post a request</a></nav>
   </header>
   <main id="main" tabindex="-1">
     <section id="browse" aria-labelledby="market-title">

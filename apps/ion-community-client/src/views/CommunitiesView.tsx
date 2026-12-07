@@ -4,6 +4,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { hasNativeBridge } from "../bridge/ionBridge";
 import { defaultOrigin, keyOf, loadInstalled, networkOrigin, readCatalog, readPage } from "../domain/communities";
 import type { Ask, Community } from "../domain/communities";
+import { ReceiptReviewDesk } from "./ReceiptReviewDesk";
+import { currentSigner } from "../domain/receiptOrganiser";
 import { OrganiserRequests } from "./OrganiserRequests";
 import { formatAmount } from "../../../receipt/request.mjs";
 import "./communities.css";
@@ -109,10 +111,18 @@ export function CommunitiesView({ receiptVisit, consumeReceiptVisit }: {
       setSaved(next); setPreview(null); select(selection);
     } catch (error) { setInfo(message(error)); }
   };
+  useEffect(() => {
+    const refreshListings=()=>setRefresh(n=>n+1);
+    window.addEventListener("ion-receipt-listing-reviewed",refreshListings);
+    return ()=>window.removeEventListener("ion-receipt-listing-reviewed",refreshListings);
+  }, []);
+  const snapshot=currentSigner()?.snapshot;
+  const devices=snapshot?.devices.filter(d => d.authoritative && !d.revoked && d.secret_present_on_this_installation && d.scope===null && (d.expires_at_ms===null || d.expires_at_ms>Date.now()) && d.permitted_event_kinds.includes("content.text.publish"));
+  const enrollment=snapshot && devices?.length===1 ? "#"+new URLSearchParams({identity:snapshot.identity_id,key:devices[0].public_key_hex}).toString() : "";
   const savedHere = selected && saved.some(c => keyOf(c) === active);
   const options = selected && !savedHere ? [...saved, selected] : saved;
   return <section class="view-stack communities-view">
-    <header>
+    <header class={isReceipt ? "receipt-community-cover" : undefined}>
       <h1>{selected?.name ?? "Communities"}</h1>
       {options.length > 1 && <label class="form-field community-picker">Community
         <select value={active} onChange={e => select(e.currentTarget.value)}>
@@ -120,12 +130,17 @@ export function CommunitiesView({ receiptVisit, consumeReceiptVisit }: {
         </select>
       </label>}
     </header>
+    {isReceipt && <nav class="community-receipt-actions" aria-label="Receipt">
+      <PublicLink href={keyOf(receipt)+"publish/"} onError={setOpenError}>Post a request</PublicLink>
+      {hasNativeBridge() && /Mac/i.test(navigator.platform) && <button onClick={()=>window.dispatchEvent(new Event("ion-receipt-transfers-open"))}>Private transfers</button>}
+      <PublicLink href={keyOf(receipt)+"notebook/"} onError={setOpenError}>Saved projects</PublicLink>
+    </nav>}
+    {isReceipt && <ReceiptReviewDesk />}
     {(!selected || isReceipt) && <OrganiserRequests />}
     {selected && <section aria-labelledby="community-public-title">
       <div class="community-heading">
         <h2 id="community-public-title">Public requests</h2>
         <button class="community-action" disabled={busy} onClick={() => setRefresh(v => v + 1)}>Refresh</button>
-        {isReceipt && <PublicLink href={keyOf(selected) + "publish/"} onError={setOpenError}>Post a request</PublicLink>}
       </div>
       {asks.map(a => <article class="community-request" key={a.id}>
         <h3><PublicLink href={isReceipt ? keyOf(selected) + "?ask=" + a.id : a.contact} onError={setOpenError}>{a.title}</PublicLink></h3>
@@ -157,6 +172,7 @@ export function CommunitiesView({ receiptVisit, consumeReceiptVisit }: {
         <label class="form-field">Network address<input value={origin} placeholder={defaultOrigin} onInput={e => setOrigin(e.currentTarget.value)} /></label>
         <button class="secondary-button" disabled={finding}>Discover</button>
       </form>
+      <p><PublicLink href={defaultOrigin+"/networks/receipt/setup/"+enrollment} onError={setOpenError}>{enrollment ? "Set up with this identity" : "Set up a community"}</PublicLink></p>
       <p role="status">{finding ? "Checking network…" : info}</p>
       {selected && savedHere && <button class="community-action" onClick={() => {
         const remaining = saved.filter(c => keyOf(c) !== active);

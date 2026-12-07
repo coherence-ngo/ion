@@ -6,6 +6,10 @@ The receiver distributes the request directly over a channel the donor already t
 
 The request object has exactly these fields in this canonical order: v (1), receiver (lowercase 64-hex Ion identity), name (payee name), payid (email or Australian mobile), ref (R plus 12 uppercase hex), cents (positive safe integer, AUD). Optional payout providers have no role in the record. The link uses a single fragment parameter r containing the UTF-8 JSON encoded as unpadded base64url. The signed public text is compact JSON in the exact order {"v":1,"type":"receipt.received","receiver":"…","ref":"…","cents":100,"currency":"AUD","terms":"…","previous":null}. A correction uses type receipt.corrected and previous equal to the original event ID; it attests a revised amount, so present both amounts alongside the original request. Issuing a second independent original for the same reference is ambiguous.
 
+## Private transfers in Ion
+
+In Communities, open Receipt and choose Private transfers. Keep the original link; the bank details in it stay with the people you give it to. The hosted receiver page can open that transfer directly in the installed Mac app. The receiving vault reconstructs the signed receipt and any corrections for that reference. After matching the transfer at their bank, the receiver reviews and signs locally. Before sharing, the app shows the private payment details and each record needed to verify the signature, including unrelated records in the signing history. A large proof can be saved and sent with the original request. A donor can paste the signed link into the original request to check that both agree. Prior file-based flows continue to work.
+
 ## Run or host Receipt
 
 In the standalone source download, run `node serve.mjs` (Node 24+) and open the loopback address it prints. The editable sources and built Ion browser verifier are in `public/receipt/`. The `ion/` folder includes verifier sources. The [Ion source](https://git.coherence.ngo/coherence/ion) provides the full build and dependencies. For private transfers, any HTTPS static host can serve `public/`; preserve the headers in `_headers`. If you use Cloudflare, change the worker name and route to your own hostname in `wrangler.jsonc` before deployment. Private receipts require no bank connection or database. The community ask directory uses SQLite locally and Cloudflare D1 when hosted. Link fragments are processed in the browser. The site never moves funds.
@@ -32,7 +36,7 @@ Release maintainers can build the Mac app from a clean release checkout using BU
 
 ## Operate a community directory
 
-The hosted directory accepts requests and updates into a private queue. Only the enrolled reviewer can publish them. On the reviewer's Mac run:
+The hosted directory accepts requests and updates into a private queue. Only the enrolled reviewer can publish them. Open the review identity in Ion, then choose **Communities → Receipt → Listing review**. Open a submission to read its details, then sign your decision. An empty queue appears after Receipt confirms it. For terminal access, run:
 
 ```sh
 node network/manage.mjs review --vault "/path/to/your.ionvault" --unlock "/path/to/your.unlock"
@@ -44,6 +48,15 @@ Choose the request by number. Check its title, amount, contact and organiser, or
 
 1. Create a dedicated identity in Ion on the owner's device. Keep the vault and its unlock file separately. In a full Ion checkout, build the local signer with `cargo build --release --locked --manifest-path apps/ion-client/Cargo.toml --bin ion-receipt-reviewer`. Put the binary on your PATH or set `RECEIPT_REVIEWER_BIN` to its absolute path.
 2. Run `ion-receipt-reviewer identity /path/to/your.ionvault /path/to/your.unlock`. Set the service's `RECEIPT_REVIEWER_ID` and `RECEIPT_REVIEWER_KEY` to the printed identity and public key, respectively. Only those public values belong on the host. For Cloudflare use the Worker's configuration variables. Keep your device clock current.
-3. On a local installation, set both service variables, start `node serve.mjs`, and set `RECEIPT_SITE_URL=http://127.0.0.1:42125` when running the review tool. The server applies the schema. For a new hosted installation, set your own worker name, D1 ASKS binding, routes and rate-limit namespace in `wrangler.jsonc`. Run `wrangler d1 execute ASKS --remote --file network/schema.sql`, then `wrangler d1 execute ASKS --remote --file network/review.sql` and `wrangler deploy`. Set `RECEIPT_SITE_URL` to this site's HTTPS origin on the reviewer's device. By default the tool connects to ion.coherence.ngo.
+3. On a local installation, set both service variables, start `node serve.mjs`, and set `RECEIPT_SITE_URL=http://127.0.0.1:42125` when running the review tool. The server applies the schema. For a new hosted installation, use the community setup page described below. Set `RECEIPT_SITE_URL` to this site's HTTPS origin on the reviewer's device. By default the tool connects to ion.coherence.ngo.
 
 See [the directory interface](network/README.md) for signed commands, replacement of a lost device and the operator's trust boundary. A static-only host can still serve and verify private receipts.
+
+
+## Set up an independent Receipt directory
+
+Open **Networks → Run a community** on a hosted copy. With a local Ion identity open on Mac, **Communities → Find communities → Set up with this identity** fills in its two public values. Save the settings and put receipt-community.json beside serve.mjs in the unzipped starter kit. On a Mac with Node 24+, double-click **Start Receipt.command**. Elsewhere use `node serve.mjs`. Open **Networks** to see the name you chose. Local copies store their listings in .receipt-directory.sqlite. Use SQLite's backup facility and separately back up the review vault and unlock material.
+
+For your own public directory, select **Publish on my domain**. Supply a dedicated hostname and the ID of a D1 database in your Cloudflare account. From the kit run `node publish-community.mjs --prepare` to inspect the generated configuration, or `node publish-community.mjs` to apply both schemas and deploy with an authenticated Wrangler installation. Confirm the actual hostname when prompted. Your community keeps its own signed review enrollment. In Ion for Mac 0.1.6 and later, the independent-directory signer comes with the app. Use **Review listings.command** in the kit on the reviewer's Mac to inspect the configured public queue, or the local server when no public host is set.
+
+The assisted setup is a Receipt directory tool. A full Ion storage provider has its own [operator guide](https://git.coherence.ngo/coherence/ion/src/branch/release/receipt-transfers/guides/provider.md). The per-community settings, local notebook and review interface are optional clients (ION-CON-001–004, 008–011 and ION-ECON-007–008). Signed records, network-scoped commands, private key custody, existing links and exports retain their formats. Local project notes are portable, unverified statements. Network outages and private reviewer enrollment are surfaced separately from public listing state.

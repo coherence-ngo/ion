@@ -82,10 +82,22 @@ function queueResponse(id,row) {
   return json({id,status:row.status},row.status==='pending'?202:200);
 }
 export async function api(request,db,loadSdk,limiter,reviewer) {
+  const response=await route(request,db,loadSdk,limiter,reviewer);
+  const path=new URL(request.url).pathname;
+  if(request.method==='GET' && /^\/networks\/receipt\/api\/asks(?:\/[0-9a-f]{64}(?:\/updates(?:\/[0-9a-f]{64})?)?)?$/.test(path)) {
+    response.headers.set('access-control-allow-origin','*');
+  }
+  return response;
+}
+async function route(request,db,loadSdk,limiter,reviewer) {
   const url=new URL(request.url);
   const resource=url.pathname.slice('/networks/receipt/api/'.length);
   const checkOnly=request.method==='POST' && /^asks(?:\/[0-9a-f]{64}\/updates)?\/status$/.test(resource);
   const path=checkOnly ? resource.slice(0,-7) : resource;
+  if(request.method==='GET' && path==='reviewer') {
+    if(!idPattern.test(reviewer?.identity||'') || !idPattern.test(reviewer?.key||''))return json({error:'Review is not configured.'},503);
+    return json({identity:reviewer.identity,key:reviewer.key});
+  }
   if(request.method==='POST' && path==='review') return review(request,db,reviewer,limiter);
   if(request.method==='GET' && path==='asks') return listRequests(url.searchParams,db);
   if(request.method==='GET' && /^asks\/[0-9a-f]{64}$/.test(path)) {

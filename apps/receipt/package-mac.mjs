@@ -19,6 +19,13 @@ try {
   const version=execFileSync('/usr/libexec/PlistBuddy',['-c','Print :CFBundleShortVersionString',path.join(staged,'Contents/Info.plist')],{encoding:'utf8'}).trim();
   const arch=execFileSync('lipo',['-archs',path.join(staged,'Contents/MacOS/ion-community-client')],{encoding:'utf8'}).trim();
   if(!/^\d+\.\d+\.\d+$/.test(version)||!['arm64','x86_64'].includes(arch)) throw Error('Unexpected app version or architecture');
+  const reviewer = process.env.RECEIPT_REVIEWER_BIN || path.join(repo,'apps/ion-client/target/release/ion-receipt-reviewer');
+  const helpers = path.join(staged,'Contents/Helpers');
+  await mkdir(helpers,{recursive:true});
+  const helper = path.join(helpers,'ion-receipt-reviewer');
+  await copyFile(reviewer,helper);
+  if(execFileSync('lipo',['-archs',helper],{encoding:'utf8'}).trim()!==arch) throw Error('Reviewer and app architectures differ');
+  execFileSync('codesign',['--force','--sign','-',helper]);
   execFileSync('codesign',['--force','--sign','-',staged]);
   execFileSync('codesign',['--verify','--deep','--strict',staged]);
   const name='ion-community-client-'+version+'-macos-'+arch+'.zip';

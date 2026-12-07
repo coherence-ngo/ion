@@ -66,3 +66,8 @@ textarea,select{display:block;margin:.4rem 0;width:100%;padding:.72rem;color:var
 .updates time{color:var(--muted);font-size:.86rem}
 .updates p:empty,.updates:not(:has(h2:not([hidden]),button:not([hidden]))){display:none}
 .detail-view #record>a:last-child{display:inline-block;margin:.8rem 1rem;font-size:.9rem}
+
+.market .project-tools{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;padding:1rem 0;margin-block:1.25rem;border-block:1px solid var(--rule)}
+.market-bar nav{flex-wrap:wrap}
+
+.market-bar .named-community{white-space:normal;overflow-wrap:anywhere;line-height:1.08;min-width:0}

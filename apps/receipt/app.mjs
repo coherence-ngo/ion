@@ -7,6 +7,8 @@ let request, proof, result;
 let generation = 0;
 const note = message => { $('notice').textContent = message; };
 function resetProof() {
+  $('receiver-open').hidden = $('transfer-share-note').hidden = true;
+  $('receiver-open').removeAttribute('href');
   $('request-actions').hidden = true;
   $('qr').hidden = true;
   $('show-qr').setAttribute('aria-expanded','false');
@@ -35,6 +37,24 @@ function base64(bytes) {
   for (let i=0;i<bytes.length;i+=8192) text += String.fromCharCode(...bytes.subarray(i,i+8192));
   return btoa(text);
 }
+function receiverLink(currentId) {
+  // Only the deployed network advertises its registered desktop handler.
+  if(location.origin!=='https://ion.coherence.ngo')return;
+  const hash=new URL(requestLink(request,location.href)).hash;
+  $('receiver-open').href='ion-receipt://transfer'+hash+(currentId?'&known='+currentId:'');
+  $('receiver-open').hidden=false;
+  const onMac=/Mac/i.test(navigator.platform)&&navigator.maxTouchPoints<2;
+  $('receiver-open').textContent=onMac?'Open transfer in Ion':'Send transfer to my Mac';
+  $('transfer-share-note').hidden=onMac;
+  if(!onMac){
+    const url=requestLink(request,location.href);
+    $('receiver-open').href=url;
+    $('receiver-open').onclick=async e=>{e.preventDefault();
+      try{if(navigator.share){await navigator.share({title:'Private Receipt transfer',url});}else{await copy(url,'Private transfer link');}}
+      catch(error){if(error.name!=='AbortError')await copy(url,'Private transfer link');}
+    };
+  }else $('receiver-open').onclick=null;
+}
 async function check(inputs,version) {
   const {loadIonSdk} = await import('./sdk/browser.js');
   const sdk = await loadIonSdk();
@@ -42,6 +62,7 @@ async function check(inputs,version) {
   if (version !== generation) return;
   proof = {format:'ion-receipt-proof/1',events:inputs.map(e=>base64(e.bytes))};
   result = checked;
+  receiverLink(checked.currentId);
   $('receiver-profile').textContent=checked.receiver.name || 'Signature checked';
   if(checked.senders.length) {
     $('senders').replaceChildren(...checked.senders.map(person=>{
@@ -101,6 +122,7 @@ async function openRequest() {
       await check(unpack(JSON.parse(atob(embedded.replaceAll('-','+').replaceAll('_','/')))),version);
     } else {
       $('copy-payid').hidden = $('copy-ref').hidden = false;
+      receiverLink(null);
       $('request-actions').hidden = $('directions').hidden = false;
     }
   } catch(error) { if(version === generation) { $('status').textContent='Unverified'; $('verification').textContent = ''; note('Could not open or verify this link. ' + error.message); } }
@@ -146,6 +168,22 @@ $('correct').onclick = async () => {
     if (cents === result.cents) throw Error('Enter the corrected amount.');
     await copy(await signedText(request,{previous:result.currentId,cents}),'Correction');
   } catch(error) {note(error.message);}
+};
+$('match-link').onsubmit = async event => {
+  event.preventDefault();
+  const version=++generation;
+  resetProof();note('');
+  $('amount').textContent=formatAmount(request.cents);
+  $('verification').textContent='Checking signature…';
+  try {
+    const url=new URL($('signed-link').value.trim());
+    const linked=parseLink(url.href);
+    if(!linked||requestLink(linked,location.href)!==requestLink(request,location.href))throw Error('That receipt belongs to a different transfer.');
+    const proofData=new URLSearchParams(url.hash.slice(1)).get('p');
+    if(!proofData)throw Error('This is a request link. Ask the receiver for the signed receipt.');
+    await check(unpack(JSON.parse(atob(proofData.replaceAll('-','+').replaceAll('_','/')))),version);
+    if(version===generation)$('signed-link').value='';
+  } catch(error) {if(version===generation){$('status').textContent='Unverified';$('verification').textContent=error.message;}}
 };
 $('files').onchange = async event => {
   const version = ++generation;

@@ -13,6 +13,7 @@ type ResultText<T> = Result<T, String>;
 #[derive(Default)]
 pub(super) struct ReceiptState {
     incoming: Mutex<Option<String>>,
+    transfer: Mutex<Option<String>>,
     proof: Mutex<Option<Submission>>,
 }
 
@@ -107,20 +108,24 @@ pub(super) fn on_run_event(_app: &tauri::AppHandle, _event: tauri::RunEvent) {
     #[cfg(target_os = "macos")]
     if let tauri::RunEvent::Opened { urls } = _event {
         if let Some(url) = urls.iter().find(|url| url.scheme() == "ion-receipt") {
-            let draft = decode_url(url).unwrap_or_else(|| "Unrecognised Receipt link".into());
             let state = _app.state::<ReceiptState>();
-            if let Ok(mut slot) = state.incoming.lock() {
-                // Never replace a draft that the window has not yet read.
-                if slot.is_none() {
-                    *slot = Some(draft);
-                }
+            let (slot, event, value) = if url.host_str() == Some("transfer") {
+                let hash = url.fragment().unwrap_or_default();
+                let valid = url.as_str().len() <= 3200 && (url.path() == "" || url.path() == "/")
+                    && hash.starts_with("r=") && url.query().is_none();
+                (&state.transfer, "receipt-transfer-ready", if valid {format!("https://ion.coherence.ngo/receipt/#{hash}")} else {String::new()})
+            } else {
+                (&state.incoming, "receipt-draft-ready", decode_url(url).unwrap_or_else(|| "Unrecognised Receipt link".into()))
+            };
+            if let Ok(mut pending) = slot.lock() {
+                if pending.is_none() { *pending = Some(value); }
             }
             if let Some(window) = _app.get_webview_window("main") {
                 let _ = window.show();
                 let _ = window.unminimize();
                 let _ = window.set_focus();
             }
-            let _ = _app.emit("receipt-draft-ready", ());
+            let _ = _app.emit(event, ());
         }
     }
 }
@@ -128,6 +133,11 @@ pub(super) fn on_run_event(_app: &tauri::AppHandle, _event: tauri::RunEvent) {
 #[tauri::command]
 pub(super) fn take_receipt_draft(state: tauri::State<'_, ReceiptState>) -> Option<String> {
     state.incoming.lock().ok()?.take()
+}
+
+#[tauri::command]
+pub(super) fn take_receipt_transfer(state: tauri::State<'_, ReceiptState>) -> Option<String> {
+    state.transfer.lock().ok()?.take()
 }
 
 pub(super) fn read_session(vault: &str, credential: &str) -> ResultText<ClientSession> {
@@ -328,7 +338,7 @@ pub(super) fn inspect_receipt_proof(
     Ok(review)
 }
 
-fn client() -> ResultText<reqwest::blocking::Client> {
+pub(super) fn client() -> ResultText<reqwest::blocking::Client> {
     let timeout = Duration::from_secs(10);
     let addrs = provider_transport::resolve_public_addresses(HOST, timeout)
         .map_err(|_| "Receipt is unreachable. Try again.")?;

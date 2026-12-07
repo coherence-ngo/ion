@@ -11,6 +11,11 @@ export async function verifyReceipt(sdk, request, inputs, {includeParties=false,
     return {label:'event-' + i,bytes};
   });
   const result = sdk.core01.reconstruct({operation:'core01.reconstruct',inputs:events});
+  return verifyReconstructedReceipt(result,request,events,{includeParties,includeSharing});
+}
+
+// The desktop shell reconstructs the same exact bytes with the native Ion Core.
+export async function verifyReconstructedReceipt(result,request,events,{includeParties=false,includeSharing=false,includeHistory=false}={}) {
   const owner = result.identities.find(i => i.identity_id === request.receiver);
   if (!owner) throw Error('These records do not identify the receiver on this request.');
   if (result.status !== 'settled' || owner.status !== 'settled' ||
@@ -42,6 +47,7 @@ export async function verifyReceipt(sdk, request, inputs, {includeParties=false,
   }
   if (count !== matching.size) throw Error('A correction is missing its earlier signed record.');
   const verified = {status:count === 1 ? 'received':'corrected',originalId:original.id,currentId:latest.id,cents:latest.cents};
+  if (includeHistory) verified.receiptIds=Array.from(matching.values(),record=>record.id);
   if (!includeParties && !includeSharing) return verified;
   const describe = identity => ({
     id:identity.identity_id,

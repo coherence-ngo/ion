@@ -1,4 +1,5 @@
 import {formatAmount} from '/receipt/request.mjs';
+import {savedProject,savedProjects,saveProject} from './notebook-data.mjs';
 
 const byId = id => document.getElementById(id);
 const locationParams = new URLSearchParams(location.search);
@@ -162,13 +163,27 @@ function showRequest(ask) {
   canonical.searchParams.set('ask',ask.id);
   share.onclick = ()=>copyLink(canonical.href,byId('detail-status'),'Request page copied.');
   document.title = ask.title+' · Receipt Network';
+  const notebook=element('div','','project-tools');
+  const save=element('button','Save project','quiet');
+  const saved=element('a','Open saved project');
+  saved.href='./notebook/?project='+ask.id;
+  function savedState(){
+    let item;try{item=savedProject(ask.id);}catch{/* Browsing works without storage. */}
+    save.hidden=!!item;saved.hidden=!item;
+  }
+  save.onclick=()=>{
+    try{saveProject(ask);savedState();byId('saved-link').hidden=false;byId('detail-status').textContent='Project saved on this browser.';saved.focus();}
+    catch{byId('detail-status').textContent='This browser could not save the project. You can still copy its public link.';}
+  };
+  const observe=element('a','Share an observation');observe.href='./notebook/?observe='+ask.id;
+  notebook.append(save,saved,observe);savedState();
   const notes=organiserUpdates(ask);
   const cited=locationParams.has('update');
   byId('record').replaceChildren(element('h1',ask.title),element('p',ask.details,'story'),...(cited?[notes]:[]),
     element('p',formatAmount(ask.cents)+' AUD','amount'),element('span','Funding goal','goal-caption'),
     element('p','Organised by '+organiser(ask),'byline'),contactLink,
     element('p','Ask for a private payment link through '+contact.hostname+'.'),
-    ...(!cited?[notes]:[]),author,...(cited?[]:[share]),add);
+    ...(!cited?[notes]:[]),notebook,author,...(cited?[]:[share]),add);
 }
 
 async function loadRequest() {
@@ -195,6 +210,12 @@ async function copyLink(value,status,confirmation) {
     window.prompt('Copy this address',value);
   }
 }
+function showSavedLink(){
+  try{byId('saved-link').hidden=!savedProjects().length;}catch{byId('saved-link').hidden=true;}
+}
+showSavedLink();
+addEventListener('pageshow',showSavedLink);
+addEventListener('storage',showSavedLink);
 byId('query').value = query;
 byId('sort').value = choices.includes(sort) ? sort : 'newest';
 function applyFilters() {
@@ -214,4 +235,13 @@ if (requestId===null) {
   if (query || sort!=='newest') byId('back').textContent = '← Back to results';
   byId('back').href = browseUrl(query, choices.includes(sort)?sort:'newest').href;
   loadRequest();
+}
+
+if(location.hostname!=='ion.coherence.ngo'){
+  read('/.well-known/ion-communities.json').then(catalog=>{
+    const community=catalog.communities?.find(c=>c.slug==='receipt' && c.interface==='ion.public-asks/1');
+    if(typeof community?.name==='string' && community.name.length<=72 && community.name!=='Receipt'){
+      document.querySelector('.market-bar .brand').textContent=community.name;
+    }
+  }).catch(()=>{});
 }

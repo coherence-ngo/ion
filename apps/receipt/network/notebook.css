@@ -1,0 +1,33 @@
+.notebook main{width:min(100%,64rem);padding-bottom:5rem}
+.notebook :is(input,select,textarea,button){font:inherit}
+.notebook h1{max-width:18ch;overflow-wrap:anywhere}
+.notebook #back-project{display:inline-block;margin-bottom:1.45rem}
+.notebook p{max-width:64ch}
+.notebook .paper{padding:clamp(1rem,4.5vw,2.8rem);background:#e9e6d8;color:#282e25;border-radius:3px 1.4rem 3px 3px;margin:1.4rem 0;max-width:46rem;overflow-wrap:anywhere}
+.notebook .paper p,.notebook .paper dt{color:#495045}
+.notebook .paper a{color:#2e513e}
+.notebook .paper h2,.notebook .paper h3{color:#263428;margin:.5rem 0}
+.notebook .paper .quote{font:clamp(1.3rem,2.8vw,2rem)/1.4 Georgia,serif;white-space:pre-line;color:#283328}
+.notebook .paper+.paper{border-left:3px solid #829c76}
+.notebook form{max-width:44rem;margin:1rem 0 1.8rem}
+.notebook .short-fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.notebook .short-fields>*{min-width:0}
+.notebook textarea{min-height:5rem;resize:vertical}
+.notebook .actions{gap:.8rem;align-items:center}
+.notebook .project-list{padding:0;list-style:none}
+.notebook .project-list li{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(7rem,1fr) minmax(7rem,1fr);gap:1.25rem;align-items:baseline;border-top:1px solid var(--rule);padding:1rem 0;overflow-wrap:anywhere}
+.notebook .project-list h2{font-size:clamp(1.3rem,3vw,1.85rem);margin:0}
+.notebook .project-list h2 a{text-decoration:none;color:var(--paper)}
+.notebook .project-list small{display:block;color:var(--muted)}
+.notebook button:not(.quiet){background:var(--leaf);color:#20321f}
+.notebook .plain-action{background:transparent;color:var(--leaf);padding:.5rem 0;text-decoration:underline}
+.notebook .evidence-list{padding-left:1.2rem}
+.notebook #feedback{color:var(--leaf)}
+.notebook label:has(textarea){margin-top:1rem}
+.notebook .paper :is(dd,dt){margin:0}
+.notebook .paper dl{grid-template-columns:minmax(5rem,1fr) 2.5fr}
+.notebook .copy-field{max-width:44rem}
+.notebook .shared-text{white-space:pre-line}
+@media(max-width:600px){.notebook .short-fields{grid-template-columns:1fr;gap:0}.notebook .project-list li{grid-template-columns:1fr auto;gap:.35rem 1rem}.notebook .project-list li>div:first-child{grid-column:1/-1}.notebook .project-list li p{margin:0}.notebook .market-bar{align-items:center}}
+
+.notebook .recent-update{margin:1.5rem 0 2rem;padding-left:1.1rem;border-left:3px solid #849a76}.notebook .recent-update h2{font-size:1.3rem}

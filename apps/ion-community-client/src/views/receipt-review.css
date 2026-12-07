@@ -1,0 +1,18 @@
+.receipt-review-desk{margin-block:1.25rem;padding:1.1rem clamp(1rem,3vw,2rem);border-inline-start:2px solid var(--continuity);background:linear-gradient(105deg,color-mix(in srgb,var(--continuity) 7%,transparent),transparent 75%);color:var(--text);min-width:0}
+.receipt-review-heading,.review-result,.review-back,.review-empty,.review-choices,.review-list button,.receipt-review-desk a{display:flex;align-items:center;gap:.5rem}
+.receipt-review-heading,.review-list button{justify-content:space-between}.receipt-review-heading h2{margin:0;font-size:1.1rem}
+.receipt-review-desk .review-refresh,.receipt-review-desk .review-back,.receipt-review-desk .review-link,.review-list button{border:0;background:transparent;color:var(--text-secondary);font:inherit;cursor:pointer}
+.receipt-review-desk .review-refresh{width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:50%}
+.review-refresh:hover,.review-list button:hover{background:var(--surface-soft)}.review-back,.review-link{min-height:2.75rem;padding-inline:.2rem;text-decoration:underline;text-underline-offset:.22em}
+.review-list{margin:.5rem 0;padding:0;list-style:none;max-height:min(58vh,30rem);overflow:auto}
+.review-list button{width:100%;text-align:start;color:var(--text);padding:.75rem .3rem;border-block-end:1px solid var(--border)}
+.review-list button small,.review-kind{display:block;color:var(--text-secondary);font-size:.86rem}
+.review-sheet h3{font:500 clamp(1.45rem,3.5vw,2.1rem)/1.16 'Georgia',serif;letter-spacing:-.025em;margin:.2rem 0 .65rem;overflow-wrap:anywhere}
+.review-description,.review-list span{overflow-wrap:anywhere}.review-description{max-width:65ch}
+.review-kind,.review-count,.review-empty{margin:.35rem 0}.review-count,.review-empty{color:var(--text-secondary)}
+.review-empty svg,.review-result svg{color:var(--continuity);flex:none}
+.review-sheet dl{margin:1rem 0}.review-sheet dl div{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.65rem;align-items:baseline;margin:.35rem 0}
+.review-sheet dt,.review-sheet summary{color:var(--text-secondary)}.review-sheet dd{margin:0}
+.receipt-review-desk a{display:inline;overflow-wrap:anywhere;color:var(--accent-strong);text-underline-offset:.22em}.receipt-review-desk a svg{vertical-align:-.12em}
+.receipt-review-desk code{display:inline;font-size:.79em;overflow-wrap:anywhere}.review-choices{margin:.8rem 0 .2rem;flex-wrap:wrap}
+.review-choices p{width:100%;margin:0}.review-result{margin:.5rem 0}.review-alert{color:var(--warning)}
