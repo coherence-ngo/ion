@@ -1,6 +1,53 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Receipt Network · Ion</title><link rel="stylesheet" href="/receipt/style.css"><link rel="stylesheet" href="./network.css"><script type="module" src="./site.mjs"></script></head>
-<body><header><a class="brand" href="/networks/">Ion / Networks</a><a href="/receipt/guide.html">User guide</a></header>
-<main><p class="eyebrow">Receipt Network</p><h1>Community asks</h1><nav class="actions"><a class="action" href="./publish/">Post an ask</a><a href="/receipt/">Request a transfer</a></nav>
-<section aria-label="Public asks" id="list"></section><p id="notice" role="status"></p><button id="more" hidden>More asks</button>
-<details><summary>Add this community to Ion</summary><p>Open Communities in the desktop app. Discover this site, then choose Add beside Receipt.</p><button id="copy">Copy network address</button></details>
-</main></body></html>
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Donation requests · Receipt Network</title>
+  <link rel="stylesheet" href="/receipt/style.css">
+  <link rel="stylesheet" href="./network.css">
+  <script type="module" src="./site.mjs"></script>
+</head>
+<body class="market">
+  <a class="skip-market" href="#main">Skip to requests</a>
+  <header class="market-bar">
+    <a class="brand" href="./">Receipt<span> Network</span></a>
+    <nav aria-label="Main"><a href="/networks/">Ion networks</a><a class="post-link" href="./publish/">Post a request</a></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="browse" aria-labelledby="market-title">
+      <h1 id="market-title">Donation requests</h1>
+      <p class="intro">Find a project to support. Each request comes from its organiser.</p>
+      <form id="filters" role="search">
+        <label class="search-field"><span class="sr-only">Search requests by project or organiser</span><input id="query" type="search" maxlength="96" placeholder="Search projects or organisers" autocomplete="off"></label>
+        <button class="quiet" type="submit">Search</button>
+        <label class="sort-field"><span class="sr-only">Sort requests</span><select id="sort"><option value="newest">Newest first</option><option value="goal-low">Lowest goal first</option><option value="goal-high">Highest goal first</option></select></label>
+      </form>
+      <div id="results" aria-busy="true">
+        <div id="list" class="request-grid"></div>
+        <section id="empty" class="market-empty" hidden>
+          <div><h2>No public requests yet.</h2><p>Requests appear here after review.</p></div>
+          <details class="example">
+            <summary><img src="./pump-repair.webp" width="384" height="280" alt=""><span><small>Fictional example</small><strong>The village pump</strong><span class="example-link">Follow the $48 repair</span></span></summary>
+            <p>Neighbours put $48 toward a replacement seal. The parts receipt recorded the cost. A week later, the caretaker reported the pump was still working.</p>
+          </details>
+        </section>
+      </div>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <div class="result-actions"><button id="more" class="quiet" hidden>More requests</button><a id="clear" href="./" hidden>Reset filters</a></div>
+    </section>
+    <section id="detail" class="detail-view" hidden>
+      <a id="back" href="./">← All requests</a>
+      <div id="record" aria-busy="true"></div>
+      <p id="detail-status" role="status"></p>
+    </section>
+    <button id="retry" class="quiet" hidden>Try again</button>
+    <noscript><p>Enable JavaScript to browse the current requests.</p></noscript>
+  </main>
+  <footer class="market-footer">
+    <details><summary>Add to Ion</summary><p>In the Mac app, open Communities, enter this network’s address and choose Add.</p><button id="copy" class="quiet">Copy network address</button><span id="copy-status" role="status"></span></details>
+    <a href="/receipt/guide.html">User guide</a><a href="/receipt/">Create a private payment request</a>
+  </footer>
+</body>
+</html>

@@ -9,7 +9,7 @@ const root=path.join(here,'public');
 const db=binding(database());
 const {loadIonSdk}=await import(new URL('public/receipt/sdk/browser.js',import.meta.url));
 const wasm=await readFile(path.join(root,'receipt/sdk/wasm/web/ion_wasm_bg.wasm'));
-const types={'.html':'text/html; charset=utf-8','.json':'application/json','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.wasm':'application/wasm','.zip':'application/zip'};
+const types={'.webp':'image/webp','.html':'text/html; charset=utf-8','.json':'application/json','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.wasm':'application/wasm','.zip':'application/zip'};
 const port=Number(process.env.PORT||42125);
 createServer(async(req,res)=>{
   try{

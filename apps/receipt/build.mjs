@@ -20,7 +20,7 @@ await copyFile(path.join(here,'_headers'),path.join(root,'_headers'));
 const networks = path.join(root,'networks');
 await mkdir(path.join(root,'.well-known'),{recursive:true});
 await mkdir(path.join(networks,'receipt/publish'),{recursive:true});
-const networkFiles = {'directory.html':'index.html','directory.mjs':'directory.mjs','index.html':'receipt/index.html','network.css':'receipt/network.css','site.mjs':'receipt/site.mjs','publish.html':'receipt/publish/index.html','publish.mjs':'receipt/publish.mjs','asks.mjs':'receipt/asks.mjs'};
+const networkFiles = {'pump-repair.webp':'receipt/pump-repair.webp','directory.html':'index.html','directory.mjs':'directory.mjs','index.html':'receipt/index.html','network.css':'receipt/network.css','site.mjs':'receipt/site.mjs','publish.html':'receipt/publish/index.html','publish.mjs':'receipt/publish.mjs','asks.mjs':'receipt/asks.mjs'};
 for (const [source,target] of Object.entries(networkFiles)) await copyFile(path.join(here,'network',source),path.join(networks,target));
 await copyFile(path.join(here,'network/catalog.json'),path.join(root,'.well-known/ion-communities.json'));
 const temp = await mkdtemp(path.join(os.tmpdir(),'receipt-release-'));

@@ -12,3 +12,4 @@ CREATE TABLE IF NOT EXISTS asks (
 );
 CREATE INDEX IF NOT EXISTS asks_listing ON asks(status, published_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS asks_by_author ON asks(author, status);
+CREATE INDEX IF NOT EXISTS asks_published_goals ON asks(cents,id) WHERE status='published';

@@ -1,36 +1,149 @@
 import {formatAmount} from '/receipt/request.mjs';
-const $=id=>document.getElementById(id);
-const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
-let next=null;
-function card(ask) {
-  const article=el('article','');
-  const title=el('a',ask.title);title.href='?ask='+encodeURIComponent(ask.id);
-  const heading=el('h2','');heading.append(title);article.append(heading,el('p',ask.details),el('strong',formatAmount(ask.cents)+' goal'));
-  const who=el('details','');
-  who.append(el('summary','Asked by '+(ask.name || 'Ion identity '+ask.author.slice(0,8))),Object.assign(el('p',ask.author),{className:'mono'}));
-  const contact=new URL(ask.contact);
-  if(contact.protocol!=='https:' || contact.username || contact.password) throw Error();
-  const link=el('a','Contact via '+contact.hostname);link.href=contact.href;link.rel='external noreferrer nofollow';
-  article.append(who,link);return article;
+
+const byId = id => document.getElementById(id);
+const locationParams = new URLSearchParams(location.search);
+const requestId = locationParams.get('ask');
+const query = locationParams.get('q') || '';
+const sort = locationParams.get('sort') || 'newest';
+const choices = ['newest','goal-low','goal-high'];
+let nextPage = null;
+let loading = false;
+
+function browseUrl(words,order) {
+  const url = new URL('./',location.href);
+  if (words) url.searchParams.set('q',words);
+  if (order !== 'newest') url.searchParams.set('sort',order);
+  return url;
 }
-async function load() {
-  $('more').disabled=true;
+function element(tag,text,className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function organiser(ask) {
+  return ask.name || 'Ion ID '+ask.author.slice(0,8)+'…';
+}
+function requestCard(ask) {
+  const card = element('article','','request-card');
+  const url = browseUrl(query,sort);
+  url.searchParams.set('ask',ask.id);
+  const link = element('a',ask.title);
+  link.href = url.href;
+  const title = element('h2','');
+  title.append(link);
+  card.append(element('small',organiser(ask)),title,element('p',ask.details,'excerpt'),
+    element('p',formatAmount(ask.cents)+' AUD goal','goal'));
+  return card;
+}
+async function read(url) {
+  const response = await fetch(url,{cache:'no-store',headers:{accept:'application/json'}});
+  if (response.status===404) throw Error('This request is no longer listed.');
+  if (response.status===400) throw Error('This search or page link is invalid. Start a new search.');
+  if (!response.ok) throw Error('Requests are temporarily unavailable.');
+  return response.json();
+}
+async function loadList() {
+  if (loading) return;
+  loading = true;
+  const list = byId('list');
+  const cursor = nextPage;
+  byId('results').setAttribute('aria-busy','true');
+  byId('more').disabled = true;
+  byId('retry').hidden = true;
+  byId('notice').textContent = 'Loading requests…';
   try {
-    const id=new URLSearchParams(location.search).get('ask');
-    if(id!==null && !/^[0-9a-f]{64}$/.test(id)) throw Error('This ask link is invalid.');
-    const url='./api/asks'+(id?'/'+id:next?'?after='+encodeURIComponent(next):'');
-    const r=await fetch(url,{cache:'no-store'});
-    if(!r.ok) throw Error(r.status===404?'This ask is no longer listed.':'Asks are temporarily unavailable. Reload to try again.');
-    const data=await r.json();
-    if(!id && (data.schema!=='ion.public-asks/1'||!Array.isArray(data.items))) throw Error('Unsupported ask directory.');
-    const items=id?[data]:data.items;
-    const cards=items.map(card);$('list').append(...cards);
-    next=id?null:data.next;
-    $('notice').textContent=$('list').childElementCount?'':'No public asks yet. You can be the first to submit one.';
-    $('more').hidden=!next;
-  } catch(error) {$('notice').textContent=error.message;}
-  finally {$('more').disabled=false;}
+    const url = new URL('./api/asks',location.href);
+    if (query) url.searchParams.set('q',query);
+    if (sort!=='newest') url.searchParams.set('sort',sort);
+    if (cursor) url.searchParams.set('after',cursor);
+    const page = await read(url);
+    if (page.schema!=='ion.public-asks/1' || !Array.isArray(page.items)) throw Error('Unsupported request directory.');
+    const cards = page.items.map(requestCard);
+    list.append(...cards);
+    nextPage = page.next;
+    const count = list.childElementCount;
+    byId('empty').hidden = !!count || !!query;
+    byId('notice').textContent = count ? 'Showing '+count+(count===1?' request.':' requests.')
+      : query ? 'No requests match “'+query+'”.' : 'No published requests.';
+    // The visible empty heading and the live announcement describe the same state.
+    byId('notice').classList.toggle('sr-only',!count && !query);
+    byId('more').hidden = !nextPage;
+    if (cursor && cards.length) cards[0].querySelector('a').focus();
+  } catch(error) {
+    byId('notice').classList.remove('sr-only');
+    byId('notice').textContent = error.message;
+    byId('more').hidden = true;
+    byId('retry').hidden = false;
+  } finally {
+    byId('results').setAttribute('aria-busy','false');
+    byId('more').disabled = false;
+    loading = false;
+  }
 }
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin);$('notice').textContent='Network address copied.';}catch{window.prompt('Copy network address',location.origin);}};
-$('more').onclick=load;
-load();
+
+function showRequest(ask) {
+  const contact = new URL(ask.contact);
+  if (contact.protocol!=='https:' || contact.username || contact.password) throw Error('The contact page is unavailable.');
+  const contactLink = element('a','Contact the organiser','contact-link');
+  contactLink.href = contact.href;
+  contactLink.rel = 'external noreferrer nofollow';
+  const author = element('details','');
+  author.append(element('summary','Organiser’s Ion ID'),element('p',ask.author,'mono'));
+  const share = element('button','Copy request page','quiet');
+  share.type = 'button';
+  const canonical = browseUrl('','newest');
+  canonical.searchParams.set('ask',ask.id);
+  share.onclick = ()=>copyLink(canonical.href,'detail-status','Request page copied.');
+  document.title = ask.title+' · Receipt Network';
+  byId('record').replaceChildren(element('h1',ask.title),element('p',ask.details,'story'),
+    element('p',formatAmount(ask.cents)+' AUD','amount'),element('span','Funding goal','goal-caption'),
+    element('p','Organised by '+organiser(ask),'byline'),contactLink,
+    element('p','Ask for a private payment link through '+contact.hostname+'.'),
+    author,share);
+}
+
+async function loadRequest() {
+  byId('retry').hidden = true;
+  byId('detail-status').textContent = 'Loading request…';
+  byId('record').setAttribute('aria-busy','true');
+  try {
+    if (!/^[0-9a-f]{64}$/.test(requestId)) throw Error('This request link is invalid.');
+    showRequest(await read('./api/asks/'+requestId));
+    byId('detail-status').textContent = '';
+  } catch(error) {
+    byId('detail-status').textContent = error.message;
+    byId('retry').hidden = !/^[0-9a-f]{64}$/.test(requestId);
+  } finally {
+    byId('record').setAttribute('aria-busy','false');
+  }
+}
+
+async function copyLink(value,status,confirmation) {
+  try {
+    await navigator.clipboard.writeText(value);
+    byId(status).textContent = confirmation;
+  } catch {
+    window.prompt('Copy this address',value);
+  }
+}
+byId('query').value = query;
+byId('sort').value = choices.includes(sort) ? sort : 'newest';
+function applyFilters() {
+  location.assign(browseUrl(byId('query').value.trim(),byId('sort').value));
+}
+byId('filters').onsubmit = event => {event.preventDefault();applyFilters();};
+byId('sort').onchange = applyFilters;
+byId('clear').hidden = !query && sort==='newest';
+byId('copy').onclick = ()=>copyLink(location.origin,'copy-status','Network address copied.');
+byId('more').onclick = loadList;
+byId('retry').onclick = requestId===null ? loadList : loadRequest;
+if (requestId===null) {
+  loadList();
+} else {
+  byId('browse').hidden = true;
+  byId('detail').hidden = false;
+  if (query || sort!=='newest') byId('back').textContent = '← Back to results';
+  byId('back').href = browseUrl(query, choices.includes(sort)?sort:'newest').href;
+  loadRequest();
+}

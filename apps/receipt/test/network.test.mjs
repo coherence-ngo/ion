@@ -50,3 +50,27 @@ test('only an explicit sender statement for this transfer adds a sender ID',asyn
   const other=await fixture('second');
   assert.deepEqual((await check(other.request,[...other.events,...sender.events])).senders,[]);
 });
+
+test('marketplace searches all published requests, paginates tied goals and keeps private rows out',async t=>{
+  const db=new DatabaseSync(':memory:');
+  t.after(()=>db.close());
+  db.exec(await readFile(new URL('../network/schema.sql',import.meta.url),'utf8'));
+  const insert=db.prepare('INSERT INTO asks(id,author,name,title,details,contact,cents,status,published_at) VALUES (?,?,?,?,?,?,?,?,?)');
+  for(let n=1;n<=17;n++){
+    insert.run(n.toString(16).padStart(64,'0'),ask.identity,'Library crew',
+      n===1?'Repair the pump':'Book shelves','For the neighbourhood','https://example.org',n===1?900:500,
+      n===16?'pending':n===17?'hidden':'published',n);
+  }
+  const browse=params=>api(new Request(endpoint+'?'+new URLSearchParams(params)),binding(db),()=>sdk);
+  const first=await (await browse({q:'LiBrArY neighbourhood',sort:'goal-low'})).json();
+  assert.equal(first.items.length,12);
+  assert(first.items.every(item=>item.cents===500));
+  const rest=await (await browse({q:'LiBrArY neighbourhood',sort:'goal-low',after:first.next})).json();
+  const all=[...first.items,...rest.items];assert.equal(new Set(all.map(r=>r.id)).size,15);
+  assert.equal(rest.items.at(-1).cents,900);assert.equal(rest.next,null);
+  assert.equal((await (await browse({q:'pump'})).json()).items.length,1);
+  assert.equal((await (await browse({sort:'goal-high'})).json()).items[0].title,'Repair the pump');
+  assert.deepEqual((await (await browse({q:'%'})).json()).items,[]);
+  for(const invalid of [{sort:'other'},{q:'x'.repeat(97)},{sort:'goal-high',after:first.next}])
+    assert.equal((await browse(invalid)).status,400);
+});
