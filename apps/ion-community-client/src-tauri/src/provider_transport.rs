@@ -202,7 +202,7 @@ impl RemoteProviderOperation {
     }
 }
 
-fn resolve_public_addresses(
+pub(super) fn resolve_public_addresses(
     hostname: &str,
     timeout: Duration,
 ) -> Result<Vec<SocketAddr>, NativeOperationFailure> {
@@ -390,7 +390,7 @@ fn remote_client_builder(
         .resolve_to_addrs(hostname, addresses)
 }
 
-fn build_remote_client(
+pub(super) fn build_remote_client(
     hostname: &str,
     addresses: &[SocketAddr],
     timeout: Duration,

@@ -6,6 +6,7 @@ const requestId = locationParams.get('ask');
 const query = locationParams.get('q') || '';
 const sort = locationParams.get('sort') || 'newest';
 const choices = ['newest','goal-low','goal-high'];
+const filtersActive = !!query || sort !== 'newest';
 let nextPage = null;
 let loading = false;
 
@@ -63,6 +64,7 @@ async function loadList() {
     list.append(...cards);
     nextPage = page.next;
     const count = list.childElementCount;
+    byId('filters').hidden = !count && !filtersActive && !nextPage;
     byId('empty').hidden = !!count || !!query;
     byId('notice').textContent = count ? 'Showing '+count+(count===1?' request.':' requests.')
       : query ? 'No requests match “'+query+'”.' : 'No published requests.';
@@ -71,6 +73,7 @@ async function loadList() {
     byId('more').hidden = !nextPage;
     if (cursor && cards.length) cards[0].querySelector('a').focus();
   } catch(error) {
+    byId('filters').hidden = false;
     byId('notice').classList.remove('sr-only');
     byId('notice').textContent = error.message;
     byId('more').hidden = true;
@@ -104,6 +107,7 @@ function organiserUpdates(ask) {
       }
       const page=cited===null ? await read(url) : {items:[await read(url)],next:null};
       const notes=page.items.map(item=>{
+        if(cited!==null && item.id!==cited) throw Error();
         const article=element('article','');
         const date=new Date(item.published_at*1000);
         const time=element('time','Published '+date.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}));
@@ -117,6 +121,12 @@ function organiserUpdates(ask) {
           if(source.protocol!=='https:'||source.username||source.password||source.hash) throw Error();
           const link=element('a','Source · '+source.hostname);
           link.href=source.href;link.rel='external noreferrer nofollow';article.append(link);
+        }
+        if(cited!==null) {
+          const copy=element('button','Copy update link','quiet');
+          copy.type='button';
+          copy.onclick=()=>copyLink(permalink.href,status,'Update link copied.');
+          article.append(copy);
         }
         return article;
       });
@@ -150,7 +160,7 @@ function showRequest(ask) {
   share.type = 'button';
   const canonical = browseUrl('','newest');
   canonical.searchParams.set('ask',ask.id);
-  share.onclick = ()=>copyLink(canonical.href,'detail-status','Request page copied.');
+  share.onclick = ()=>copyLink(canonical.href,byId('detail-status'),'Request page copied.');
   document.title = ask.title+' · Receipt Network';
   const notes=organiserUpdates(ask);
   const cited=locationParams.has('update');
@@ -158,7 +168,7 @@ function showRequest(ask) {
     element('p',formatAmount(ask.cents)+' AUD','amount'),element('span','Funding goal','goal-caption'),
     element('p','Organised by '+organiser(ask),'byline'),contactLink,
     element('p','Ask for a private payment link through '+contact.hostname+'.'),
-    ...(!cited?[notes]:[]),author,share,add);
+    ...(!cited?[notes]:[]),author,...(cited?[]:[share]),add);
 }
 
 async function loadRequest() {
@@ -180,7 +190,7 @@ async function loadRequest() {
 async function copyLink(value,status,confirmation) {
   try {
     await navigator.clipboard.writeText(value);
-    byId(status).textContent = confirmation;
+    status.textContent = confirmation;
   } catch {
     window.prompt('Copy this address',value);
   }
@@ -192,8 +202,8 @@ function applyFilters() {
 }
 byId('filters').onsubmit = event => {event.preventDefault();applyFilters();};
 byId('sort').onchange = applyFilters;
-byId('clear').hidden = !query && sort==='newest';
-byId('copy').onclick = ()=>copyLink(location.origin,'copy-status','Network address copied.');
+byId('filters').hidden = byId('clear').hidden = !filtersActive;
+byId('copy').onclick = ()=>copyLink(location.origin,byId('copy-status'),'Network address copied.');
 byId('more').onclick = loadList;
 byId('retry').onclick = requestId===null ? loadList : loadRequest;
 if (requestId===null) {

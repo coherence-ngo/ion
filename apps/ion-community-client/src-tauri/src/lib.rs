@@ -18,6 +18,8 @@ mod android_pairing_storage;
 mod android_vault_plugin;
 mod community_disclosure;
 #[cfg(not(mobile))]
+mod receipt_handoff;
+#[cfg(not(mobile))]
 mod moderation_inspection;
 mod provider_transport;
 
@@ -12305,12 +12307,18 @@ pub fn run() {
     #[cfg(not(mobile))]
     tauri::Builder::default()
         .manage(OperationState::default())
+        .manage(receipt_handoff::ReceiptState::default())
         .manage(OfflineSyncState::default())
         .manage(RemoteProviderState::default())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             capability_snapshot,
             generate_credential_file,
+            receipt_handoff::take_receipt_draft,
+            receipt_handoff::inspect_receipt_proof,
+            receipt_handoff::submit_receipt_proof,
+            receipt_handoff::receipt_project,
+            receipt_handoff::open_receipt_market,
             begin_device_pairing,
             prepare_identity_creation,
             confirm_identity_creation,
@@ -12355,8 +12363,9 @@ pub fn run() {
             provider_snapshot,
             client_session_snapshot,
         ])
-        .run(tauri::generate_context!())
-        .expect("Ion Community Client Tauri shell failed");
+        .build(tauri::generate_context!())
+        .expect("Ion Community Client Tauri shell failed")
+        .run(receipt_handoff::on_run_event);
 }
 
 #[cfg(test)]
@@ -13999,6 +14008,36 @@ mod tests {
         let snapshot = confirm_identity_creation_inner(state, prepared.signing_review.summary_id)
             .expect("confirm identity");
         (vault_path, credential_path, snapshot)
+    }
+
+    #[test]
+    fn receipt_handoff_signed_chain_and_retry() {
+        let directory = isolated_directory("receipt-handoff");
+        let state = OperationState::default();
+        let (vault, credential, identity) = create_identity_through_native_boundary(&state, &directory);
+        let (vault,credential)=(vault.to_str().unwrap(),credential.to_str().unwrap());
+        let session = || receipt_handoff::read_session(vault,credential).unwrap();
+        let sign=|text:&str|{
+            let p=prepare_text_publication_inner(&state,vault.to_owned(),credential.to_owned(),text.to_owned()).unwrap();
+            confirm_text_publication_inner(&state,p.signing_review.summary_id).unwrap().queue_entry.event_id
+        };
+        let ask=r#"{"v":1,"type":"receipt.ask","network":"https://ion.coherence.ngo/networks/receipt/","title":"Pump","details":"Replace seal","contact":"https://example.org/pump","cents":4800,"currency":"AUD"}"#;
+        let (first,unused)=receipt_handoff::inspect(&session(),ask,None).unwrap();
+        assert_eq!(first.identity,identity.identity_id);
+        assert!(unused.is_none());
+        let ask_id=sign(ask);
+        let (exact,_)=receipt_handoff::inspect(&session(),ask,None).unwrap();
+        assert_eq!(exact.id.as_deref(),Some(ask_id.as_str()));
+        let update=format!(r#"{{"v":1,"type":"receipt.update","network":"https://ion.coherence.ngo/networks/receipt/","ask":"{ask_id}","note":"Fixed","source":null}}"#);
+        let id=sign(&update);
+        let (later,_)=receipt_handoff::inspect(&session(),&update,Some(&id)).unwrap();
+        assert!(later.records.iter().any(|row|row.id==ask_id));
+        assert!(later.records.iter().any(|row|row.id==id));
+        sign("A private unrelated post");
+        assert!(receipt_handoff::inspect(&session(),&ask.replace("Pump","Garden"),None).is_err());
+        // Earlier exact signed records still use only their own predecessor chain.
+        assert!(receipt_handoff::inspect(&session(),ask,Some(&ask_id)).is_ok());
+        fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]

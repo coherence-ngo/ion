@@ -1,0 +1,12 @@
+.receipt-handoff { width:min(36rem,calc(100% - 2rem)); max-height:85vh; overflow:auto; overflow-wrap:anywhere; background:var(--surface,#191d1b); color:var(--text,#eee); border:1px solid #6e776e; border-radius:14px; padding:clamp(1rem,4vw,2rem); }
+.receipt-handoff::backdrop { background:rgb(0 0 0 / 65%); }
+.receipt-handoff header { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.receipt-handoff h1 { margin:1.25rem 0; }
+.receipt-handoff h2 { font-size:1.08rem; margin-top:1.25rem; }
+.receipt-handoff p { line-height:1.5; }
+.receipt-handoff ul { padding-inline-start:1.25rem; }
+.receipt-handoff li { margin-block:0.65rem; }
+.receipt-handoff li p { margin-block:0.2rem; }
+.receipt-handoff details { margin-block:1rem; }
+.receipt-handoff code { display:block; margin-block:0.4rem; white-space:normal; }
+.receipt-handoff :focus-visible { outline:2px solid currentColor; outline-offset:3px; }

@@ -13,13 +13,19 @@
 <p class="hint">Anyone with the link can read these details. Share it directly with your donor.</p>
 <button id="create-request" disabled>Create request</button></form></section>
 <section id="transfer" hidden><p class="eyebrow" id="status">Transfer request</p><h1 id="amount"></h1><p>For <strong id="name"></strong></p>
-<dl><dt>PayID</dt><dd id="payid"></dd><dt>Bank reference</dt><dd id="ref"></dd></dl>
+<dl class="bank-details"><dt>PayID</dt><dd><span id="payid"></span><button type="button" class="copy-value" id="copy-payid" aria-label="Copy PayID" hidden>Copy</button></dd>
+<dt>Bank reference</dt><dd><span id="ref"></span><button type="button" class="copy-value" id="copy-ref" aria-label="Copy bank reference" hidden>Copy</button></dd></dl>
+<p id="bank-status" role="status"></p>
 <p id="directions">In your bank app, check the account name and use this reference. If you’ve already paid, keep this link to check the receipt.</p>
 <div class="actions" id="request-actions" hidden><button id="copy-request">Copy request link</button><button class="quiet" id="show-qr" aria-expanded="false">Show QR</button></div>
 <div id="qr" hidden></div>
 <p id="receipt-summary" role="status" hidden></p>
 <details id="verified-actions" hidden><summary>Share signed receipt</summary>
-<p id="disclosure"></p><label class="inline"><input type="checkbox" id="share-consent">I’ve reviewed the public records included in this receipt.</label>
+<p>Anyone with the link can read the payment details and signed records below. A saved proof file contains the signed records.</p>
+<h3>Payment details in the link</h3><dl id="shared-request" class="share-fields"></dl>
+<h3 id="records-heading">Signed records</h3><div id="shared-records"></div>
+<p id="review-warning" hidden></p>
+<label class="inline"><input type="checkbox" id="share-consent" disabled>I’ve reviewed what I’m sharing.</label>
 <div class="actions"><button id="proof-link" disabled>Copy signed receipt link</button><button class="quiet" id="download" disabled>Save proof file</button></div><p id="share-status" role="status"></p></details>
 <details id="check"><summary>Check a signed receipt</summary>
 <p>Choose the proof from the receiver. It stays on this device.</p>

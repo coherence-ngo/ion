@@ -50,3 +50,22 @@ test('the link shared from a correction carries the exact proof and never falls 
   assert.equal(result.status,'corrected');assert.equal(result.cents,1000);
   assert.equal(signedReceiptLink(corrected.request,{...proof,events:Array(100).fill(proof.events[0])},url),null);
 });
+
+test('sharing lists each exact signed record, including another transfer, and blocks unreadable contents',async()=>{
+  const second = await fixture('second');
+  const events = inputs({events:[...corrected.events,...second.events]});
+  const {sharedRecords} = await verifyReceipt(sdk,corrected.request,events,{includeSharing:true});
+  assert.equal(sharedRecords.length,events.length);
+  assert(sharedRecords.every(record=>record.readable));
+  assert.deepEqual(sharedRecords.filter(record=>!record.extra).map(record=>record.title),[
+    'Identity created','Signing permissions','Receiver acknowledged $12.00','Receiver corrected the amount to $10.00'
+  ]);
+  const other = sharedRecords.find(record=>record.extra && record.title==='Recorded transfer');
+  assert.equal(other.details['Signed text'],await signedText(second.request));
+  assert(other.excerpt.includes(second.request.ref));
+  assert.equal(other.details['Ion identity'],second.request.receiver);
+  const {describeSharedRecords} = await import('../sharing.mjs');
+  const result = sdk.core01.reconstruct({operation:'core01.reconstruct',inputs:events});
+  const unknown = describeSharedRecords(result,[{label:events[0].label,bytes:new Uint8Array([0xff])}]);
+  assert.equal(unknown[0].readable,false);
+});

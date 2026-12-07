@@ -62,6 +62,7 @@ textarea,select{display:block;margin:.4rem 0;width:100%;padding:.72rem;color:var
 @media(max-width:400px){.market-bar{flex-wrap:wrap}.market-bar .brand span{display:none}.market-bar nav{margin-left:auto}}
 #draft fieldset{border:0;margin:0;padding:0;min-width:0}
 .detail-view .updates article{padding:.85rem 0}
+.updates article button{display:block;margin-top:.75rem}
 .updates time{color:var(--muted);font-size:.86rem}
 .updates p:empty,.updates:not(:has(h2:not([hidden]),button:not([hidden]))){display:none}
 .detail-view #record>a:last-child{display:inline-block;margin:.8rem 1rem;font-size:.9rem}

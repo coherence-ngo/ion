@@ -13,25 +13,25 @@ await mkdir(path.join(dest,'sdk/wasm/web'),{recursive:true});
 for (const name of ['browser.js','index.js','wasm/web/ion_wasm.js','wasm/web/ion_wasm_bg.wasm']) {
   await copyFile(path.join(sdk,name),path.join(dest,'sdk',name));
 }
-for (const name of ['index.html','style.css','app.mjs','request.mjs','verify.mjs','proof.mjs','guide.html','vendor']) {
+for (const name of ['index.html','style.css','app.mjs','request.mjs','verify.mjs','proof.mjs','sharing.mjs','guide.html','vendor']) {
   await cp(path.join(here,name),path.join(dest,name),{recursive:true});
 }
 await copyFile(path.join(here,'_headers'),path.join(root,'_headers'));
 const networks = path.join(root,'networks');
 await mkdir(path.join(root,'.well-known'),{recursive:true});
 await mkdir(path.join(networks,'receipt/publish'),{recursive:true});
-const networkFiles = {'pump-repair.webp':'receipt/pump-repair.webp','directory.html':'index.html','directory.mjs':'directory.mjs','index.html':'receipt/index.html','network.css':'receipt/network.css','site.mjs':'receipt/site.mjs','publish.html':'receipt/publish/index.html','publish.mjs':'receipt/publish.mjs','asks.mjs':'receipt/asks.mjs'};
+const networkFiles = {'pump-repair.webp':'receipt/pump-repair.webp','directory.html':'index.html','directory.mjs':'directory.mjs','index.html':'receipt/index.html','network.css':'receipt/network.css','site.mjs':'receipt/site.mjs','publish.html':'receipt/publish/index.html','publish.mjs':'receipt/publish.mjs','asks.mjs':'receipt/asks.mjs','handoff.mjs':'receipt/handoff.mjs'};
 for (const [source,target] of Object.entries(networkFiles)) await copyFile(path.join(here,'network',source),path.join(networks,target));
 await copyFile(path.join(here,'network/catalog.json'),path.join(root,'.well-known/ion-communities.json'));
 const temp = await mkdtemp(path.join(os.tmpdir(),'receipt-release-'));
 try {
   await mkdir(path.join(temp,'public/receipt'),{recursive:true});
-  for(const file of ['index.html','style.css','app.mjs','request.mjs','verify.mjs','proof.mjs','guide.html','vendor','sdk']) {
+  for(const file of ['index.html','style.css','app.mjs','request.mjs','verify.mjs','proof.mjs','sharing.mjs','guide.html','vendor','sdk']) {
     await cp(path.join(dest,file),path.join(temp,'public/receipt',file),{recursive:true});
   }
   for(const name of ['serve.mjs','README.md','test','_headers','wrangler.jsonc']) await cp(path.join(here,name),path.join(temp,name),{recursive:true});
   for(const name of ['networks','.well-known']) await cp(path.join(root,name),path.join(temp,'public',name),{recursive:true});
-  for(const name of ['network','request.mjs','verify.mjs','proof.mjs']) await cp(path.join(here,name),path.join(temp,name),{recursive:true});
+  for(const name of ['network','request.mjs','verify.mjs','proof.mjs','sharing.mjs']) await cp(path.join(here,name),path.join(temp,name),{recursive:true});
   await copyFile(path.join(here,'_headers'),path.join(temp,'public/_headers'));
   await copyFile(path.join(repo,'LICENSE'),path.join(temp,'LICENSE'));
   await mkdir(path.join(temp,'mcp'),{recursive:true});

@@ -8,4 +8,4 @@ cd apps/ion-community-client
 pnpm tauri build --bundles app
 ```
 
-The app is in `src-tauri/target/release/bundle/macos/`. Open Identity to create or recover your vault, then Write a post → Receipt. Use the [Receipt user guide](https://ion.coherence.ngo/receipt/guide.html) for requests, acknowledgments, corrections and proof export. The receiver signs locally. The donor can use a browser.
+The app is in `src-tauri/target/release/bundle/macos/`. Open Identity to create or recover your vault. In the Receipt marketplace, choose Post a request and then Review in Ion. The installed Mac app opens the draft for signing. To prepare a private bank transfer, open Write a post → Receipt. Use the [Receipt user guide](https://ion.coherence.ngo/receipt/guide.html) for requests, acknowledgments, corrections and proof export. The receiver signs locally. The donor can use a browser.

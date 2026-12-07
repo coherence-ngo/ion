@@ -17,9 +17,9 @@ export function updateText({network,ask,note,source=null}) {
   }
   return JSON.stringify({v:1,type:'receipt.update',network,ask,note,source});
 }
-export function inspectPublicRecords(sdk, inputs, network) {
+export function inspectPublicRecords(sdk, inputs, network, history) {
   if (!inputs.length || inputs.length > 48 || inputs.reduce((n,e)=>n+e.bytes.length,0)>120*1024) throw Error('Select up to 48 public events, under 120 KB total.');
-  const result = sdk.core01.reconstruct({operation:'core01.reconstruct',inputs});
+  const result = history ?? sdk.core01.reconstruct({operation:'core01.reconstruct',inputs});
   const allowed = ['identity.genesis','key.delegate','key.revoke','profile.update','content.text.publish'];
   if (result.status !== 'settled' || result.identities.length !== 1 || result.event_results.some(e=>!e.authoritative || e.status !== 'settled' || !allowed.includes(e.kind))) throw Error('Choose a complete public ask history for one Ion identity.');
   const person = result.identities[0];

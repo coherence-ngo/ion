@@ -1,6 +1,7 @@
 import {newRequest, requestLink, parseLink, formatAmount, readAmount, signedText, senderText} from './request.mjs';
 import {verifyReceipt, maxEvents} from './verify.mjs';
 import {unpack,signedReceiptLink} from './proof.mjs';
+import {renderSharedRecords} from './sharing.mjs';
 const $ = id => document.getElementById(id);
 let request, proof, result;
 let generation = 0;
@@ -12,7 +13,12 @@ function resetProof() {
   $('show-qr').textContent = 'Show QR';
   $('receipt-summary').hidden = $('original-request').hidden = true;
   $('original-request').open = $('verified-actions').open = false;
-  $('share-status').textContent = '';
+  $('share-status').textContent = $('bank-status').textContent = '';
+  $('shared-request').replaceChildren();
+  $('shared-records').replaceChildren();
+  $('review-warning').hidden = true;
+  $('share-consent').disabled = true;
+  $('copy-payid').hidden = $('copy-ref').hidden = true;
   $('proof-link').disabled = $('download').disabled = true;
   proof = result = null;
   $('receiver-profile').textContent='Identity supplied by the request';
@@ -32,7 +38,7 @@ function base64(bytes) {
 async function check(inputs,version) {
   const {loadIonSdk} = await import('./sdk/browser.js');
   const sdk = await loadIonSdk();
-  const checked = await verifyReceipt(sdk,request,inputs,{includeParties:true});
+  const checked = await verifyReceipt(sdk,request,inputs,{includeParties:true,includeSharing:true});
   if (version !== generation) return;
   proof = {format:'ion-receipt-proof/1',events:inputs.map(e=>base64(e.bytes))};
   result = checked;
@@ -51,7 +57,25 @@ async function check(inputs,version) {
     ? 'Originally '+formatAmount(request.cents)+'. The receiver signed the corrected amount.'
     : 'The receiver signed this amount and reference.';
   $('receipt-summary').hidden = false;
-  $('disclosure').textContent = 'The link includes the private payment request and all '+inputs.length+' selected public Ion events. Check for other posts or transfers before sharing.';
+  for (const [label,value] of [['Account name',request.name],['PayID',request.payid],['Bank reference',request.ref],
+      ['Originally requested',formatAmount(request.cents)+' AUD'],['Receiver’s Ion ID',request.receiver]]) {
+    const term = document.createElement('dt');
+    const description = document.createElement('dd');
+    term.textContent = label;
+    description.textContent = value;
+    $('shared-request').append(term,description);
+  }
+  $('records-heading').textContent = 'Signed records ('+checked.sharedRecords.length+')';
+  renderSharedRecords($('shared-records'),checked.sharedRecords);
+  $('share-consent').disabled = checked.sharedRecords.some(record=>!record.readable);
+  const extra = checked.sharedRecords.some(record=>record.extra);
+  if (extra) {
+    $('review-warning').textContent = $('share-consent').disabled
+      ? 'Receipt could not show every record. Choose a different export under Check a signed receipt.'
+      : 'This bundle also includes information outside this transfer. To leave it out, choose a different export.';
+    $('review-warning').hidden = false;
+  }
+  $('copy-payid').hidden = $('copy-ref').hidden = false;
   $('original-description').textContent = 'This is the request for '+formatAmount(request.cents)+'. It contains no signed receipt.';
   $('verified-actions').hidden = $('original-request').hidden = $('correction').hidden = false;
   $('copy-text').disabled = true;
@@ -76,6 +100,7 @@ async function openRequest() {
       $('verification').textContent = 'Checking signature…';
       await check(unpack(JSON.parse(atob(embedded.replaceAll('-','+').replaceAll('_','/')))),version);
     } else {
+      $('copy-payid').hidden = $('copy-ref').hidden = false;
       $('request-actions').hidden = $('directions').hidden = false;
     }
   } catch(error) { if(version === generation) { $('status').textContent='Unverified'; $('verification').textContent = ''; note('Could not open or verify this link. ' + error.message); } }
@@ -85,9 +110,12 @@ $('new-request').onsubmit = event => {
   try { location.href = requestLink(newRequest(Object.fromEntries(new FormData(event.currentTarget))),location.href); }
   catch(error) {note(error.message);}
 };
-async function copy(value, label) {
-  try { await navigator.clipboard.writeText(value); note(label + ' copied.'); }
+async function copy(value, label, announce = note) {
+  try { await navigator.clipboard.writeText(value); announce(label + ' copied.'); }
   catch { window.prompt('Copy ' + label.toLowerCase(),value); }
+}
+for (const [field,label] of [['payid','PayID'],['ref','Bank reference']]) {
+  $('copy-'+field).onclick = () => copy(request[field],label,message=>{ $('bank-status').textContent = message; });
 }
 $('copy-request').onclick = () => copy(requestLink(request,location.href),'Request link');
 $('copy-original').onclick = () => copy(requestLink(request,location.href),'Original request link');
@@ -140,10 +168,10 @@ $('files').onchange = async event => {
   } catch(error) { if (version === generation) { $('status').textContent='Unverified'; $('verification').textContent = 'Unverified. ' + error.message; } }
 };
 $('share-consent').onchange = () => {
-  $('download').disabled = $('proof-link').disabled = !proof || !$('share-consent').checked;
+  $('download').disabled = $('proof-link').disabled = !proof || $('share-consent').disabled || !$('share-consent').checked;
 };
 function shareable() {
-  if (proof && $('share-consent').checked) return true;
+  if (proof && !$('share-consent').disabled && $('share-consent').checked) return true;
   note('Review the public events before sharing.'); return false;
 }
 $('download').onclick = () => {

@@ -1,8 +1,9 @@
 // Verify exact Ion events on the reader's device. The request comes from the receiver's own link.
 import {signedText,senderText} from './request.mjs';
+import {describeSharedRecords,receiptRecordTitles} from './sharing.mjs';
 export const maxEvents = 256;
 export const maxBytes = 2 * 1024 * 1024;
-export async function verifyReceipt(sdk, request, inputs, {includeParties=false}={}) {
+export async function verifyReceipt(sdk, request, inputs, {includeParties=false,includeSharing=false}={}) {
   if (!Array.isArray(inputs) || !inputs.length || inputs.length > maxEvents) throw Error('Select up to 256 public Ion event files.');
   let total = 0;
   const events = inputs.map(({bytes}, i) => {
@@ -41,14 +42,27 @@ export async function verifyReceipt(sdk, request, inputs, {includeParties=false}
   }
   if (count !== matching.size) throw Error('A correction is missing its earlier signed record.');
   const verified = {status:count === 1 ? 'received':'corrected',originalId:original.id,currentId:latest.id,cents:latest.cents};
-  if (!includeParties) return verified;
+  if (!includeParties && !includeSharing) return verified;
   const describe = identity => ({
     id:identity.identity_id,
     name:identity.profile?.status === 'settled' ? identity.profile.display_name : null
   });
   const expected = await senderText(request);
-  const senders = result.identities.filter(identity => identity.status==='settled' &&
-    identity.records.some(record=>record.status==='settled' && record.publications.some(post=>
-      post.event_id===record.current_publication && post.text===expected)));
-  return {...verified,receiver:describe(owner),senders:senders.map(describe)};
+  const senderIds = [];
+  const senders = [];
+  for (const identity of result.identities) {
+    if (identity.status !== 'settled') continue;
+    const statements = identity.records.filter(record=>record.status==='settled').flatMap(record=>
+      record.publications.filter(post=>post.event_id===record.current_publication && post.text===expected));
+    if (statements.length) {
+      senders.push(describe(identity));
+      senderIds.push(...statements.map(post=>post.event_id));
+    }
+  }
+  if (includeParties) Object.assign(verified,{receiver:describe(owner),senders});
+  if (includeSharing) verified.sharedRecords = describeSharedRecords(result,events,{
+    transferTitles:receiptRecordTitles(matching,senderIds),
+    partyIds:new Set([owner.identity_id,...senders.map(person=>person.id)])
+  });
+  return verified;
 }

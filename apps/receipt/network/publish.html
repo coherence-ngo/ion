@@ -1,9 +1,33 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Post a request · Receipt</title><link rel="stylesheet" href="/receipt/style.css"><link rel="stylesheet" href="../network.css"><script type="module" src="../publish.mjs"></script></head>
-<body><header><a class="brand" href="../">Receipt Network</a><a href="/receipt/guide.html">User guide</a></header><main><noscript>Enable JavaScript to use Receipt on this device.</noscript><h1 id="heading">Post a request</h1><p id="intro">Describe what you need and where someone can reach you. Use a public project page and keep bank details private.</p>
-<form id="draft"><fieldset id="ask-fields"><label>What do you need?<input name="title" required maxlength="90"></label><label>What would it make possible?<textarea name="details" rows="3" required maxlength="500"></textarea></label><label>Goal (AUD)<input name="amount" required inputmode="decimal"></label><label>Public contact page<input name="contact" required type="url" placeholder="https://"></label>
-</fieldset><fieldset id="update-fields" hidden disabled><label>What happened?<textarea name="note" rows="3" required maxlength="500"></textarea></label><label>Public source link (optional)<input name="source" type="url" maxlength="300" placeholder="https://"></label></fieldset>
-<button id="prepare" disabled>Prepare for Ion</button><p id="draft-status" role="status"></p></form><div id="ready" hidden><label>Sign this text in Ion’s post editor<textarea id="text" readonly rows="4"></textarea></label><button id="copy">Copy text</button></div>
-<h2 id="submit-heading">Submit a signed request</h2><p>Choose public events from your asking identity. Receipt checks them here first. Only select an identity used for public asks on this network.</p>
-<label>Public Ion event files<input type="file" accept=".cbor" multiple id="files"></label>
-<div id="review" hidden><label>Choose the signed record<select id="choice"></select></label><p id="preview"></p><p id="author"></p><label class="inline"><input type="checkbox" id="consent"><span id="consent-text">Send these signed public events for checking and publish the selected record with my Ion identity after review.</span></label><button id="submit">Send for review</button></div>
-<p id="status" role="status"></p></main></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Post a request · Receipt</title><link rel="stylesheet" href="/receipt/style.css"><link rel="stylesheet" href="../network.css"><script type="module" src="../publish.mjs"></script></head>
+<body><header><a class="brand" href="../">Receipt Network</a><a href="/receipt/guide.html">User guide</a></header>
+<main><noscript>Enable JavaScript to use Receipt on this device.</noscript>
+<h1 id="heading">Post a request</h1><p id="intro">Tell people what you need and where to reach you. Keep bank details private.</p>
+<form id="draft">
+  <fieldset id="ask-fields">
+    <label>What do you need?<input name="title" required maxlength="90"></label>
+    <label>What would it make possible?<textarea name="details" rows="3" required maxlength="500"></textarea></label>
+    <label>Goal (AUD)<input name="amount" required inputmode="decimal"></label>
+    <label>Public contact page<input name="contact" required type="url" maxlength="300" placeholder="https://"></label>
+  </fieldset>
+  <fieldset id="update-fields" hidden disabled>
+    <label>What happened?<textarea name="note" rows="3" required maxlength="500"></textarea></label>
+    <label>Public source link (optional)<input name="source" type="url" maxlength="300" placeholder="https://"></label>
+  </fieldset>
+  <button id="prepare" disabled>Review in Ion</button>
+  <p id="draft-status" role="status"></p>
+</form>
+<p id="install" hidden>Ion didn’t open? <a href="https://ion.coherence.ngo/receipt/downloads/ion-community-client-0.1.4-macos-arm64.zip">Download Ion for Apple silicon Mac</a>, then choose <strong>Review in Ion</strong> again.</p>
+<details id="manual"><summary>Use signed files instead</summary>
+  <p>For earlier versions of Ion, use a separate identity for public requests.</p>
+  <div id="ready" hidden><label>Text to sign in Ion’s post editor<textarea id="text" readonly rows="4"></textarea></label><button id="copy" class="quiet" type="button">Copy text</button></div>
+  <label>Public files exported from Ion<input type="file" accept=".cbor" multiple id="files"></label>
+  <div id="review" hidden>
+    <label>Record to publish<select id="choice"></select></label><p id="preview"></p><p id="author" class="mono"></p>
+    <h2>What you’ll send</h2><div id="included"></div>
+    <label class="inline"><input type="checkbox" id="consent"><span id="consent-text">Send these records to Receipt and list my request and Ion identity after review.</span></label>
+    <button id="submit" type="button" disabled>Send for review</button>
+  </div>
+  <p id="status" role="status"></p>
+</details>
+</main></body></html>
