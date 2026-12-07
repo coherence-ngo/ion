@@ -60,3 +60,8 @@ textarea,select{display:block;margin:.4rem 0;width:100%;padding:.72rem;color:var
 .skip-market:focus{position:relative;margin:1rem}
 @media(max-width:700px){.market-empty{grid-template-columns:1fr;gap:1rem}.request-grid{grid-template-columns:1fr}.market-bar .brand{font-size:1.45rem}.market-bar nav{gap:.75rem}.market-bar nav a,.market .post-link{font-size:.82rem}.market .post-link{padding-inline:.8rem}.market #filters{display:grid;grid-template-columns:minmax(0,1fr) auto}.market .sort-field{grid-column:1/-1;justify-self:start}.market #filters select{height:2.75rem;width:auto}.market .intro{margin-bottom:1.3rem}.market-empty{padding:1.4rem 0}.market-footer{gap:1rem}.market-footer details{margin-right:0}}
 @media(max-width:400px){.market-bar{flex-wrap:wrap}.market-bar .brand span{display:none}.market-bar nav{margin-left:auto}}
+#draft fieldset{border:0;margin:0;padding:0;min-width:0}
+.detail-view .updates article{padding:.85rem 0}
+.updates time{color:var(--muted);font-size:.86rem}
+.updates p:empty,.updates:not(:has(h2:not([hidden]),button:not([hidden]))){display:none}
+.detail-view #record>a:last-child{display:inline-block;margin:.8rem 1rem;font-size:.9rem}

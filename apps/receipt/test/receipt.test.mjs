@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {signedReceiptLink,unpack} from '../proof.mjs';
 const full = await import('../request.mjs').catch(()=>import('../public/receipt/request.mjs'));
 const {verifyReceipt} = await import('../verify.mjs').catch(()=>import('../public/receipt/verify.mjs'));
 const {parseLink,requestLink,newRequest,signedText} = full;
@@ -37,4 +38,15 @@ test('each receiver can acknowledge their own transfer and neither proof verifie
   assert.equal((await verifyReceipt(sdk,second.request,inputs(second))).cents,2500);
   await assert.rejects(verifyReceipt(sdk,original.request,inputs(second)));
   await assert.rejects(verifyReceipt(sdk,second.request,inputs(original)));
+});
+
+test('the link shared from a correction carries the exact proof and never falls back to the original',async()=>{
+  const proof={format:'ion-receipt-proof/1',events:corrected.events};
+  const url=signedReceiptLink(corrected.request,proof,'https://example.org/receipt/');
+  const encoded=new URLSearchParams(new URL(url).hash.slice(1)).get('p');
+  const reopened=JSON.parse(Buffer.from(encoded,'base64url').toString('utf8'));
+  assert.deepEqual(reopened,proof);
+  const result=await verifyReceipt(sdk,parseLink(url),unpack(reopened));
+  assert.equal(result.status,'corrected');assert.equal(result.cents,1000);
+  assert.equal(signedReceiptLink(corrected.request,{...proof,events:Array(100).fill(proof.events[0])},url),null);
 });

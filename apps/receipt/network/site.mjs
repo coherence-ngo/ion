@@ -82,6 +82,60 @@ async function loadList() {
   }
 }
 
+function organiserUpdates(ask) {
+  const section=element('section','','updates');
+  const heading=element('h2','From the organiser');
+  const entries=element('div','');
+  const status=element('p','');
+  status.setAttribute('role','status');
+  const earlier=element('button','Earlier updates','quiet');
+  heading.hidden=earlier.hidden=true;
+  section.append(heading,entries,earlier,status);
+  const cited=locationParams.get('update');
+  let cursor=null;
+  async function load() {
+    earlier.disabled=true;
+    try {
+      const url=new URL('./api/asks/'+ask.id+'/updates',location.href);
+      if(cursor)url.searchParams.set('after',cursor);
+      if(cited!==null) {
+        if(!/^[0-9a-f]{64}$/.test(cited)) throw Error();
+        url.pathname+='/'+cited;
+      }
+      const page=cited===null ? await read(url) : {items:[await read(url)],next:null};
+      const notes=page.items.map(item=>{
+        const article=element('article','');
+        const date=new Date(item.published_at*1000);
+        const time=element('time','Published '+date.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}));
+        time.dateTime=date.toISOString();
+        const permalink=new URL('./',location.href);
+        permalink.searchParams.set('ask',ask.id);permalink.searchParams.set('update',item.id);
+        const cite=element('a','');cite.href=permalink.href;cite.append(time);
+        article.append(cite,element('p',item.note));
+        if(item.source) {
+          const source=new URL(item.source);
+          if(source.protocol!=='https:'||source.username||source.password||source.hash) throw Error();
+          const link=element('a','Source · '+source.hostname);
+          link.href=source.href;link.rel='external noreferrer nofollow';article.append(link);
+        }
+        return article;
+      });
+      entries.append(...notes);
+      heading.hidden=!entries.childElementCount;
+      cursor=page.next;earlier.hidden=!cursor;earlier.textContent='Earlier updates';status.textContent='';
+    } catch {
+      status.textContent=cited!==null?'This update could not be opened.':'Organiser updates are temporarily unavailable.';
+      earlier.hidden=false;earlier.textContent='Retry updates';
+    } finally {earlier.disabled=false;}
+  }
+  if(cited!==null) {
+    const all=element('a','All project updates');all.href='./?ask='+ask.id;
+    section.append(all);
+  }
+  earlier.onclick=load;
+  void load();
+  return section;
+}
 function showRequest(ask) {
   const contact = new URL(ask.contact);
   if (contact.protocol!=='https:' || contact.username || contact.password) throw Error('The contact page is unavailable.');
@@ -90,17 +144,21 @@ function showRequest(ask) {
   contactLink.rel = 'external noreferrer nofollow';
   const author = element('details','');
   author.append(element('summary','Organiser’s Ion ID'),element('p',ask.author,'mono'));
+  const add=element('a','Add an organiser update');
+  add.href='./publish/?update='+ask.id;
   const share = element('button','Copy request page','quiet');
   share.type = 'button';
   const canonical = browseUrl('','newest');
   canonical.searchParams.set('ask',ask.id);
   share.onclick = ()=>copyLink(canonical.href,'detail-status','Request page copied.');
   document.title = ask.title+' · Receipt Network';
-  byId('record').replaceChildren(element('h1',ask.title),element('p',ask.details,'story'),
+  const notes=organiserUpdates(ask);
+  const cited=locationParams.has('update');
+  byId('record').replaceChildren(element('h1',ask.title),element('p',ask.details,'story'),...(cited?[notes]:[]),
     element('p',formatAmount(ask.cents)+' AUD','amount'),element('span','Funding goal','goal-caption'),
     element('p','Organised by '+organiser(ask),'byline'),contactLink,
     element('p','Ask for a private payment link through '+contact.hostname+'.'),
-    author,share);
+    ...(!cited?[notes]:[]),author,share,add);
 }
 
 async function loadRequest() {

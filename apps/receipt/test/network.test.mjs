@@ -74,3 +74,34 @@ test('marketplace searches all published requests, paginates tied goals and keep
   for(const invalid of [{sort:'other'},{q:'x'.repeat(97)},{sort:'goal-high',after:first.next}])
     assert.equal((await browse(invalid)).status,400);
 });
+
+test('organiser updates remain attributed, citable and subject to both moderation decisions',async t=>{
+  const f=await fixture('update-signed');
+  const db=new DatabaseSync(':memory:');t.after(()=>db.close());
+  db.exec(await readFile(new URL('../network/schema.sql',import.meta.url),'utf8'));
+  const route=endpoint+'/'+f.ask+'/updates';
+  const req=(url,body)=>api(new Request(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{}),binding(db),()=>sdk);
+  const body={id:f.update,events:f.events};
+  assert.equal((await req(endpoint,{...body,id:f.ask})).status,202);
+  assert.equal((await req(route,body)).status,403);
+  db.prepare("UPDATE asks SET status='published',published_at=1 WHERE id=?").run(f.ask);
+  assert.equal((await req(endpoint+'/'+ask.id+'/updates',body)).status,422);
+  db.prepare('UPDATE asks SET author=? WHERE id=?').run(ask.identity,f.ask);
+  assert.equal((await req(route,body)).status,403);
+  db.prepare('UPDATE asks SET author=? WHERE id=?').run(f.identity,f.ask);
+  for(let i=0;i<2;i++) assert.equal((await req(route,body)).status,202);
+  const citation=route+'/'+f.update;
+  assert.equal((await req(citation)).status,404);
+  assert.deepEqual((await (await req(route)).json()).items,[]);
+  db.prepare("UPDATE ask_updates SET status='published',published_at=2 WHERE id=?").run(f.update);
+  const record=await (await req(citation)).json();
+  assert.equal(record.author,f.identity);assert.equal(record.note,'The new seal is holding.');
+  assert.equal(record.signed_event,f.events.at(-1));assert(!Object.hasOwn(record,'events'));
+  assert.equal((await (await req(route)).json()).items[0].id,f.update);
+  db.prepare("UPDATE asks SET status='hidden' WHERE id=?").run(f.ask);
+  assert.equal((await req(route)).status,404);assert.equal((await req(citation)).status,404);
+  db.prepare("UPDATE asks SET status='published' WHERE id=?").run(f.ask);
+  db.prepare("UPDATE ask_updates SET status='hidden' WHERE id=?").run(f.update);
+  assert.equal((await req(citation)).status,404);
+  assert.equal((await (await req(route,body)).json()).status,'hidden');
+});

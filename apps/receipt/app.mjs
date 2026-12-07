@@ -1,11 +1,19 @@
 import {newRequest, requestLink, parseLink, formatAmount, readAmount, signedText, senderText} from './request.mjs';
 import {verifyReceipt, maxEvents} from './verify.mjs';
-import {unpack} from './proof.mjs';
+import {unpack,signedReceiptLink} from './proof.mjs';
 const $ = id => document.getElementById(id);
 let request, proof, result;
 let generation = 0;
 const note = message => { $('notice').textContent = message; };
 function resetProof() {
+  $('request-actions').hidden = true;
+  $('qr').hidden = true;
+  $('show-qr').setAttribute('aria-expanded','false');
+  $('show-qr').textContent = 'Show QR';
+  $('receipt-summary').hidden = $('original-request').hidden = true;
+  $('original-request').open = $('verified-actions').open = false;
+  $('share-status').textContent = '';
+  $('proof-link').disabled = $('download').disabled = true;
   proof = result = null;
   $('receiver-profile').textContent='Identity supplied by the request';
   $('senders').textContent='No signed sender identity shared.';
@@ -13,7 +21,7 @@ function resetProof() {
   $('share-consent').checked = false;
   $('verification').textContent = '';
   $('status').textContent = 'Transfer request';
-  $('directions').hidden = false;
+  $('directions').hidden = true;
   $('copy-text').disabled = !$('received').checked;
 }
 function base64(bytes) {
@@ -37,13 +45,17 @@ async function check(inputs,version) {
     }));
   }
   $('status').textContent = checked.status === 'corrected' ? 'Corrected by receiver' : 'Acknowledged by receiver';
-  $('verification').textContent = 'Ion verified the receiver’s signature for ' + formatAmount(checked.cents) + ' and reference ' + request.ref + '. This covers the records supplied.';
-  $('disclosure').textContent = 'The proof includes all ' + inputs.length + ' selected public Ion events. An export may contain other transfers or posts from this identity. Review the export in Ion before sharing.';
-  $('verified-actions').hidden = $('correction').hidden = false;
+  $('verification').textContent = '';
+  $('check').open = false;
+  $('receipt-summary').textContent = checked.status === 'corrected'
+    ? 'Originally '+formatAmount(request.cents)+'. The receiver signed the corrected amount.'
+    : 'The receiver signed this amount and reference.';
+  $('receipt-summary').hidden = false;
+  $('disclosure').textContent = 'The link includes the private payment request and all '+inputs.length+' selected public Ion events. Check for other posts or transfers before sharing.';
+  $('original-description').textContent = 'This is the request for '+formatAmount(request.cents)+'. It contains no signed receipt.';
+  $('verified-actions').hidden = $('original-request').hidden = $('correction').hidden = false;
   $('copy-text').disabled = true;
-  $('directions').hidden = true;
   $('amount').textContent = formatAmount(checked.cents);
-  if (checked.status === 'corrected') $('verification').textContent += ' The original was ' + formatAmount(request.cents) + '.';
 }
 async function openRequest() {
   const version = ++generation;
@@ -63,8 +75,10 @@ async function openRequest() {
       $('check').open = true;
       $('verification').textContent = 'Checking signature…';
       await check(unpack(JSON.parse(atob(embedded.replaceAll('-','+').replaceAll('_','/')))),version);
+    } else {
+      $('request-actions').hidden = $('directions').hidden = false;
     }
-  } catch(error) { if(version === generation) { $('verification').textContent = ''; note('Could not open or verify this link. ' + error.message); } }
+  } catch(error) { if(version === generation) { $('status').textContent='Unverified'; $('verification').textContent = ''; note('Could not open or verify this link. ' + error.message); } }
 }
 $('new-request').onsubmit = event => {
   event.preventDefault();
@@ -76,6 +90,7 @@ async function copy(value, label) {
   catch { window.prompt('Copy ' + label.toLowerCase(),value); }
 }
 $('copy-request').onclick = () => copy(requestLink(request,location.href),'Request link');
+$('copy-original').onclick = () => copy(requestLink(request,location.href),'Original request link');
 $('show-qr').onclick = () => {
   const el = $('qr');
   if (el.hidden) {
@@ -109,7 +124,7 @@ $('files').onchange = async event => {
   resetProof(); $('amount').textContent = formatAmount(request.cents); note('');
   try {
     const files = Array.from(event.target.files);
-    if (!files.length) return;
+    if (!files.length) { await openRequest(); return; }
     if (files.length > maxEvents || files.reduce((n,f)=>n+f.size,0) > 3*1024*1024) throw Error('Choose a proof under 3 MB or up to 2 MB of public events.');
     $('verification').textContent = 'Checking signature…';
     const unique = new Map();
@@ -122,7 +137,10 @@ $('files').onchange = async event => {
     }
     const inputs=Array.from(unique.values(),(bytes,i)=>({label:'event-'+i,bytes}));
     await check(inputs,version);
-  } catch(error) { if (version === generation) $('verification').textContent = 'Unverified. ' + error.message; }
+  } catch(error) { if (version === generation) { $('status').textContent='Unverified'; $('verification').textContent = 'Unverified. ' + error.message; } }
+};
+$('share-consent').onchange = () => {
+  $('download').disabled = $('proof-link').disabled = !proof || !$('share-consent').checked;
 };
 function shareable() {
   if (proof && $('share-consent').checked) return true;
@@ -136,8 +154,8 @@ $('download').onclick = () => {
 };
 $('proof-link').onclick = () => {
   if (!shareable()) return;
-  const url = requestLink(request,location.href) + '&p=' + btoa(JSON.stringify(proof)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
-  if (url.length > 16000) {note('This proof is too large for a link. Send the saved proof with the original request link.'); return;}
+  const url = signedReceiptLink(request,proof,location.href);
+  if (!url) {$('share-status').textContent = 'This receipt is too large for one link. Save the proof file and send it with the original request link below.'; return;}
   copy(url,'Signed receipt link');
 };
 $('create-request').disabled=false;
