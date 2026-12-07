@@ -1,0 +1,20 @@
+.communities-view { max-width: 48rem; }
+.communities-view a, .community-action { color: var(--accent-strong); text-underline-offset: .2em; }
+.community-action { background: transparent; border: 0; font: inherit; padding: .35rem 0; }
+.community-action:hover { text-decoration: underline; }
+.community-heading, .community-meta, .community-found { display: flex; flex-wrap: wrap; gap: .55rem 1.2rem; align-items: baseline; }
+.community-heading h2 { margin-right: auto; }
+.community-heading { margin-bottom: .8rem; }
+.community-picker { margin-top: 1rem; max-width: 28rem; }
+.community-picker select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); padding: .5rem; border-radius: var(--radius-control); }
+.community-request { padding: 1rem 0; border-top: 1px solid var(--border); }
+.community-request h3 { font-size: 1.12rem; }
+.community-request p { margin-top: .3rem; overflow-wrap: anywhere; }
+.community-meta, .community-request details { color: var(--text-secondary); font-size: .9rem; margin-top: .5rem; }
+.community-request code { overflow-wrap: anywhere; }
+.communities-view summary { cursor: pointer; }
+.community-found, .community-discovery form { padding: .8rem 0; }
+.community-found { justify-content: space-between; }
+.community-found small { margin-left: .35rem; }
+.community-discovery form { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
+.community-discovery form label { flex: 1 1 16rem; }

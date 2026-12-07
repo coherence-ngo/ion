@@ -20,7 +20,7 @@ createServer(async(req,res)=>{
     if (url.pathname.startsWith('/networks/receipt/api/')) {
       const options={method:req.method,headers:req.headers};
       if(req.method==='POST') Object.assign(options,{body:req,duplex:'half'});
-      const result=await api(new Request(url,options),db,()=>loadIonSdk({module_or_path:wasm}));
+      const result=await api(new Request(url,options),db,()=>loadIonSdk({module_or_path:wasm}),null,{identity:process.env.RECEIPT_REVIEWER_ID,key:process.env.RECEIPT_REVIEWER_KEY});
       res.writeHead(result.status,Object.fromEntries(result.headers));res.end(await result.text());return;
     }
     let name=decodeURIComponent(url.pathname);

@@ -19,7 +19,7 @@ Use synthetic members in this preview. Invitation acceptance, independent appeal
 
 ### Add a community in Ion
 
-In the Mac app, open **Communities**. Choose **Add** beside Receipt or enter another operator’s HTTPS address and choose **Discover**. The app saves your choice on this device. Open a saved community to see its latest public asks. Each ask shows its goal, contact page and author’s Ion ID. You can also browse [Receipt Network](https://ion.coherence.ngo/networks/receipt/) in a browser. Reading public asks requires no membership.
+In the Mac app, choose **Browse communities**, then **Open** beside Receipt. No identity is needed. Select a request title to see the project and its updates, or its contact link to reach the organiser. Under **Find communities** you can save this community on your device or enter another operator’s HTTPS address. You can also browse [Receipt Network](https://ion.coherence.ngo/networks/receipt/) in a browser. Reading public asks requires no membership.
 
 To list your own community, serve the [community catalog and public ask interface](../apps/receipt/network/README.md) at your address. The [operator guide](../apps/receipt/README.md#operate-a-community-directory) covers local setup, hosting and reviewing submissions.
 

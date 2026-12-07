@@ -32,8 +32,18 @@ Release maintainers can build the Mac app from a clean release checkout using BU
 
 ## Operate a community directory
 
-Run Node 24 or newer. The local server hosts Receipt, the community catalog, and the same ask API as the hosted site. New submissions enter a private review queue. From the Receipt directory use `node network/manage.mjs pending`, then `node network/manage.mjs publish EVENT_ID` or `node network/manage.mjs hide EVENT_ID`. Review the proposed goal, contact page and author's public identity before publishing.
+The hosted directory accepts requests and updates into a private queue. Only the enrolled reviewer can publish them. On the reviewer's Mac run:
 
-For your own domain, create a Cloudflare D1 database with Wrangler, put its ID in the ASKS binding, change the routes and worker name, choose your own rate-limit namespace ID, then run `wrangler d1 execute ASKS --remote --file network/schema.sql` followed by `wrangler deploy`. Keep the SUBMISSIONS rate-limit binding. Add `--remote` to the moderation commands to manage that host using your Wrangler login. Static-only hosts can still serve and verify private receipts. To advertise another service, add its slug, name and supported interface to network/catalog.json and serve its ask page at /networks/SLUG/api/asks. See [the public interface](network/README.md).
+```sh
+node network/manage.mjs review --vault "/path/to/your.ionvault" --unlock "/path/to/your.unlock"
+```
 
-To review organiser notes, run `node network/manage.mjs pending-updates`, then `publish-update EVENT_ID` or `hide-update EVENT_ID` with the same command. Use `--remote` on a hosted directory. Apply the updated `network/schema.sql` before deploying. It adds a separate table for notes without rewriting existing requests.
+Choose the request by number. Check its title, amount, contact and organiser, or the full note for an update. Type `publish` to make that one record public. Return leaves it pending. The same tool accepts `pending`, `pending-updates`, `publish EVENT_ID`, `publish-update EVENT_ID`, `hide EVENT_ID` and `hide-update EVENT_ID`. All use the same two local files and require the enrolled key. It can run from the standalone Receipt source once the signer is installed.
+
+### Set up your own reviewer
+
+1. Create a dedicated identity in Ion on the owner's device. Keep the vault and its unlock file separately. In a full Ion checkout, build the local signer with `cargo build --release --locked --manifest-path apps/ion-client/Cargo.toml --bin ion-receipt-reviewer`. Put the binary on your PATH or set `RECEIPT_REVIEWER_BIN` to its absolute path.
+2. Run `ion-receipt-reviewer identity /path/to/your.ionvault /path/to/your.unlock`. Set the service's `RECEIPT_REVIEWER_ID` and `RECEIPT_REVIEWER_KEY` to the printed identity and public key, respectively. Only those public values belong on the host. For Cloudflare use the Worker's configuration variables. Keep your device clock current.
+3. On a local installation, set both service variables, start `node serve.mjs`, and set `RECEIPT_SITE_URL=http://127.0.0.1:42125` when running the review tool. The server applies the schema. For a new hosted installation, set your own worker name, D1 ASKS binding, routes and rate-limit namespace in `wrangler.jsonc`. Run `wrangler d1 execute ASKS --remote --file network/schema.sql`, then `wrangler d1 execute ASKS --remote --file network/review.sql` and `wrangler deploy`. Set `RECEIPT_SITE_URL` to this site's HTTPS origin on the reviewer's device. By default the tool connects to ion.coherence.ngo.
+
+See [the directory interface](network/README.md) for signed commands, replacement of a lost device and the operator's trust boundary. A static-only host can still serve and verify private receipts.

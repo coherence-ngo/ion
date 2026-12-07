@@ -1,5 +1,6 @@
 [package]
 name = "ion-client"
+default-run = "ion-client"
 description = "Fresh-install client for the proposed Ion Core personal-record and exit slice"
 version = "0.1.0"
 edition = "2024"

@@ -729,3 +729,54 @@ pub(super) async fn community_directory_read(
         serde_json::from_slice(&bytes).map_err(|_| "Unsupported community response.".into())
     }).await.map_err(|_| "Community read interrupted.".to_owned())?
 }
+
+#[cfg(not(mobile))]
+fn community_browser_address(address: &str) -> Result<reqwest::Url, String> {
+    let invalid = "This link must be a public HTTPS address.";
+    if address.len() > 2048 || address.chars().any(char::is_control) {
+        return Err(invalid.into());
+    }
+    let url = reqwest::Url::parse(address).map_err(|_| invalid)?;
+    if url.scheme() != "https" || !url.username().is_empty() || url.password().is_some()
+        || url.host_str().is_none()
+    {
+        return Err(invalid.into());
+    }
+    Ok(url)
+}
+
+// Open user-selected public links in the system browser, outside the custody webview.
+#[cfg(not(mobile))]
+#[tauri::command]
+pub(super) async fn open_community_url(address: String) -> Result<(), String> {
+    let url = community_browser_address(&address)?;
+    #[cfg(target_os = "macos")]
+    let program = "/usr/bin/open";
+    #[cfg(target_os = "linux")]
+    let program = "xdg-open";
+    #[cfg(target_os = "windows")]
+    let program = "explorer.exe";
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut child = std::process::Command::new(program)
+            .arg(url.as_str())
+            .spawn()
+            .map_err(|_| "Your browser could not open this link.")?;
+        let status = child.wait().map_err(|_| "The browser did not respond.")?;
+        if !cfg!(target_os = "windows") && !status.success() {
+            return Err("Your browser could not open this link.".into());
+        }
+        Ok(())
+    }).await.map_err(|_| "Opening the link was interrupted.")?
+}
+
+#[cfg(all(test, not(mobile)))]
+mod community_browser_tests {
+    use super::community_browser_address;
+    #[test]
+    fn only_https_webpages_are_passed_to_the_browser() {
+        assert!(community_browser_address("https://example.org/garden?ask=1").is_ok());
+        for bad in ["file:///tmp/test", "ion-receipt://review/", "https://name@example.org/", "https://example.org/\n"] {
+            assert!(community_browser_address(bad).is_err());
+        }
+    }
+}

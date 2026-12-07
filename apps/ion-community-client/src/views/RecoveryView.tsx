@@ -153,23 +153,23 @@ export function RecoveryView({ identity, onRecovered, onNavigate }: RecoveryView
   return (
     <div class="view-stack">
       <ViewHeader
-        title="Recovery"
-        description="Open an identity from your saved files. You can recover it even if your original provider is offline."
+        title={identity ? "Recovery" : "Open a saved identity"}
+        description="Use the two files you saved when you created your identity."
         aside={<StatusBadge tone={identity ? "positive" : native ? "informational" : "warning"}>{identity ? "Reconstructed" : native ? "Desktop inspection" : "Native app required"}</StatusBadge>}
       />
 
       <section class="recovery-drop" aria-labelledby="recovery-drop-title">
         {identity ? <Check size={31} strokeWidth={1.7} aria-hidden="true" /> : <ArchiveRestore size={31} strokeWidth={1.5} aria-hidden="true" />}
-        <h2 id="recovery-drop-title">{identity ? "Identity recovered" : "Open recovery files"}</h2>
+        <h2 id="recovery-drop-title">{identity ? "Identity open" : "Your saved files"}</h2>
         <p>
           {identity
-            ? "The interface received only a secret-free view. The opened custody session has already been dropped."
-            : "Choose the encrypted .ionvault file, then its separate opaque credential file. Rust reads and verifies both; the interface never receives their bytes."}
+            ? "Your identity is available on this device."
+            : "Choose your .ionvault file first, then its unlock file."}
         </p>
         {identity ? <code class="recovery-identity-id">{identity.identity_id}</code> : null}
         <div class="recovery-actions">
           <button class="primary-button" disabled={!native || inspecting} onClick={inspect}>
-            {inspecting ? "Inspecting locally…" : identity ? "Inspect different material" : "Choose recovery material"}
+            {inspecting ? "Opening…" : identity ? "Open a different identity" : "Choose files"}
           </button>
           {identity ? <button class="secondary-button" onClick={() => onNavigate("identity")}>Open identity</button> : null}
         </div>

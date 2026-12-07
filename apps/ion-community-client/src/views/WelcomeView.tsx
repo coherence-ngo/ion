@@ -113,15 +113,15 @@ export function WelcomeView({
       return {
         title: recoveredIdentity.profile.display_name ?? "Your identity",
         note: "Your identity is open on this device.",
-        primary: { label: "Write a post", route: "publish" },
-        secondary: { label: "Review devices", route: "devices" },
+        primary: { label: "Open communities", route: "communities" },
+        secondary: { label: "Write a post", route: "publish" },
       };
     }
     if (desktopConnected) {
       return {
         title: "Welcome to Ion",
-        note: "Create an identity here, or open one you already have.",
-        primary: { label: "Create an identity", route: "identity" },
+        note: "Explore public requests. Open an identity when you’re ready to sign.",
+        primary: { label: "Browse communities", route: "communities" },
         secondary: { label: "Open a saved identity", route: "recovery" },
       };
     }
@@ -171,6 +171,7 @@ export function WelcomeView({
               {secondary.label}
             </button>
           ) : null}
+          {desktopConnected && !recoveredIdentity && <button class="tour-link" onClick={() => onNavigate("identity")}>Create an identity</button>}
           {onTour && <button class="tour-link" onClick={onTour}>Take a quick tour</button>}
         </div>
       </header>

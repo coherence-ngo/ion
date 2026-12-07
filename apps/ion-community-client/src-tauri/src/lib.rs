@@ -12336,6 +12336,7 @@ pub fn run() {
             moderation_inspection::inspect_moderation_case,
             inspect_provider_status,
             provider_transport::community_directory_read,
+            provider_transport::open_community_url,
             select_remote_provider,
             inspect_provider_comparison,
             inspect_community_disclosure,

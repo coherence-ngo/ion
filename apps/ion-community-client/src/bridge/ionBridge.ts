@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
+import { useSigner, type Custody } from "../domain/receiptOrganiser";
 import { fallbackSnapshots } from "../domain/snapshots";
 import { parseAndroidPairingCapsuleExportSnapshot } from "../domain/clientOperations";
 import type {
@@ -60,6 +61,8 @@ function requireNativeBridge(): void {
   if (!hasNativeBridge()) throw { code: "native_bridge_required" };
 }
 
+let creatingSigner: {paths:Custody; summary:string}|null=null;
+
 export async function prepareNewIdentity(): Promise<PreparedIdentityCreation | null> {
   requireNativeBridge();
   const vaultPath = await save({
@@ -77,10 +80,12 @@ export async function prepareNewIdentity(): Promise<PreparedIdentityCreation | n
 
   await invoke<{ created: true }>("generate_credential_file", { credentialPath });
   try {
-    return await invoke<PreparedIdentityCreation>("prepare_identity_creation", {
+    const prepared=await invoke<PreparedIdentityCreation>("prepare_identity_creation", {
       vaultPath,
       credentialPath,
     });
+    creatingSigner={paths:{vaultPath,credentialPath},summary:prepared.signingReview.summaryId};
+    return prepared;
   } catch (error) {
     await cancelPendingOperation().catch(() => undefined);
     throw error;
@@ -89,7 +94,10 @@ export async function prepareNewIdentity(): Promise<PreparedIdentityCreation | n
 
 export async function confirmIdentityCreation(summaryId: string): Promise<RecoveredIdentitySnapshot> {
   requireNativeBridge();
-  return invoke<RecoveredIdentitySnapshot>("confirm_identity_creation", { summaryId });
+  const snapshot=await invoke<RecoveredIdentitySnapshot>("confirm_identity_creation", { summaryId });
+  if(creatingSigner?.summary===summaryId)useSigner(creatingSigner.paths,snapshot);
+  creatingSigner=null;
+  return snapshot;
 }
 
 export async function prepareExistingProfileUpdate(
@@ -810,10 +818,9 @@ export async function inspectRecoveryMaterial(): Promise<RecoveredIdentitySnapsh
     title: "Choose the separate opaque credential file",
   });
   if (typeof credentialPath !== "string") return null;
-  return invoke<RecoveredIdentitySnapshot>("inspect_recovery", {
-    vaultPath,
-    credentialPath,
-  });
+  const snapshot=await invoke<RecoveredIdentitySnapshot>("inspect_recovery", {vaultPath,credentialPath});
+  useSigner({vaultPath,credentialPath},snapshot);
+  return snapshot;
 }
 
 export function recoveryFailureCode(error: unknown): string {

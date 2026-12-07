@@ -1,5 +1,6 @@
 import {inspectPublicRecords,idPattern} from './asks.mjs';
 import {unpack} from '../proof.mjs';
+import {review} from './review.mjs';
 const fields = 'id,author,name,title,details,contact,cents,published_at';
 const json = (body,status=200) => Response.json(body,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}});
 
@@ -80,9 +81,12 @@ function queueResponse(id,row) {
   if(!row) return json({error:'The review queue is full or the request is unavailable.'},429);
   return json({id,status:row.status},row.status==='pending'?202:200);
 }
-export async function api(request,db,loadSdk,limiter) {
+export async function api(request,db,loadSdk,limiter,reviewer) {
   const url=new URL(request.url);
-  const path=url.pathname.slice('/networks/receipt/api/'.length);
+  const resource=url.pathname.slice('/networks/receipt/api/'.length);
+  const checkOnly=request.method==='POST' && /^asks(?:\/[0-9a-f]{64}\/updates)?\/status$/.test(resource);
+  const path=checkOnly ? resource.slice(0,-7) : resource;
+  if(request.method==='POST' && path==='review') return review(request,db,reviewer,limiter);
   if(request.method==='GET' && path==='asks') return listRequests(url.searchParams,db);
   if(request.method==='GET' && /^asks\/[0-9a-f]{64}$/.test(path)) {
     const row=await db.prepare('SELECT '+fields+" FROM asks WHERE id=? AND status='published'").bind(path.slice(5)).first();
@@ -111,6 +115,14 @@ export async function api(request,db,loadSdk,limiter) {
       if(!ask) throw Error('The signed record does not match the submission.');
       if(updateRoute) ask.signedEvent=events[inputs.findIndex(input=>input.label===ask.inputLabel)];
     } catch(error) {return json({error: error instanceof SyntaxError ? 'Invalid public ask.' : 'A matching signed public record for this network is required.'},422);}
+    if(checkOnly) {
+      const row=updateRoute
+        ? await db.prepare(`SELECT CASE WHEN a.status='hidden' THEN 'hidden' ELSE u.status END AS status
+            FROM ask_updates u JOIN asks a ON a.id=u.ask WHERE u.id=? AND u.ask=? AND u.author=? AND a.author=u.author`)
+          .bind(ask.id,ask.ask,ask.author).first()
+        : await db.prepare('SELECT status FROM asks WHERE id=? AND author=?').bind(ask.id,ask.author).first();
+      return row ? json({id:ask.id,status:row.status}) : json({error:'No submission found.'},404);
+    }
     if(updateRoute) return queueUpdate(db,ask);
     // One conditional write bounds the queue even when several requests arrive together.
     await db.prepare("INSERT OR IGNORE INTO asks(id,author,name,title,details,contact,cents) SELECT ?,?,?,?,?,?,? WHERE (SELECT count(*) FROM asks WHERE status='pending')<500 AND (SELECT count(*) FROM asks WHERE author=? AND status='pending')<3")

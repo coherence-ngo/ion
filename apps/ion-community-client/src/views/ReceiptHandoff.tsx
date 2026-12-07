@@ -2,25 +2,13 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { open } from "@tauri-apps/plugin-dialog";
-import { askText, updateText } from "../../../receipt/network/asks.mjs";
+import { currentSigner, lastReview, readDraft, recordReview, reopen, useSigner, type Custody, type Draft, type ReceiptEntry, type ReviewState } from "../domain/receiptOrganiser";
 import { formatAmount } from "../../../receipt/request.mjs";
 import { cancelPendingOperation, confirmTextPublication, hasNativeBridge } from "../bridge/ionBridge";
-import type { PreparedTextPublication } from "../domain/types";
+import type { PreparedTextPublication, RecoveredIdentitySnapshot } from "../domain/types";
 import "./receipt-handoff.css";
 
-type Ask = {type:"receipt.ask"; network:string; title:string; details:string; cents:number; contact:string};
-type Update = {type:"receipt.update"; network:string; ask:string; note:string; source:string|null};
-type Draft = Ask | Update;
 type Proof = {identity:string; id:string|null; records:{id:string;label:string;detail:string;post?:string}[]};
-type Custody = {vaultPath:string; credentialPath:string};
-const network = "https://ion.coherence.ngo/networks/receipt/";
-function readDraft(text:string): Draft {
-  const d:Draft = JSON.parse(text);
-  if (d?.network!==network ||
-      (d.type==="receipt.ask"?askText(d):d.type==="receipt.update"?updateText(d):null)!==text)
-    throw Error("This draft could not be reviewed.");
-  return d;
-}
 function describe(draft:Draft) {
   return draft.type==="receipt.ask" ? <><strong>{draft.title}</strong><p>{draft.details}</p><p>{formatAmount(draft.cents)} AUD goal · {draft.contact}</p></>
     : <><p>{draft.note}</p>{draft.source && <p>Source · {draft.source}</p>}</>;
@@ -44,7 +32,9 @@ export function ReceiptHandoff() {
   const [custody,setCustody]=useState<Custody|null>(null);
   const [prepared,setPrepared]=useState<PreparedTextPublication|null>(null);
   const [proof,setProof]=useState<Proof|null>(null);
-  const [sent,setSent]=useState("");
+  const [sent,setSent]=useState<ReviewState|null>(null);
+  const [entry,setEntry]=useState<ReceiptEntry|null>(null);
+  const [auto,setAuto]=useState(true);
   const [check,setCheck]=useState(0);
   const modal=useRef<HTMLDialogElement>(null);
   const working=useRef(false);
@@ -68,6 +58,17 @@ export function ReceiptHandoff() {
     }).catch(()=>{});
     return ()=>{live=false;stop?.();};
   },[check]);
+
+  useEffect(()=>{
+    function resume(event:Event){
+      if(held.current || working.current)return;
+      const selected=(event as CustomEvent<ReceiptEntry>).detail;
+      if(!selected || !currentSigner())return;
+      held.current=true;setEntry(selected);setRaw(selected.text);
+    }
+    window.addEventListener(reopen,resume);
+    return ()=>window.removeEventListener(reopen,resume);
+  },[]);
 
   useEffect(()=>{
     if(!raw)return;
@@ -99,46 +100,70 @@ export function ReceiptHandoff() {
       pending.current=null;
     }
     modal.current?.close();
-    setRaw(null);setCustody(null);setProject(null);setPrepared(null);setProof(null);setSent("");setError("");
+    if(proof?.id || entry)window.dispatchEvent(new Event("ion-receipt-saved"));
+    setRaw(null);setEntry(null);setAuto(true);setCustody(null);setProject(null);setPrepared(null);setProof(null);setSent(null);setError("");
     held.current=false;setCheck(n=>n+1);
   }
 
-  if(!raw)return null;
   let draft:Draft|null=null;
-  try{draft=readDraft(raw);}catch{/* The visible error explains the rejection. */}
+  try{if(raw)draft=readDraft(raw);}catch{/* The review displays the validation error. */}
   const update=draft?.type==="receipt.update";
+  async function selectSigner(paths:Custody,identity:string,exactId:string|null=null){
+    if(!draft)return;
+    const local=await inspect(paths,exactId);
+    if(local.identity!==identity)throw Error("The selected vault has changed. Open your identity again.");
+    if(project&&project.author!==local.identity)throw Error("This request belongs to another identity. Choose its organiser’s identity.");
+    for(const row of local.records)if(row.post)readDraft(row.post);
+    setCustody(paths);setProof(local);
+    if(local.id){
+      setSent(lastReview(local.id)?.state??null);
+      return;
+    }
+    if(update&&!project)throw Error("Check the original request before signing an update.");
+    const next=await invoke<PreparedTextPublication>("prepare_text_publication",{...paths,text:raw});
+    pending.current=next.signingReview.summaryId;
+    if(next.text!==raw || next.signingReview.kind!=="content.text.publish" || next.signingReview.issuerIdentity!==local.identity){
+      await cancelPendingOperation();pending.current=null;
+      throw Error("The identity or draft changed. Review it again.");
+    }
+    setPrepared(next);
+  }
+  useEffect(()=>{
+    const active=currentSigner();
+    if(!raw||!draft||!auto||!active||working.current||(update&&!project&&!entry))return;
+    setAuto(false);
+    void task(()=>selectSigner({vaultPath:active.vaultPath,credentialPath:active.credentialPath},active.snapshot.identity_id,entry?.id));
+  },[raw,project,entry,auto]);
+
+  if(!raw)return null;
   const choose=()=>task(async()=>{
-    if(!draft || (update&&!project))return;
-    const vaultPath=await open({title:"Choose your organiser’s Ion vault",multiple:false,filters:[{name:"Ion vault",extensions:["ionvault"]}]});
+    if(!draft || (update&&!project&&!entry))return;
+    const vaultPath=await open({title:"Choose your Ion vault",multiple:false,filters:[{name:"Ion vault",extensions:["ionvault"]}]});
     if(typeof vaultPath!=="string")return;
     const credentialPath=await open({title:"Choose the unlock file for this vault",multiple:false});
     if(typeof credentialPath!=="string")return;
     const paths={vaultPath,credentialPath};
-    const local=await inspect(paths);
-    if(project&&project.author!==local.identity)throw Error("This request belongs to another identity. Choose the original organiser’s vault.");
-    for(const row of local.records)if(row.post)readDraft(row.post);
-    setCustody(paths);setProof(local);
-    if(!local.id) {
-      const next=await invoke<PreparedTextPublication>("prepare_text_publication",{...paths,text:raw});
-      pending.current=next.signingReview.summaryId;
-      if(next.text!==raw || next.signingReview.kind!=="content.text.publish" || next.signingReview.issuerIdentity!==local.identity){
-        await cancelPendingOperation();pending.current=null;
-        throw Error("The identity or draft changed. Review it again.");
-      }
-      setPrepared(next);
-    }
+    const snapshot=await invoke<RecoveredIdentitySnapshot>("inspect_recovery",paths);
+    if(pending.current){await cancelPendingOperation();pending.current=null;}
+    setAuto(false);setPrepared(null);setCustody(null);setProof(null);setSent(null);
+    await selectSigner(paths,snapshot.identity_id,entry?.id);
+    useSigner(paths,snapshot);
   });
   const sign=()=>task(async()=>{
     if(!prepared||!custody)return;
     const summary=prepared.signingReview.summaryId;
     pending.current=null;setPrepared(null);
     const signed=await confirmTextPublication(summary);
+    useSigner(custody,signed.snapshot);
     const result=await inspect(custody,signed.queueEntry.eventId);
     for(const row of result.records)if(row.post)readDraft(row.post);
     setProof(result);
   });
-  const send=()=>task(async()=>{
-    if(proof?.id)setSent(await invoke<string>("submit_receipt_proof",{id:proof.id}));
+  const submit=(checkOnly:boolean)=>task(async()=>{
+    if(!proof?.id)return;
+    const state=await invoke<ReviewState>("submit_receipt_proof",{id:proof.id,checkOnly});
+    if(state!=="pending"&&state!=="published"&&state!=="hidden")throw Error("Receipt returned an unknown state.");
+    recordReview(proof.id,state);setSent(state);
   });
   const returnToSite=()=>task(async()=>{
     const published=sent==="published";
@@ -149,25 +174,33 @@ export function ReceiptHandoff() {
   return <dialog class="receipt-handoff" ref={modal} aria-labelledby="receipt-handoff-title"
     onCancel={e=>{e.preventDefault();void close();}}>
     <header><span>Receipt Network</span><button type="button" disabled={busy} onClick={()=>void close()}>Close</button></header>
-    <h1 id="receipt-handoff-title">{sent?(sent==="pending"?"Submitted for review":sent==="published"?"Already published":"No longer listed"):
+    <h1 id="receipt-handoff-title">{sent?(sent==="pending"?"Submitted for review":sent==="published"?"Published":"No longer listed"):
       proof?.id?"Review what you’ll share":"Review your "+kind}</h1>
     {project && <p>Update for <strong>{project.title}</strong></p>}
     {draft && <section class="receipt-draft">{describe(draft)}</section>}
-    {!sent&&proof && <details><summary>Signing identity</summary><code>{proof.identity}</code></details>}
-    {!sent&&proof?.id && <section><h2>Included records</h2>
-      <p>Receipt receives these {proof.records.length} signed records. After review, your {kind} and Ion identity can be public.</p>
-      <ul>{proof.records.map(row=><li key={row.id}>{row.post ? (row.id===proof.id?<strong>This signed {kind} (shown above)</strong>:describe(readDraft(row.post))) :
-        <><strong>{row.label}</strong><p>{row.detail}</p></>}</li>)}</ul>
+    {proof && <details><summary>Signing as {currentSigner()?.snapshot.profile.display_name || proof.identity.slice(0,10)}</summary><code>{proof.identity}</code></details>}
+    {!sent&&proof?.id && <section><h2>What Receipt receives</h2>
+      <p>Your signed {kind} and the records that show who signed it.</p>
+      {proof.records.filter(r=>r.id!==proof.id && (r.post||r.label==="Public profile")).map(row=>
+        <div key={row.id}><strong>{row.post?"Also included":"Public profile"}</strong>{row.post?describe(readDraft(row.post)):<p>{row.detail}</p>}</div>)}
+      <details><summary>See all {proof.records.length} records</summary><ul>{proof.records.map(row=><li key={row.id}>{row.post ? (row.id===proof.id?<strong>This signed {kind}</strong>:describe(readDraft(row.post))) :
+        <><strong>{row.label}</strong><p>{row.detail}</p></>}</li>)}</ul></details>
+      <p>Your {kind} and identity can be public after approval.</p>
     </section>}
-    {!sent&&draft&&(!update||project)&& <div class="receipt-handoff-actions">
-      {proof?.id?<button disabled={busy} onClick={send}>Send to Receipt for review</button>:
-      prepared?<><p>Your signature is saved on this device. You’ll see what goes to Receipt before sending.</p>
-        <button disabled={busy} onClick={sign}>Sign this {kind}</button></>:
+    {!sent&&draft&&(!update||project||proof?.id)&& <div class="receipt-handoff-actions">
+      {proof?.id?<><button disabled={busy} onClick={()=>submit(false)}>Send to Receipt for review</button>
+        <details><summary>Already sent this?</summary><p>Receipt can check these same records without submitting them again.</p>
+          <button class="secondary-button" disabled={busy} onClick={()=>submit(true)}>Check previous submission</button></details></>:
+      prepared?<><p>Ready to sign on this device. You’ll review what to share next.</p>
+        <button disabled={busy} onClick={sign}>Sign this {kind}</button>
+        <button class="secondary-button" disabled={busy} onClick={choose}>Change identity</button></>:
       <button disabled={busy} onClick={choose}>Choose signing identity</button>}
     </div>}
     {!sent&&update&&!project&&error&&<button disabled={busy} onClick={()=>{setError("");setCheck(n=>n+1);}}>Retry project check</button>}
-    {sent && <><p>{sent==="pending"?"Receipt has your signed "+kind+". It will appear on the project page if approved.":sent==="published"?"This exact signed record is already public.":"Receipt has hidden this signed record."}</p>
-      <button disabled={busy} onClick={returnToSite}>Return to Receipt</button></>}
+    {sent && <><p>{sent==="pending"?"Receipt has your signed "+kind+". It’s waiting for approval.":sent==="published"?"This signed "+kind+" is public.":"Receipt has removed this "+kind+" from its public listing."}</p>
+      {proof?.id && lastReview(proof.id) && <p>Last checked {new Date(lastReview(proof.id)!.time).toLocaleString()}</p>}
+      <button disabled={busy} onClick={()=>submit(true)}>Check status</button>
+      {sent==="published"&&<button disabled={busy} onClick={returnToSite}>Open published {kind}</button>}</>}
     <p role="status">{busy?"Working…":error}</p>
   </dialog>;
 }

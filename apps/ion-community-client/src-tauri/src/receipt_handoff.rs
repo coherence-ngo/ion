@@ -377,7 +377,9 @@ pub(super) async fn receipt_project(id: String) -> ResultText<Value> {
 pub(super) async fn submit_receipt_proof(
     state: tauri::State<'_, ReceiptState>,
     id: String,
+    check_only: Option<bool>,
 ) -> ResultText<String> {
+    let check_only = check_only.unwrap_or(false);
     let packet = state
         .proof
         .lock()
@@ -387,15 +389,34 @@ pub(super) async fn submit_receipt_proof(
         .cloned()
         .ok_or("Review this exact signed record first.")?;
     tauri::async_runtime::spawn_blocking(move || {
+        let url = if check_only {
+            format!("{}/status", packet.endpoint)
+        } else {
+            packet.endpoint
+        };
         let response = client()?
-            .post(packet.endpoint)
+            .post(url)
             .header("content-type", "application/json")
             .body(json!({"id":packet.id,"events":packet.events}).to_string())
             .send()
-            .map_err(|_| "No confirmation from Receipt. Retry to send the same signed record.")?;
+            .map_err(|_| {
+                if check_only {
+                    "Could not reach Receipt. The last checked status is still shown."
+                } else {
+                    "No confirmation from Receipt. Retry to send the same signed record."
+                }
+            })?;
         match response.status().as_u16() {
             200 | 202 => {}
+            404 if check_only => {
+                return Err("Receipt has no current status for this record.".into());
+            }
             403 | 404 => return Err("The original request or organiser no longer matches.".into()),
+            _ if check_only => {
+                return Err(
+                    "Receipt could not confirm the status. Try checking again later.".into(),
+                );
+            }
             429 => {
                 return Err(
                     "Receipt’s review queue is busy. Retry this signed record later.".into(),

@@ -10,3 +10,7 @@
 .receipt-handoff details { margin-block:1rem; }
 .receipt-handoff code { display:block; margin-block:0.4rem; white-space:normal; }
 .receipt-handoff :focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+.receipt-handoff-actions button + button, .receipt-handoff > button + button { margin-inline-start:.5rem; }
+.receipt-organiser article { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-block:.75rem; }
+.receipt-organiser h3, .receipt-organiser p { margin:.25rem 0; overflow-wrap:anywhere; }
+.receipt-organiser p { color:var(--text-muted,currentColor); }

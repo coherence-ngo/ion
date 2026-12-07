@@ -6,6 +6,7 @@ import {
 } from "../bridge/ionBridge";
 import { AppShell } from "../components/AppShell";
 import { hasVerifiedAndroidDeviceCustody } from "../domain/androidPairing";
+import { changed as signerChanged, currentSigner, syncReceiptIdentity } from "../domain/receiptOrganiser";
 import { fallbackSnapshots } from "../domain/snapshots";
 import type {
   AndroidPairingSnapshot,
@@ -122,17 +123,53 @@ export function App() {
     window.scrollTo(0, 0);
     requestAnimationFrame(() => tourHeading.current?.focus({ preventScroll: true }));
   };
+  const resumeCommunity = useRef(false);
+  const [receiptVisit, setReceiptVisit] = useState(0);
+  useEffect(() => {
+    const returnToReceipt = () => {
+      resumeCommunity.current = false;
+      setTourStep(null);
+      setRoute("communities");
+      setReceiptVisit(value => value + 1);
+      requestAnimationFrame(() => mainRef.current?.focus({ preventScroll: true }));
+    };
+    const refreshSigner = () => {
+      const signer = currentSigner();
+      if (signer) setRecoveredIdentity(signer.snapshot);
+    };
+    window.addEventListener(signerChanged, refreshSigner);
+    window.addEventListener("ion-receipt-saved", returnToReceipt);
+    return () => {
+      window.removeEventListener(signerChanged, refreshSigner);
+      window.removeEventListener("ion-receipt-saved", returnToReceipt);
+    };
+  }, []);
   const navigate = (next: RouteId) => {
+    if (next === "recovery" || next === "identity") {
+      if (route === "welcome" || route === "communities") resumeCommunity.current = true;
+    } else {
+      resumeCommunity.current = false;
+    }
     setTourStep(null);
     setRoute(next);
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     requestAnimationFrame(() => mainRef.current?.focus({ preventScroll: true }));
   };
 
+  const changeIdentity = (identity: RecoveredIdentitySnapshot) => {
+    syncReceiptIdentity(identity);
+    setRecoveredIdentity(identity);
+  };
+
+  const identityOpened = (identity: RecoveredIdentitySnapshot) => {
+    changeIdentity(identity);
+    if (resumeCommunity.current) navigate("communities");
+  };
+
   const currentView = (() => {
     switch (route) {
       case "communities":
-        return <CommunitiesView />;
+        return <CommunitiesView receiptVisit={receiptVisit} consumeReceiptVisit={() => setReceiptVisit(0)} />;
       case "welcome":
         return (
           <WelcomeView
@@ -159,7 +196,7 @@ export function App() {
         return (
           <PublishView
             identity={recoveredIdentity}
-            onIdentityChange={setRecoveredIdentity}
+            onIdentityChange={changeIdentity}
           />
         );
       case "identity":
@@ -167,14 +204,14 @@ export function App() {
           <IdentityView
             onOpenRecovery={() => navigate("recovery")}
             identity={recoveredIdentity}
-            onIdentityChange={setRecoveredIdentity}
+            onIdentityChange={identityOpened}
           />
         );
       case "devices":
         return (
           <DevicesView
             identity={recoveredIdentity}
-            onIdentityChange={setRecoveredIdentity}
+            onIdentityChange={changeIdentity}
             onNavigate={navigate}
           />
         );
@@ -182,7 +219,7 @@ export function App() {
         return (
           <LinkDeviceView
             identity={recoveredIdentity}
-            onIdentityChange={setRecoveredIdentity}
+            onIdentityChange={changeIdentity}
             androidPairing={androidPairing}
             onAndroidPairingChange={setAndroidPairing}
             onAndroidPairingRefresh={refreshAndroidPairing}
@@ -193,7 +230,7 @@ export function App() {
         return (
           <RecoveryView
             identity={recoveredIdentity}
-            onRecovered={setRecoveredIdentity}
+            onRecovered={identityOpened}
             onNavigate={navigate}
           />
         );

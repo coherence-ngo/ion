@@ -1,6 +1,10 @@
 {
   "name": "coherence-receipt",
   "compatibility_date": "2026-11-01",
+  "vars": {
+    "RECEIPT_REVIEWER_ID": "97eed4fd092b2bd4e24ada2742f5caf2397a52c4f86881d81307ab79ef309a51",
+    "RECEIPT_REVIEWER_KEY": "011a26fd845ab764c278eac25dd807e5731a0f65a46be213083541310f76883a"
+  },
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
