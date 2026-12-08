@@ -28,15 +28,15 @@ textarea,select{display:block;margin:.4rem 0;width:100%;padding:.72rem;color:var
 .market-empty{display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:2rem;padding:2rem 0}
 .market-empty h2{font-size:clamp(1.8rem,3vw,2.6rem);margin:0}
 .market-empty p{margin:.5rem 0}
-.market .example{margin:0;border:1px solid #434c3c;background:var(--panel);border-radius:.8rem;padding:0;overflow:hidden}
-.example summary{display:grid;grid-template-columns:minmax(5.5rem,35%) 1fr;gap:1.2rem;align-items:center;list-style:none;padding:0}
+.market .example{margin:0;border:0;border-block:1px solid var(--rule);padding:0}
+.example summary{display:flex;gap:1rem;align-items:center;justify-content:space-between;list-style:none;padding:1rem .2rem}
 .example summary::-webkit-details-marker{display:none}
-.example summary img{width:100%;height:100%;min-height:8.5rem;object-fit:cover}
-.example summary>span{display:grid;gap:.25rem;padding:.8rem 1rem .8rem 0}
+.example summary>span{display:grid;gap:.3rem}
+.example summary::after{content:"";inline-size:.5rem;block-size:.5rem;flex:none;border-right:1.5px solid var(--leaf);border-bottom:1.5px solid var(--leaf);transform:rotate(45deg);margin:0 .5rem .2rem}
+.example[open] summary::after{transform:rotate(225deg);margin-bottom:-.2rem}
 .example small,.goal-caption{font-size:.8rem;color:var(--muted)}
-.example strong{font:1.6rem/1.1 Georgia,serif}
-.example .example-link{color:var(--leaf);font-size:.9rem;text-decoration:underline;text-underline-offset:.2em}
-.market .example>p{margin:0;padding:1rem 1.25rem;border-top:1px solid var(--rule)}
+.example strong{font:1.5rem/1.1 Georgia,serif}
+.market .example>p{margin:0 0 1rem}
 .request-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2.2rem}
 .market .request-card{min-width:0;padding:1.6rem 0;border:0;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;overflow-wrap:anywhere}
 .request-card h2{font-size:clamp(1.55rem,2.6vw,2.2rem);margin:.45rem 0}
@@ -71,3 +71,28 @@ textarea,select{display:block;margin:.4rem 0;width:100%;padding:.72rem;color:var
 .market-bar nav{flex-wrap:wrap}
 
 .market-bar .named-community{white-space:normal;overflow-wrap:anywhere;line-height:1.08;min-width:0}
+
+/* Network entrances and the smaller masthead inside each network. */
+.directory #communities{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem;margin-top:clamp(1.6rem,4vw,3.2rem)}
+.network-entrance,.network-masthead{--placard:#d3d7be;--placard-ink:#202b20;position:relative;isolation:isolate;border-radius:.65rem;background:var(--placard);color:var(--placard-ink)}
+.market .network-entrance{display:grid;align-content:center;justify-items:start;min-height:clamp(12rem,24vw,17rem);padding:clamp(1.5rem,4vw,3.25rem);color:var(--placard-ink);text-decoration:none;overflow-wrap:anywhere}
+.network-entrance h2{max-width:calc(100% - 3rem);margin:0;font-size:clamp(2.8rem,6vw,4.8rem);letter-spacing:-.055em;line-height:1}
+.network-kind{margin-top:.65rem;font-size:1rem}
+.network-entrance .entrance-arrow{position:absolute;bottom:1.3rem;right:1.3rem;display:grid;place-items:center;width:2.65rem;height:2.65rem;border-radius:50%;background:#172018;color:#f8f6e7;font:1.45rem/1 system-ui,sans-serif}
+.network-entrance:is(:focus-visible,:hover) h2{text-decoration:underline;text-decoration-thickness:.04em;text-underline-offset:.12em}
+.receipt-landscape::before{content:"";position:absolute;z-index:-1;inset:0 0 0 32%;border-radius:0 .65rem .65rem 0;background:url("./pump-repair.webp") 55% 30% / cover no-repeat;mask-image:linear-gradient(90deg,transparent,#000 52%)}
+.network-masthead{display:flex;align-items:center;min-height:clamp(6rem,12vw,9rem);margin-bottom:1.5rem;padding:1.25rem clamp(1.4rem,3vw,2.5rem)}
+.market .network-masthead h1{font-size:clamp(2.4rem,5.25vw,4.4rem);max-width:78%;text-wrap:balance}
+.network-masthead.receipt-landscape::before{left:48%;background-position:55% 28%}
+@media(max-width:42rem){
+  .market .network-entrance{min-height:12rem}
+  .network-entrance .entrance-arrow{width:2.25rem;height:2.25rem;right:.85rem;bottom:.85rem}
+  .network-masthead{min-height:6.5rem;margin-bottom:1rem}
+  .market .network-masthead h1{max-width:67%}
+  .market-empty{align-items:start}
+  .market-empty h2{font-size:1.7rem}
+}
+@media(forced-colors:active){
+  .network-entrance,.network-masthead{border:1px solid CanvasText}
+  .receipt-landscape::before{display:none}
+}

@@ -8,7 +8,8 @@
   <link rel="stylesheet" href="/receipt/style.css">
   <link rel="stylesheet" href="./network.css">
   <script type="module" src="./site.mjs"></script>
-<script type="module" src="./community-brand.mjs"></script></head>
+  <script type="module" src="./community-brand.mjs"></script>
+</head>
 <body class="market">
   <a class="skip-market" href="#main">Skip to requests</a>
   <header class="market-bar">
@@ -17,7 +18,7 @@
   </header>
   <main id="main" tabindex="-1">
     <section id="browse" aria-labelledby="market-title">
-      <h1 id="market-title">Donation requests</h1>
+      <div class="network-masthead"><h1 id="market-title">Donation requests</h1></div>
       <form id="filters" role="search" hidden>
         <label class="search-field"><span class="sr-only">Search requests by project or organiser</span><input id="query" type="search" maxlength="96" placeholder="Search projects or organisers" autocomplete="off"></label>
         <button class="quiet" type="submit">Search</button>
@@ -28,9 +29,9 @@
         <section id="empty" class="market-empty" hidden>
           <div><h2>No public requests yet.</h2><p>Requests appear here after review.</p></div>
           <details class="example">
-            <summary><img src="./pump-repair.webp" width="384" height="280" alt=""><span><small>Fictional example</small><strong>The village pump</strong><span class="example-link">Follow the $48 repair</span></span></summary>
-            <p>Neighbours put $48 toward a replacement seal. The parts receipt recorded the cost.</p>
-            <p><small>Caretaker · one week later</small><br>“Water came through on the first stroke. The new seal is holding.”</p>
+            <summary><span><small>Fictional example</small><strong>The $48 pump repair</strong></span></summary>
+            <p>The Repair Yard needed a new pump seal. Someone on Reading Island saw the request and sent $48 by bank transfer.</p>
+            <p>The caretaker fitted the seal and signed an update with a photo and the parts receipt. The Records Room kept a copy the funder could open.</p>
           </details>
         </section>
       </div>

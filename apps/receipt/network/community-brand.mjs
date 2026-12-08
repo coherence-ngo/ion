@@ -7,8 +7,10 @@ if (brand) {
       const catalog = await response.json();
       const entry = catalog.schema === 'ion.communities/1' && Array.isArray(catalog.communities)
         && catalog.communities.find(item => item?.slug === 'receipt' && item.interface === 'ion.public-asks/1');
-      if (typeof entry?.name === 'string' && entry.name.trim() && entry.name !== 'Receipt') {
-        brand.textContent = entry.name.trim().slice(0, 72);
+      const name = typeof entry?.name === 'string' ? entry.name.trim() : '';
+      if (name === 'Receipt') document.querySelector('.network-masthead')?.classList.add('receipt-landscape');
+      else if (name) {
+        brand.textContent = name.slice(0, 72);
         brand.classList.add('named-community');
       }
     }
