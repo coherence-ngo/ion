@@ -447,10 +447,6 @@ export function ModerationView() {
         <section class="empty-state compact" aria-labelledby="moderation-empty-title">
           <span class="empty-state__icon"><GitFork size={28} aria-hidden="true" /></span>
           <h2 id="moderation-empty-title">No folder selected</h2>
-          <p>
-            Nothing here is a hidden content verdict. Select exact public evidence to inspect
-            attributed claims and disagreements without choosing a winner.
-          </p>
         </section>
       )}
     </div>

@@ -416,23 +416,9 @@ export function ProvidersView({
               <h2 id="provider-native-required-title">Open the installed app to check a provider</h2>
             </div>
           </div>
-          <p>
-            This browser preview cannot read provider manifests, contact any endpoint, or hold a
-            selection. The native Ion application provides four read-only inspection tools:
-          </p>
-          <dl class="definition-list">
-            <div><dt>Compare providers</dt><dd>Check two signed manifests locally and place every attributed claim side by side.</dd></div>
-            <div><dt>Review a community disclosure</dt><dd>Combine one rules draft and two signed manifests without enrolling anyone.</dd></div>
-            <div><dt>Choose provider file</dt><dd>Bind one exact signed manifest to a live HTTPS origin for this session.</dd></div>
-            <div><dt>Inspect a loopback provider</dt><dd>Verify a local service’s signed manifest, negotiation, and fresh status.</dd></div>
-          </dl>
           <Notice title="Provider checks unavailable">{providers.warning}</Notice>
         </section>
 
-        <Notice title="Identity remains local">
-          An unreachable provider is not a lost identity. This screen reports a named provider as
-          unreachable from this device; it never reports “Ion is down.”
-        </Notice>
       </div>
     );
   }

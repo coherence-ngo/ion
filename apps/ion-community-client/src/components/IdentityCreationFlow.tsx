@@ -117,7 +117,6 @@ export function IdentityCreationFlow({ onApplied }: IdentityCreationFlowProps) {
           <span class="empty-state__icon"><ShieldCheck size={28} strokeWidth={1.5} aria-hidden="true" /></span>
           <div>
             <h2 id="creation-title">Create an identity on this device</h2>
-            <p>Choose where to save two files. You can add your public name later.</p>
           </div>
         </div>
         <div class="custody-pair">
@@ -134,7 +133,7 @@ export function IdentityCreationFlow({ onApplied }: IdentityCreationFlowProps) {
         </small>
       </section>
       <Notice title="Your keys stay here">
-        Creating an identity works offline. You decide what to share later.
+        Identity creation works offline.
       </Notice>
       {failure ? <Notice title="Identity creation unavailable" tone="danger">{failure}</Notice> : null}
     </div>
