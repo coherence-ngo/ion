@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { invoke } from "@tauri-apps/api/core";
+import { RefreshCw } from "lucide-preact";
 import { hasNativeBridge } from "../bridge/ionBridge";
 import { defaultOrigin, keyOf, loadInstalled, networkOrigin, readCatalog, readPage } from "../domain/communities";
 import type { Ask, Community } from "../domain/communities";
@@ -140,7 +141,9 @@ export function CommunitiesView({ receiptVisit, consumeReceiptVisit }: {
     {selected && <section aria-labelledby="community-public-title">
       <div class="community-heading">
         <h2 id="community-public-title">Public requests</h2>
-        <button class="community-action" disabled={busy} onClick={() => setRefresh(v => v + 1)}>Refresh</button>
+        <button class="community-refresh" aria-label="Refresh public requests" title="Refresh public requests" disabled={busy} onClick={() => setRefresh(v => v + 1)}>
+          <RefreshCw size={17} aria-hidden="true" />
+        </button>
       </div>
       {asks.map(a => <article class="community-request" key={a.id}>
         <h3><PublicLink href={isReceipt ? keyOf(selected) + "?ask=" + a.id : a.contact} onError={setOpenError}>{a.title}</PublicLink></h3>
@@ -151,7 +154,7 @@ export function CommunitiesView({ receiptVisit, consumeReceiptVisit }: {
         </div>
         <details><summary>Asked by {a.name || a.author.slice(0, 8)}</summary><code>{a.author}</code></details>
       </article>)}
-      <p role="status">{busy ? "Loading requests…" : status}</p>
+      <p role="status" class="community-status">{busy ? "Loading requests…" : status}</p>
       {after && <button class="secondary-button" disabled={busy} onClick={() => void page(selected, after, version.current)}>More requests</button>}
     </section>}
     {openError && <p role="alert">{openError}</p>}

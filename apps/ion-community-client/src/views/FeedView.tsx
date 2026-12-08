@@ -464,7 +464,7 @@ export function FeedView({ remoteProvider, androidRemoteOnly, onOpenRecovery, on
         <div class="feed-source-panel__heading">
           <span class="composer-mark"><RadioTower size={20} aria-hidden="true" /></span>
           <div>
-            <h2 id="feed-source-title">{androidRemoteOnly ? "Read the selected remote provider" : "Choose how this page is sourced"}</h2>
+            <h2 id="feed-source-title">{androidRemoteOnly ? "Selected provider" : "Post source"}</h2>
           </div>
         </div>
         {!androidRemoteOnly ? (
@@ -474,20 +474,20 @@ export function FeedView({ remoteProvider, androidRemoteOnly, onOpenRecovery, on
               aria-pressed={sourceMode === "loopback"}
               onClick={() => chooseSourceMode("loopback")}
             >
-              Loopback on this device
+              This device
             </button>
             <button
               class={sourceMode === "remote" ? "primary-button" : "secondary-button"}
               aria-pressed={sourceMode === "remote"}
               onClick={() => chooseSourceMode("remote")}
             >
-              Selected remote HTTPS
+              Remote provider
             </button>
           </div>
         ) : null}
         {sourceMode === "loopback" ? (
           <label class="form-field">
-            <span>Provider origin</span>
+            <span>Local provider address</span>
             <input
               value={endpointOrigin}
               readOnly={!native}
@@ -505,7 +505,7 @@ export function FeedView({ remoteProvider, androidRemoteOnly, onOpenRecovery, on
               aria-describedby="feed-source-help"
             />
             <small id="feed-source-help">
-              Loopback HTTP with an explicit port. Loading is deliberate; editing this field makes no request.
+              Use a local HTTP address and port. Ion connects when you load posts.
             </small>
           </label>
         ) : remoteProvider ? (
@@ -551,12 +551,8 @@ export function FeedView({ remoteProvider, androidRemoteOnly, onOpenRecovery, on
             <RefreshCw size={17} aria-hidden="true" />
           )}
           {loading === "initial"
-            ? "Loading one bounded page…"
-            : feed
-              ? `Reload ${sourceMode === "remote" ? "selected remote" : "this provider"}`
-              : sourceMode === "remote"
-                ? "Load selected remote feed"
-                : "Load this provider's feed"}
+            ? "Loading posts…"
+            : feed ? "Refresh posts" : "Load posts"}
         </button>
       </section>
   );
@@ -585,14 +581,6 @@ export function FeedView({ remoteProvider, androidRemoteOnly, onOpenRecovery, on
 
       {!synthetic && !visibleFeed ? sourcePanel : null}
 
-      {!synthetic && !visibleFeed ? (
-        <div class="feed-empty-state" role="status">
-          <CircleOff size={28} aria-hidden="true" />
-          <h2>No provider page loaded</h2>
-          <p>Posts appear here after one bounded page loads successfully. Until then no posts are displayed, and nothing is requested on its own.</p>
-        </div>
-      ) : null}
-
       {visibleFeed ? (
         <section
           class="provider-feed-surface"
@@ -615,8 +603,8 @@ export function FeedView({ remoteProvider, androidRemoteOnly, onOpenRecovery, on
           {visibleFeed.state === "empty" ? (
             <div class="feed-empty-state">
               <CircleOff size={28} aria-hidden="true" />
-              <h2>No items in this provider page</h2>
-              <p>The attributable bounded response verified and contained no feed entries.</p>
+              <h2>No posts on this page</h2>
+              <p>The provider returned an empty page.</p>
             </div>
           ) : (
             <ol class="provider-feed-list">

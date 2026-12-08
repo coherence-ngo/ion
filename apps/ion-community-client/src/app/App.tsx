@@ -263,9 +263,6 @@ export function App() {
     <AppShell
       route={route}
       onNavigate={navigate}
-      theme={resolved}
-      themePreference={preference}
-      onThemePreference={setPreference}
       identityId={recoveredIdentity?.identity_id ?? androidPairing?.request?.identityId ?? null}
       runtimeSurface={snapshots.capabilities.runtime_surface}
       androidPairingPhase={androidPairing?.phase ?? null}

@@ -31,3 +31,7 @@
 .community-receipt-actions :is(a,button) { color:var(--text);font:inherit;font-size:.94rem;background:transparent;border:0;padding:.6rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:.25em; }
 .community-receipt-actions a:first-child { color:var(--surface);background:var(--text);border-radius:2rem;padding:.65rem 1.1rem;text-decoration:none;font-weight:600; }
 @media(max-width:520px){.community-receipt-actions{gap:.25rem .8rem}.communities-view .receipt-community-cover{min-height:6rem}}
+
+.community-refresh {display:inline-grid;place-items:center;width:2.75rem;height:2.75rem;align-self:center;padding:0;border:0;background:transparent;color:var(--text-secondary);border-radius:var(--radius-control)}
+.community-refresh:hover {background:var(--surface-raised);color:var(--text)}
+.community-status:empty {margin:0}

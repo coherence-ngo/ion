@@ -42,7 +42,7 @@ $('draft').onsubmit=async e=>{
       $('draft-status').textContent='Open the shared draft on your Mac and choose Review in Ion.';
     } else if(direct) {
       $('install').hidden=false;
-      $('draft-status').textContent='Finish in Ion. It will show you what you’re signing and confirm when Receipt receives it.';
+      $('draft-status').textContent='Review and sign in Ion. You can track the request there.';
       location.assign(reviewLink(text));
     } else {
       $('manual').open=true;
