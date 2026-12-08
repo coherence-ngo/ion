@@ -626,7 +626,7 @@ export function PublishView({ identity, onIdentityChange }: PublishViewProps) {
     <div class="view-stack publish-view">
       <ViewHeader
         title="Write a post"
-        description="Write and sign a post on this device. You choose whether to send it to a provider."
+        description="Signed posts stay here until sent."
         aside={
           <StatusBadge tone={exactRetrievals > 0 ? "positive" : lastQueued || queue?.entries.length ? "warning" : "informational"}>
             {exactRetrievals > 0
@@ -759,7 +759,6 @@ export function PublishView({ identity, onIdentityChange }: PublishViewProps) {
             <div>
               
               <h2 id="publication-composer-title">Post text</h2>
-              <p>You’ll review the text before signing.</p>
             </div>
           </div>
           {native && <ReceiptComposer identityId={identity?.identity_id} busy={busy !== null} review={reviewReceipt}/>}
@@ -770,7 +769,6 @@ export function PublishView({ identity, onIdentityChange }: PublishViewProps) {
                 value={text}
                 onInput={(event) => setText(event.currentTarget.value)}
                 rows={9}
-                placeholder="Write something worth carrying with you."
                 aria-describedby="public-text-bound"
               />
               <small id="public-text-bound">
@@ -806,7 +804,6 @@ export function PublishView({ identity, onIdentityChange }: PublishViewProps) {
                     value={altText}
                     onInput={(event) => setAltText(event.currentTarget.value)}
                     rows={3}
-                    placeholder="Describe what matters in the image and why it is here."
                     aria-describedby="image-alt-bound"
                   />
                   <small id="image-alt-bound">
@@ -1039,7 +1036,7 @@ export function PublishView({ identity, onIdentityChange }: PublishViewProps) {
               ))}
             </div>
           ) : (
-            <p>No provider selection has been persisted for this authenticated local queue.</p>
+            <p>No provider selected for this queue.</p>
           )}
           <Notice title="Restart boundary" tone="warning">
             Reopened entries show saved signed manifests. Their “negotiation not checked now” label

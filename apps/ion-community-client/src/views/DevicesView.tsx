@@ -35,7 +35,6 @@ export function DevicesView({ identity, onIdentityChange, onNavigate }: DevicesV
     <div class="view-stack">
       <ViewHeader
         title="Devices"
-        description="Each linked device has its own key. Choose a device to see its permissions."
         aside={identity ? (
           <StatusBadge tone={identity.root_secret_present_on_this_installation ? "warning" : "informational"}>
             {identity.root_secret_present_on_this_installation ? "Root custody local" : "Device-only custody"}
@@ -126,7 +125,6 @@ export function DevicesView({ identity, onIdentityChange, onNavigate }: DevicesV
         <section class="empty-state compact" aria-labelledby="device-empty-title">
           <span class="empty-state__icon"><Smartphone size={29} strokeWidth={1.5} aria-hidden="true" /></span>
           <h2 id="device-empty-title">No devices to show</h2>
-          <p>Open your saved identity to see its devices.</p>
           <div class="recovery-actions">
             <button class="primary-button" onClick={() => onNavigate("recovery")}>Open saved identity</button>
             <button class="secondary-button" onClick={() => onNavigate("link")}>Link a device</button>

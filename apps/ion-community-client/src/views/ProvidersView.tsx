@@ -320,7 +320,6 @@ export function ProvidersView({
       <div class="view-stack android-remote-provider-view">
         <ViewHeader
           title="Choose a provider"
-          description="Choose the provider’s signed file. Ion checks it against the live service and remembers your selection for this session."
           aside={
             <StatusBadge tone={selectedTrust ? "informational" : "neutral"}>
               {selectedTrust ? "Manifest and live claims matched" : "No provider selected"}
@@ -343,9 +342,7 @@ export function ProvidersView({
             </div>
           </div>
           <p>
-            The renderer supplies no URL, path, manifest bytes, proxy, credential, identity, or
-            trust root. Starting a selection clears the previous in-memory anchor; cancellation
-            or rejection leaves no provider selected.
+            Choosing a new file clears your current selection, even if you cancel.
           </p>
           <button
             class="primary-button"
@@ -388,8 +385,7 @@ export function ProvidersView({
               it does not supply Ion identity, content authorship, membership, or protocol authority.
             </Notice>
             <small class="android-remote-session-note">
-              This selection is memory-only. Force-stop, process death, restart, upgrade, backup,
-              or device transfer requires a fresh exact manifest selection.
+              This selection lasts until you quit Ion.
             </small>
           </section>
         ) : (
@@ -397,7 +393,6 @@ export function ProvidersView({
             <span class="empty-state__icon"><Network size={30} strokeWidth={1.5} aria-hidden="true" /></span>
             <div>
               <h2 id="android-provider-empty-title">No remote provider selected</h2>
-              <p>Select one exact manifest above before opening its read-only feed.</p>
             </div>
           </section>
         )}
@@ -410,7 +405,6 @@ export function ProvidersView({
       <div class="view-stack">
         <ViewHeader
           title="Providers"
-          description="Check a provider on this device or open a remote provider’s signed file."
           aside={<StatusBadge tone="neutral">Not checked</StatusBadge>}
         />
 
@@ -447,7 +441,6 @@ export function ProvidersView({
     <div class="view-stack">
       <ViewHeader
         title="Providers"
-        description="Check a provider on this device or open a remote provider’s signed file."
         aside={
           <StatusBadge tone={presentation?.tone ?? "neutral"}>
             {presentation?.label ?? "Not checked"}
@@ -705,9 +698,7 @@ export function ProvidersView({
           </div>
         </div>
         <p>
-          Choose one exact signed manifest in the native file picker. Its provider identity and
-          HTTPS origin are checked again against the live service before this session accepts it.
-          The browser supplies no URL, path, proxy, credential or write request.
+          Ion checks the signed file against the live provider before connecting.
         </p>
         <button
           class="primary-button"

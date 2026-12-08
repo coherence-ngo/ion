@@ -14,7 +14,6 @@ export function DiagnosticsView({ snapshots }: DiagnosticsViewProps) {
     <div class="view-stack diagnostics-view">
       <ViewHeader
         title="Diagnostics"
-        description="Look up a verification result or see which actions this build supports."
         aside={<StatusBadge tone="informational">Reference only</StatusBadge>}
       />
 

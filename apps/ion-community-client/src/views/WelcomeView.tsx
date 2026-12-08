@@ -25,7 +25,7 @@ interface HomeAction {
 
 interface HomeHeader {
   title: string;
-  note: string;
+  note?: string;
   primary: HomeAction;
   secondary?: HomeAction;
 }
@@ -73,7 +73,7 @@ export function WelcomeView({
     if (readOnlyTruthShell) {
       return {
         title: "Read-only preview",
-        note: "Explore sample verification results. This build keeps no keys and cannot contact providers.",
+        note: "Sample records only. This build keeps no keys and stays offline.",
         primary: { label: "View diagnostics", route: "diagnostics" },
       };
     }
@@ -112,7 +112,6 @@ export function WelcomeView({
     if (desktopConnected && recoveredIdentity) {
       return {
         title: recoveredIdentity.profile.display_name ?? "Your identity",
-        note: "Your identity is open on this device.",
         primary: { label: "Open communities", route: "communities" },
         secondary: { label: "Write a post", route: "publish" },
       };
@@ -120,14 +119,13 @@ export function WelcomeView({
     if (desktopConnected) {
       return {
         title: "Welcome to Ion",
-        note: "Explore public requests. Open an identity when you’re ready to sign.",
         primary: { label: "Browse communities", route: "communities" },
         secondary: { label: "Open a saved identity", route: "recovery" },
       };
     }
     return {
       title: "Read-only browser preview",
-      note: "Explore sample posts. Use the installed app to sign or share your own.",
+      note: "Signing and sharing require the installed app.",
       primary: { label: "View sample feed", route: "feed" },
       secondary: { label: "View diagnostics", route: "diagnostics" },
     };
@@ -161,7 +159,7 @@ export function WelcomeView({
     <div class="view-stack welcome-view">
       <header class="home-header">
         <h1>{header.title}</h1>
-        <p class="home-note">{header.note}</p>
+        {header.note && <p class="home-note">{header.note}</p>}
         <div class="home-actions">
           <button class="primary-button" onClick={() => onNavigate(primary.route)}>
             {primary.label}

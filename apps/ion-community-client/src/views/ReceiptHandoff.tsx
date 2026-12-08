@@ -189,9 +189,9 @@ export function ReceiptHandoff() {
     </section>}
     {!sent&&draft&&(!update||project||proof?.id)&& <div class="receipt-handoff-actions">
       {proof?.id?<><button disabled={busy} onClick={()=>submit(false)}>Send to Receipt for review</button>
-        <details><summary>Already sent this?</summary><p>Receipt can check these same records without submitting them again.</p>
+        <details><summary>Already sent this?</summary>
           <button class="secondary-button" disabled={busy} onClick={()=>submit(true)}>Check previous submission</button></details></>:
-      prepared?<><p>Ready to sign on this device. You’ll review what to share next.</p>
+      prepared?<><p>You’ll review what to share after signing.</p>
         <button disabled={busy} onClick={sign}>Sign this {kind}</button>
         <button class="secondary-button" disabled={busy} onClick={choose}>Change identity</button></>:
       <button disabled={busy} onClick={choose}>Choose signing identity</button>}

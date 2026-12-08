@@ -416,7 +416,6 @@ export function ModerationView() {
     <div class="view-stack moderation-view">
       <ViewHeader
         title="Moderation"
-        description="Open a folder to read recorded decisions, the policies behind them, and any appeals."
         aside={<StatusBadge tone="warning">Proposed · unratified</StatusBadge>}
       />
 
@@ -429,8 +428,7 @@ export function ModerationView() {
           </div>
         </div>
         <p>
-          The native reducer checks every selected regular file as one all-or-nothing evidence
-          set. Choosing again clears the previous result before the picker opens.
+          Ion checks the folder as a whole. Choosing another folder clears the current result.
         </p>
         <button class="primary-button" disabled={!native || loading} onClick={() => void inspect()}>
           <ShieldQuestion size={16} aria-hidden="true" />

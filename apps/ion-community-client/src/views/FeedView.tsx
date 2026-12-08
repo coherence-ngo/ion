@@ -505,15 +505,13 @@ export function FeedView({ remoteProvider, androidRemoteOnly, onOpenRecovery, on
               aria-describedby="feed-source-help"
             />
             <small id="feed-source-help">
-              Use a local HTTP address and port. Ion connects when you load posts.
+              Local HTTP address, including the port.
             </small>
           </label>
         ) : remoteProvider ? (
           <div class="feed-remote-anchor" aria-live="polite">
             <Notice title={`Selected remote · ${remoteProvider.binding.operatorLabel}`}>
-              {androidRemoteOnly
-                ? "This screen has no remote URL field. Reads remain bound to the exact in-memory selection below; this surface cannot submit or upload anything."
-                : "This screen has no remote URL field. Reads remain bound to the exact in-memory selection below and cannot submit events, blobs, admission or credentials."}
+              Read-only for this session.
             </Notice>
             <dl class="provider-feed-provenance__facts">
               <div><dt>Endpoint</dt><dd><code>{remoteProvider.binding.endpointOrigin}</code></dd></div>
@@ -533,8 +531,7 @@ export function FeedView({ remoteProvider, androidRemoteOnly, onOpenRecovery, on
         ) : (
           <div class="feed-remote-anchor">
             <Notice title="Exact signed manifest required">
-              Select and verify the remote provider on the Providers screen first. No endpoint is
-              inferred from configuration, environment or previous provider content.
+              Choose the signed file from your provider.
             </Notice>
             <button class="secondary-button" onClick={onOpenProviders}>Open Providers</button>
           </div>
@@ -561,11 +558,7 @@ export function FeedView({ remoteProvider, androidRemoteOnly, onOpenRecovery, on
     <div class="view-stack feed-view">
       <ViewHeader
         title="Feed"
-        description={synthetic
-          ? "Sample posts from this preview."
-          : androidRemoteOnly
-            ? "Showing one page from your selected provider, in its receipt order."
-            : "Read one page at a time from the provider you choose."}
+        description={synthetic ? "Sample posts" : undefined}
         aside={synthetic ? null : (
           <StatusBadge tone={visibleFeed ? "positive" : "neutral"}>
             {visibleFeed ? "Provider page loaded" : "No page loaded"}
@@ -604,7 +597,6 @@ export function FeedView({ remoteProvider, androidRemoteOnly, onOpenRecovery, on
             <div class="feed-empty-state">
               <CircleOff size={28} aria-hidden="true" />
               <h2>No posts on this page</h2>
-              <p>The provider returned an empty page.</p>
             </div>
           ) : (
             <ol class="provider-feed-list">
@@ -633,17 +625,16 @@ export function FeedView({ remoteProvider, androidRemoteOnly, onOpenRecovery, on
                 ) : (
                   <ArrowDown size={17} aria-hidden="true" />
                 )}
-                {loading === "older" ? "Loading older page…" : "Older from this provider"}
+                {loading === "older" ? "Loading older posts…" : "Older posts"}
               </button>
-              <small>Uses this provider's unsigned cursor, matching the last verified receipt tuple.</small>
             </div>
           ) : null}
 
           <details class="feed-boundary-disclosure">
-            <summary>{synthetic ? "About these sample posts" : "Evidence boundary and page limitations"}</summary>
+            <summary>{synthetic ? "About these sample posts" : "About this source"}</summary>
             <p>
               {synthetic
-                ? "These posts are inert design samples held in the app. No provider endpoint was contacted and no events, receipts or manifests were loaded."
+                ? "Sample posts are bundled with Ion. No provider was contacted."
                 : sourceMode === "remote"
                   ? "Loaded from the selected remote HTTPS provider in signed receipt order."
                   : "Loaded from this loopback provider in signed receipt order."}

@@ -56,8 +56,7 @@ export function IdentityView({ identity, onIdentityChange, onOpenRecovery }: Ide
         <section class="identity-card" aria-labelledby="identity-record-title">
           <div class="identity-card__heading">
             <div>
-              <span class="eyebrow">Exact identity identifier</span>
-              <h2 id="identity-record-title">Identity ID</h2>
+              <h2 id="identity-record-title">Ion ID</h2>
             </div>
             <StatusBadge tone={profile.tone}>Profile · {profile.label}</StatusBadge>
           </div>
@@ -98,7 +97,7 @@ export function IdentityView({ identity, onIdentityChange, onOpenRecovery }: Ide
     <div class="view-stack">
       <ViewHeader
         title="Your identity"
-        description="Your device holds your keys. You choose where to share your records."
+        description="Your keys stay on this device."
         aside={
           <StatusBadge tone={native ? "neutral" : "warning"}>
             {native ? "No identity loaded" : "Native app required"}

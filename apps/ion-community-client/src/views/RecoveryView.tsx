@@ -154,18 +154,13 @@ export function RecoveryView({ identity, onRecovered, onNavigate }: RecoveryView
     <div class="view-stack">
       <ViewHeader
         title={identity ? "Recovery" : "Open a saved identity"}
-        description="Use the two files you saved when you created your identity."
         aside={<StatusBadge tone={identity ? "positive" : native ? "informational" : "warning"}>{identity ? "Reconstructed" : native ? "Desktop inspection" : "Native app required"}</StatusBadge>}
       />
 
       <section class="recovery-drop" aria-labelledby="recovery-drop-title">
         {identity ? <Check size={31} strokeWidth={1.7} aria-hidden="true" /> : <ArchiveRestore size={31} strokeWidth={1.5} aria-hidden="true" />}
         <h2 id="recovery-drop-title">{identity ? "Identity open" : "Your saved files"}</h2>
-        <p>
-          {identity
-            ? "Your identity is available on this device."
-            : "Choose your .ionvault file first, then its unlock file."}
-        </p>
+        {!identity && <p>Choose your .ionvault file, then its unlock file.</p>}
         {identity ? <code class="recovery-identity-id">{identity.identity_id}</code> : null}
         <div class="recovery-actions">
           <button class="primary-button" disabled={!native || inspecting} onClick={inspect}>
@@ -173,7 +168,7 @@ export function RecoveryView({ identity, onRecovered, onNavigate }: RecoveryView
           </button>
           {identity ? <button class="secondary-button" onClick={() => onNavigate("identity")}>Open identity</button> : null}
         </div>
-        {!native ? <small>This browser preview cannot open local custody. Run the Tauri application.</small> : null}
+        {!native ? <small>Open your saved identity in the Ion app.</small> : null}
       </section>
 
       {failure ? <Notice title="Couldn’t open recovery files" tone="danger">{failure}</Notice> : null}
