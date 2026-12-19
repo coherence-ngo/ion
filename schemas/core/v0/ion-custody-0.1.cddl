@@ -1,0 +1,60 @@
+; Custody, audit, and repair profile — PROPOSED / UNRATIFIED.
+ion-custody-record = [payload: bstr .size (1..8000), signature: bstr .size 64]
+
+ion-custody-payload = [
+  "ion.custody", 0, 1, 0..4, bstr .size 32,
+  ion-availability-request / ion-custody-receipt / ion-audit-challenge /
+  ion-audit-attestation / ion-repair-attestation
+]
+
+ion-availability-request = [
+  ion-custody-id,
+  1..10485760,
+  ion-custody-time,
+  ion-custody-time,
+  1..8,
+  1..8,
+  tstr .size (1..64),
+  1..10485760,
+  tstr .size (1..64),
+  ion-custody-id / nil
+]
+
+ion-custody-receipt = [
+  ion-custody-id,
+  ion-custody-id,
+  1..10485760,
+  ion-custody-time,
+  ion-custody-time,
+  tstr .size (1..64),
+  tstr .size (1..64),
+  tstr .size (1..96),
+  tstr .size (1..96),
+  ion-custody-id / nil
+]
+
+ion-audit-challenge = [ion-custody-id, ion-custody-id, ion-custody-time]
+
+ion-audit-attestation = [
+  ion-custody-id,
+  ion-custody-id,
+  ion-custody-id,
+  ion-custody-id / nil,
+  1..10485760 / nil,
+  bool,
+  ion-custody-time,
+  tstr .size (1..96)
+]
+
+ion-repair-attestation = [
+  ion-custody-id,
+  ion-custody-id,
+  ion-custody-id,
+  ion-custody-id,
+  ion-custody-id,
+  tstr .size (1..96),
+  ion-custody-time
+]
+
+ion-custody-id = bstr .size 32
+ion-custody-time = 0..9007199254740991

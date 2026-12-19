@@ -1,0 +1,260 @@
+; Ion Preview namespace participation profile 0.1 — ACCEPTED as seed-stage
+; project direction through ION-ADR-0022-OUTCOME-0001 (2026-09-14); not
+; ratified; implementation still held by the profile's section 13 conditions.
+; Canonical prose: spec/profiles/ion-preview-participation-0.1.md.
+
+ion-preview-participation-0-1-event = #6.18([
+  protected: h'A10127',
+  unprotected: {},
+  payload: (bstr .size (1..61440)) .cbor ion-preview-participation-0-1-payload,
+  signature: bstr .size 64
+])
+
+ion-preview-participation-0-1-payload = {
+  0  => [0, 0],
+  1  => ["ion.preview-participation", 0, 1],
+  2  => ion-preview-participation-0-1-kind,
+  3  => ion-preview-participation-0-1-id,
+  4  => ion-preview-participation-0-1-id,
+  5  => 0..9007199254740991,
+  6  => ion-preview-participation-0-1-id / nil,
+  7  => ion-preview-participation-0-1-id,
+  8  => 0..9007199254740991,
+  9  => (bstr .size (1..8192)) .cbor ion-preview-participation-0-1-body,
+  10 => [],
+  11 => [0*2 ion-preview-participation-0-1-id],
+  12 => [],
+  13 => []
+}
+
+ion-preview-participation-0-1-kind =
+  "participation.authority.grant" /
+  "participation.authority.revoke" /
+  "participation.action.confirm" /
+  "invitation.issue" /
+  "invitation.revoke" /
+  "invitation.accept" /
+  "bootstrap.receipt" /
+  "participation.approve" /
+  "participation.leave" /
+  "participation.departure.assist" /
+  "participation.remove" /
+  "participation.appeal" /
+  "participation.review"
+
+ion-preview-participation-0-1-body =
+  ion-preview-participation-0-1-grant-body /
+  ion-preview-participation-0-1-grant-revoke-body /
+  ion-preview-participation-0-1-confirm-body /
+  ion-preview-participation-0-1-invitation-body /
+  ion-preview-participation-0-1-invitation-revoke-body /
+  ion-preview-participation-0-1-accept-body /
+  ion-preview-participation-0-1-receipt-body /
+  ion-preview-participation-0-1-approve-body /
+  ion-preview-participation-0-1-leave-body /
+  ion-preview-participation-0-1-assist-body /
+  ion-preview-participation-0-1-remove-body /
+  ion-preview-participation-0-1-appeal-body /
+  ion-preview-participation-0-1-review-body
+
+; participation.authority.grant — actions are the sorted unique subset of
+; invite=0, approve=1, remove=2, review=3; a non-null expiry is structurally
+; attributable but never authoritative in 0.1 (expiry_unverified).
+ion-preview-participation-0-1-grant-body = {
+  0 => bstr .size 32,
+  1 => ion-preview-participation-0-1-id,
+  2 => ion-preview-participation-0-1-id,
+  3 => [1*4 0..3],
+  4 => ion-preview-participation-0-1-id,
+  5 => 0..9007199254740991 / nil
+}
+
+; participation.authority.revoke
+ion-preview-participation-0-1-grant-revoke-body = {
+  0 => ion-preview-participation-0-1-id
+}
+
+; participation.action.confirm — the controller-confirmation effect point
+ion-preview-participation-0-1-confirm-body = {
+  0 => ion-preview-participation-0-1-id,
+  1 => ion-preview-participation-0-1-id,
+  2 => ion-preview-participation-0-1-id,
+  3 => ion-preview-participation-0-1-id,
+  4 => ion-preview-participation-0-1-id,
+  5 => ion-preview-participation-0-1-id,
+  6 => bstr .size 32
+}
+
+; invitation.issue — mode target_identity=0, bearer_commitment=1;
+; maximum_uses is exactly 1; a non-null expiry is never authoritative in 0.1
+ion-preview-participation-0-1-invitation-body = {
+  0 => bstr .size 32,
+  1 => ion-preview-participation-0-1-id / nil,
+  2 => ion-preview-participation-0-1-id,
+  3 => ion-preview-participation-0-1-id,
+  4 => 0..1,
+  5 => ion-preview-participation-0-1-id / nil,
+  6 => ion-preview-participation-0-1-id / nil,
+  7 => tstr .size (1..64),
+  8 => [0*16 ion-preview-participation-0-1-id],
+  9 => 1,
+  10 => 0..9007199254740991 / nil
+}
+
+; invitation.revoke
+ion-preview-participation-0-1-invitation-revoke-body = {
+  0 => ion-preview-participation-0-1-id
+}
+
+; invitation.accept — the participant countersignature; the redemption
+; commitment is SHA-256 over the ion:preview-invitation:redemption:v0\0
+; domain, the secret, the invitation EventId, IdentityId, device KeyId and
+; acceptance nonce
+ion-preview-participation-0-1-accept-body = {
+  0 => ion-preview-participation-0-1-id,
+  1 => ion-preview-participation-0-1-id,
+  2 => ion-preview-participation-0-1-id,
+  3 => ion-preview-participation-0-1-id,
+  4 => ion-preview-participation-0-1-id,
+  5 => bstr .size 32,
+  6 => ion-preview-participation-0-1-id / nil
+}
+
+; bootstrap.receipt — identifies the exact inspected bootstrap package
+ion-preview-participation-0-1-receipt-body = {
+  0 => ion-preview-participation-0-1-id,
+  1 => ion-preview-participation-0-1-id,
+  2 => 1..2097152,
+  3 => ion-preview-participation-0-1-id,
+  4 => bstr .size 32
+}
+
+; participation.approve — byte-matches the invitation's role label and
+; sorted capability EventIds; bearer_preimage_checked records only that a
+; private check occurred
+ion-preview-participation-0-1-approve-body = {
+  0 => ion-preview-participation-0-1-id,
+  1 => ion-preview-participation-0-1-id,
+  2 => ion-preview-participation-0-1-id,
+  3 => ion-preview-participation-0-1-id,
+  4 => ion-preview-participation-0-1-id,
+  5 => ion-preview-participation-0-1-id,
+  6 => bool,
+  7 => tstr .size (1..64),
+  8 => [0*16 ion-preview-participation-0-1-id]
+}
+
+; participation.leave
+ion-preview-participation-0-1-leave-body = {
+  0 => ion-preview-participation-0-1-id
+}
+
+; participation.departure.assist — the administrator's own attributable
+; action; never embeds or simulates any signature of the departing person
+ion-preview-participation-0-1-assist-body = {
+  0 => ion-preview-participation-0-1-id,
+  1 => ion-preview-participation-0-1-id,
+  2 => ion-preview-participation-0-1-evidence,
+  3 => ion-preview-participation-0-1-route
+}
+
+; participation.remove — the reason and appeal-route references must
+; byte-match the accepted community descriptor
+ion-preview-participation-0-1-remove-body = {
+  0 => ion-preview-participation-0-1-id,
+  1 => ion-preview-participation-0-1-evidence,
+  2 => ion-preview-participation-0-1-route
+}
+
+; participation.appeal
+ion-preview-participation-0-1-appeal-body = {
+  0 => ion-preview-participation-0-1-id,
+  1 => ion-preview-participation-0-1-id,
+  2 => tstr .size (1..64)
+}
+
+; participation.review — exactly one of the signed appeal EventId (field 1)
+; or the external appeal-record reference (field 2) is non-null; outcome is
+; uphold=0, remand=1, restore=2; remand records its reason codes
+ion-preview-participation-0-1-review-body = {
+  0 => ion-preview-participation-0-1-id,
+  1 => ion-preview-participation-0-1-id / nil,
+  2 => ion-preview-participation-0-1-route / nil,
+  3 => 0..2,
+  4 => [0*8 tstr .size (1..64)]
+}
+
+; evidence reference [sha256, byte_length, visibility]; visibility 0=public,
+; 1=private, decided by the accepted rules/pilot instrument, never inferred
+ion-preview-participation-0-1-evidence = [
+  sha256: ion-preview-participation-0-1-id,
+  byte_length: 1..65536,
+  visibility: 0..1
+]
+
+; appeal-route reference [sha256, byte_length]
+ion-preview-participation-0-1-route = [
+  sha256: ion-preview-participation-0-1-id,
+  byte_length: 1..65536
+]
+
+ion-preview-participation-0-1-id = bstr .size 32
+
+; The participation-state digest preimage (profile section 4). The digest is
+; SHA-256 over the ion:preview-participation:state:v0\0 domain concatenated
+; with the deterministic CBOR encoding of this map. Field 4 is the selected
+; effective-event frontier: the sorted unique EventIds of settled
+; participation events in this namespace. Expected and resulting digests in
+; participation.action.confirm and every administrative action bind this
+; preimage; two non-identical successors from one expected state preserve
+; conflict and are never ordered by time or identifier.
+ion-preview-participation-0-1-state-preimage = {
+  0 => ion-preview-participation-0-1-id,
+  1 => ion-preview-participation-0-1-id / nil,
+  2 => ion-preview-participation-0-1-id / nil,
+  3 => ion-preview-participation-0-1-id / nil,
+  4 => [0*256 ion-preview-participation-0-1-id],
+  5 => 0..64,
+  6 => 0..64,
+  7 => 0..32
+}
+
+; The deterministic pre-signing summary a signer must present before any
+; signature; its identifier is SHA-256 over the
+; ion:preview-participation:signing-summary:id:v0.1\0 domain concatenated
+; with this summary's deterministic CBOR encoding.
+ion-preview-participation-0-1-signing-summary = {
+  0 => "ion.preview-participation",
+  1 => ion-preview-participation-0-1-kind,
+  2 => ion-preview-participation-0-1-id,
+  3 => ion-preview-participation-0-1-id,
+  4 => ion-preview-participation-0-1-id,
+  5 => [0*2 ion-preview-participation-0-1-id],
+  6 => bstr .size (1..8192),
+  7 => bstr .size (1..61440),
+  8 => bstr .size (1..65536)
+}
+
+; CDDL cannot express these cross-field rules: body is selected by kind;
+; signer previous is null iff sequence is zero; the grantee key is
+; Core-delegated for exactly the granted action kinds and reused keys are
+; non-authoritative; bearer mode requires a null target, an empty offered
+; capability list (bearer_capabilities_present otherwise) and a null
+; redemption commitment in target mode; action subsets, capability lists and
+; evidence/frontier arrays are sorted and unique; the approve event
+; byte-matches the invitation's role label and capability EventIds; remove
+; and assist references byte-match the accepted community descriptor; the
+; review names exactly one non-null appeal reference; delegated
+; administrative actions apply only through a settled confirmation binding
+; the expected and resulting state digests; expiry never grants authority
+; (expiry_unverified); every text field is printable ASCII and
+; profile-bounded, enforced by prose and the reducer, not by this grammar.
+
+ion-preview-participation-0-1-signing-summary-id-domain =
+  h'696F6E3A707265766965772D70617274696369706174696F6E3A7369676E696E672D73756D6D6172793A69643A76302E3100'
+ion-preview-participation-0-1-state-digest-domain =
+  h'696F6E3A707265766965772D70617274696369706174696F6E3A73746174653A763000'
+ion-preview-invitation-0-1-bearer-domain =
+  h'696F6E3A707265766965772D696E7669746174696F6E3A6265617265723A763000'
+ion-preview-invitation-0-1-redemption-domain =
+  h'696F6E3A707265766965772D696E7669746174696F6E3A726564656D7074696F6E3A763000'

@@ -1,0 +1,792 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "expected-result-review-record.schema.json",
+  "title": "Ion Gate 1 expected-result review record",
+  "description": "Closed evidence contract for the same-project, non-independent review that selected expected results for the first six materialized Gate 1 fixtures. This record can support later fixture attribution, but cannot prove role agreement, independent review, or a Gate pass.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "document_type",
+    "document_version",
+    "record_id",
+    "record_version",
+    "status",
+    "source_checkpoint",
+    "governing_sources",
+    "reviewed_materializations",
+    "derivation_evidence",
+    "discrepancy_resolution",
+    "review_classification",
+    "methods",
+    "exclusions",
+    "fixture_reviews",
+    "limitations",
+    "residual_risks",
+    "continuity_effect"
+  ],
+  "properties": {
+    "document_type": {
+      "const": "ion.gate1.expected-result-review"
+    },
+    "document_version": {
+      "const": "0.1.0"
+    },
+    "record_id": {
+      "const": "ION-G1-REVIEW-EXPECTED-SIX-001"
+    },
+    "record_version": {
+      "const": 1
+    },
+    "status": {
+      "const": "expected_results_selected_same_project_not_independent"
+    },
+    "source_checkpoint": {
+      "$ref": "#/$defs/sourceCheckpoint"
+    },
+    "governing_sources": {
+      "$ref": "bytes-materialization-record.schema.json#/$defs/governingSources"
+    },
+    "reviewed_materializations": {
+      "$ref": "#/$defs/reviewedMaterializations"
+    },
+    "derivation_evidence": {
+      "$ref": "#/$defs/derivationEvidence"
+    },
+    "discrepancy_resolution": {
+      "$ref": "#/$defs/discrepancyResolution"
+    },
+    "review_classification": {
+      "$ref": "#/$defs/reviewClassification"
+    },
+    "methods": {
+      "$ref": "#/$defs/methods"
+    },
+    "exclusions": {
+      "$ref": "#/$defs/exclusions"
+    },
+    "fixture_reviews": {
+      "$ref": "#/$defs/fixtureReviews"
+    },
+    "limitations": {
+      "$ref": "#/$defs/limitations"
+    },
+    "residual_risks": {
+      "$ref": "#/$defs/residualRisks"
+    },
+    "continuity_effect": {
+      "$ref": "#/$defs/continuityEffect"
+    }
+  },
+  "$defs": {
+    "artifactPath": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(?:/[A-Za-z0-9_][A-Za-z0-9._-]*)*$",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Canonical repository-relative regular-file path. Runtime verification also rejects symlinks and verifies the exact byte length and SHA-256."
+    },
+    "sourceCheckpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commit_sha",
+        "tree_sha",
+        "worktree_state_at_review",
+        "checkpoint_scope",
+        "review_artifact_commit_sha"
+      ],
+      "properties": {
+        "commit_sha": {
+          "const": "c0407b6ad5769a06ce9f5547509fe6aca4504920"
+        },
+        "tree_sha": {
+          "const": "f4c8659684e80ab0ec106af3297e0d98f3e04da9"
+        },
+        "worktree_state_at_review": {
+          "const": "clean"
+        },
+        "checkpoint_scope": {
+          "const": "source_before_review_artifacts"
+        },
+        "review_artifact_commit_sha": {
+          "type": "null",
+          "description": "Deliberately null in the record created before the review artifacts receive their later commit. The source checkpoint and the future artifact commit are not conflated."
+        }
+      }
+    },
+    "boundFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "byte_length",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/artifactPath"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        }
+      }
+    },
+    "reviewedMaterialization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixture_id",
+        "fixture_version",
+        "materialization_record",
+        "event_bytes"
+      ],
+      "properties": {
+        "fixture_id": {
+          "$ref": "fixture-manifest.schema.json#/properties/fixture_id"
+        },
+        "fixture_version": {
+          "const": 2
+        },
+        "materialization_record": {
+          "$ref": "#/$defs/boundFile"
+        },
+        "event_bytes": {
+          "$ref": "#/$defs/boundFile"
+        }
+      }
+    },
+    "reviewedMaterializations": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/reviewedMaterialization",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-ALGORITHM-FORBIDDEN-INTEGER-001"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/reviewedMaterialization",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-CRYPTO-SIGNATURE-MUTATION-001"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/reviewedMaterialization",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-MALFORMED-TRUNCATED-001"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/reviewedMaterialization",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-NONCANONICAL-NONSHORTEST-001"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/reviewedMaterialization",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-UNSUPPORTED-WIRE-001"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/reviewedMaterialization",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-VALID-GENESIS-001"
+            }
+          }
+        }
+      ],
+      "items": false,
+      "x-ion-sorted-by": [
+        "fixture_id"
+      ]
+    },
+    "derivationArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "byte_length",
+        "sha256",
+        "media_type"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/artifactPath"
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "media_type": {
+          "enum": [
+            "application/javascript",
+            "application/json"
+          ]
+        }
+      }
+    },
+    "derivationPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "designation",
+        "materialization_version",
+        "script",
+        "output"
+      ],
+      "properties": {
+        "designation": {
+          "enum": [
+            "original_discrepancy_preserved_not_selected",
+            "post_adr0010_selected_derivation"
+          ]
+        },
+        "materialization_version": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "script": {
+          "$ref": "#/$defs/derivationArtifact"
+        },
+        "output": {
+          "$ref": "#/$defs/derivationArtifact"
+        }
+      }
+    },
+    "derivationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "original_discrepancy",
+        "selected_derivation",
+        "selected_replay"
+      ],
+      "properties": {
+        "original_discrepancy": {
+          "$ref": "#/$defs/derivationPair",
+          "properties": {
+            "designation": {
+              "const": "original_discrepancy_preserved_not_selected"
+            },
+            "materialization_version": {
+              "const": 1
+            }
+          }
+        },
+        "selected_derivation": {
+          "$ref": "#/$defs/derivationPair",
+          "properties": {
+            "designation": {
+              "const": "post_adr0010_selected_derivation"
+            },
+            "materialization_version": {
+              "const": 2
+            }
+          }
+        },
+        "selected_replay": {
+          "$ref": "#/$defs/selectedReplay"
+        }
+      }
+    },
+    "selectedReplay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkout_classification",
+        "recorded_checkout_path",
+        "source_commit_sha",
+        "source_tree_sha",
+        "head_detached",
+        "repository_root_argument_mode",
+        "runtime",
+        "pre_replay_git_status_sha256",
+        "pre_replay_git_status_byte_length",
+        "post_replay_git_status_sha256",
+        "post_replay_git_status_byte_length",
+        "process_exit_code",
+        "stdout_sha256",
+        "stdout_byte_length",
+        "stderr_sha256",
+        "stderr_byte_length",
+        "cryptographic_checks"
+      ],
+      "properties": {
+        "checkout_classification": {
+          "const": "clean_detached_source_checkpoint"
+        },
+        "recorded_checkout_path": {
+          "const": "/tmp/ion-review-c040.ikaATt",
+          "description": "Ephemeral path of the recorded replay, not a future portability requirement."
+        },
+        "source_commit_sha": {
+          "const": "c0407b6ad5769a06ce9f5547509fe6aca4504920"
+        },
+        "source_tree_sha": {
+          "const": "f4c8659684e80ab0ec106af3297e0d98f3e04da9"
+        },
+        "head_detached": {
+          "const": true
+        },
+        "repository_root_argument_mode": {
+          "const": "explicit_positional_argument"
+        },
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "version",
+            "openssl_version"
+          ],
+          "properties": {
+            "name": {
+              "const": "node"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+            },
+            "openssl_version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+            }
+          }
+        },
+        "pre_replay_git_status_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "pre_replay_git_status_byte_length": {
+          "const": 0
+        },
+        "post_replay_git_status_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "post_replay_git_status_byte_length": {
+          "const": 0
+        },
+        "process_exit_code": {
+          "const": 0
+        },
+        "stdout_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "stdout_byte_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "stderr_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "stderr_byte_length": {
+          "const": 0
+        },
+        "cryptographic_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "valid_genesis_ed25519",
+            "signature_mutation_ed25519",
+            "verification_input"
+          ],
+          "properties": {
+            "valid_genesis_ed25519": {
+              "const": "verified"
+            },
+            "signature_mutation_ed25519": {
+              "const": "rejected_as_expected"
+            },
+            "verification_input": {
+              "const": "source_script_reconstructed_sig_structure_from_exact_v2_bytes_and_embedded_public_key"
+            }
+          }
+        }
+      }
+    },
+    "discrepancyResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "fixture_id",
+        "output_json_pointer",
+        "original_value",
+        "selected_value",
+        "structural_json_difference_count",
+        "decision_source",
+        "resolution_basis",
+        "preservation_rule"
+      ],
+      "properties": {
+        "status": {
+          "const": "resolved_by_post_derivation_protocol_decision"
+        },
+        "fixture_id": {
+          "const": "ION-G1-FX-ALGORITHM-FORBIDDEN-INTEGER-001"
+        },
+        "output_json_pointer": {
+          "const": "/ION-G1-FX-ALGORITHM-FORBIDDEN-INTEGER-001/expected/reasons/0/path"
+        },
+        "original_value": {
+          "const": "/envelope/protected/1"
+        },
+        "selected_value": {
+          "const": "/envelope/protected/alg"
+        },
+        "structural_json_difference_count": {
+          "const": 1
+        },
+        "decision_source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "path": {
+              "const": "decisions/architecture-decision-records/0010-gate1-operation-and-evidence-view-contract.md"
+            },
+            "sha256": {
+              "$ref": "verification-result.schema.json#/$defs/hex32"
+            }
+          }
+        },
+        "resolution_basis": {
+          "const": "ADR 0010 gives the semantic protected-header algorithm name as alg; numeric COSE label 1 is not exposed as a result-path segment."
+        },
+        "preservation_rule": {
+          "const": "Retain both original artifacts as discrepancy evidence; use only the post-ADR 0010 pair as the selected expected-result derivation."
+        }
+      }
+    },
+    "reviewClassification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_relationship",
+        "reviewer",
+        "human_review",
+        "organizational_independence",
+        "qualifying_independent_review",
+        "qualifying_gate_review"
+      ],
+      "properties": {
+        "project_relationship": {
+          "const": "same_project"
+        },
+        "reviewer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "identifier"
+          ],
+          "properties": {
+            "kind": {
+              "const": "codex_subagent"
+            },
+            "identifier": {
+              "const": "/root/six_fixture_expected_design"
+            }
+          }
+        },
+        "human_review": {
+          "const": false
+        },
+        "organizational_independence": {
+          "const": false
+        },
+        "qualifying_independent_review": {
+          "const": false
+        },
+        "qualifying_gate_review": {
+          "const": false
+        }
+      }
+    },
+    "reviewMethod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method_id",
+        "summary",
+        "outcome"
+      ],
+      "properties": {
+        "method_id": {
+          "enum": [
+            "byte_shape_mutation_audit",
+            "cryptographic_identifier_derivation",
+            "discrepancy_diff_and_decision_resolution",
+            "ed25519_signature_check",
+            "exact_materialization_reconciliation",
+            "expected_result_contract_validation",
+            "protocol_semantic_source_reading"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "outcome": {
+          "const": "performed_without_independence_claim"
+        }
+      }
+    },
+    "methods": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/reviewMethod"
+      },
+      "x-ion-sorted-by": [
+        "method_id"
+      ],
+      "x-ion-unique-by": [
+        "method_id"
+      ]
+    },
+    "exclusions": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "full_gate1_corpus_review",
+          "gate_pass_determination",
+          "human_review",
+          "organizationally_independent_review",
+          "qualifying_independent_review",
+          "role_execution",
+          "role_output_comparison",
+          "wasm_or_typescript_parity"
+        ]
+      },
+      "x-ion-sorted": "ascending-ascii"
+    },
+    "fixtureReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixture_id",
+        "review_outcome",
+        "event_sha256",
+        "evidence_view_id",
+        "computed_identifiers",
+        "expected_primary_verdict",
+        "expected_primary_reason_code",
+        "expected_primary_path",
+        "expected_disposition",
+        "review_summary",
+        "fixture_specific_limitations"
+      ],
+      "properties": {
+        "fixture_id": {
+          "$ref": "fixture-manifest.schema.json#/properties/fixture_id"
+        },
+        "review_outcome": {
+          "const": "selected_for_later_fixture_entry_attribution"
+        },
+        "event_sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "evidence_view_id": {
+          "$ref": "verification-result.schema.json#/$defs/evidenceViewId"
+        },
+        "computed_identifiers": {
+          "$ref": "verification-result.schema.json#/$defs/computedIdentifiers"
+        },
+        "expected_primary_verdict": {
+          "$ref": "verification-result.schema.json#/$defs/primaryVerdict"
+        },
+        "expected_primary_reason_code": {
+          "$ref": "verification-result.schema.json#/$defs/reasonCode"
+        },
+        "expected_primary_path": {
+          "$ref": "verification-result.schema.json#/$defs/reason/properties/path"
+        },
+        "expected_disposition": {
+          "$ref": "verification-result.schema.json#/$defs/disposition"
+        },
+        "review_summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 768
+        },
+        "fixture_specific_limitations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "x-ion-sorted": "ascending-ascii"
+        }
+      }
+    },
+    "fixtureReviews": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/fixtureReview",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-ALGORITHM-FORBIDDEN-INTEGER-001"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/fixtureReview",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-CRYPTO-SIGNATURE-MUTATION-001"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/fixtureReview",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-MALFORMED-TRUNCATED-001"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/fixtureReview",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-NONCANONICAL-NONSHORTEST-001"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/fixtureReview",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-UNSUPPORTED-WIRE-001"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/fixtureReview",
+          "properties": {
+            "fixture_id": {
+              "const": "ION-G1-FX-VALID-GENESIS-001"
+            }
+          }
+        }
+      ],
+      "items": false,
+      "x-ion-sorted-by": [
+        "fixture_id"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "expected_results_are_not_role_observations",
+          "human_review_absent",
+          "node_and_openssl_execution_is_not_a_formal_proof",
+          "organizational_independence_absent",
+          "protocol_decisions_remain_unratified_preview_material",
+          "recorded_clean_checkout_path_is_ephemeral",
+          "review_covers_only_six_materialized_fixtures",
+          "same_project_agent_review_only"
+        ]
+      },
+      "x-ion-sorted": "ascending-ascii"
+    },
+    "residualRisks": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "broader_adversarial_space_remains_untested",
+          "correlated_same_project_interpretation_error",
+          "cross_role_differential_evidence_absent",
+          "derivation_script_or_shared_crypto_runtime_defect",
+          "fixture_generator_and_materialization_need_separate_review",
+          "later_governing_source_change_can_invalidate_selected_results"
+        ]
+      },
+      "x-ion-sorted": "ascending-ascii"
+    },
+    "continuityEffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixture_attribution",
+        "maximum_fixture_evidence_state_enabled",
+        "governing_source_change",
+        "materialization_change",
+        "original_discrepancy",
+        "independent_review_credit",
+        "gate_effect"
+      ],
+      "properties": {
+        "fixture_attribution": {
+          "const": "may_reference_this_record_after_exact_selected_output_binding"
+        },
+        "maximum_fixture_evidence_state_enabled": {
+          "const": "implemented"
+        },
+        "governing_source_change": {
+          "const": "requires_new_versioned_review_record_before_reuse"
+        },
+        "materialization_change": {
+          "const": "requires_new_versioned_review_record_before_reuse"
+        },
+        "original_discrepancy": {
+          "const": "preserved_as_non_selected_continuity_evidence"
+        },
+        "independent_review_credit": {
+          "const": "none"
+        },
+        "gate_effect": {
+          "const": "none"
+        }
+      }
+    }
+  }
+}

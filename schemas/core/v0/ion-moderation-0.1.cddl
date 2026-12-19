@@ -1,0 +1,67 @@
+; Plural moderation profile — PROPOSED / UNRATIFIED.
+ion-moderation-record = [
+  payload: bstr .size (1..16200),
+  signature: bstr .size 64
+]
+
+ion-moderation-payload = {
+  0 => ["ion.moderation", 0, 1],
+  1 => 0..4,
+  2 => bstr .size 32,
+  3 => ion-classification / ion-policy / ion-decision / ion-appeal / ion-review
+}
+
+ion-classification = {
+  0 => ion-moderation-id,
+  1 => tstr .size (1..96),
+  2 => tstr .size (1..64),
+  3 => "ion.moderation.categories@0.1",
+  4 => [1*4 [0..3, 0..10000]],
+  5 => 0..10000,
+  6 => [*8 ion-moderation-id],
+  7 => ion-moderation-id,
+  8 => ion-safe-time
+}
+
+ion-policy = {
+  0 => tstr .size (1..96),
+  1 => 1..65535,
+  2 => tstr .size (1..64),
+  3 => [1*16 ion-rule],
+  4 => ion-moderation-action,
+  5 => tstr .size (1..160),
+  6 => ion-safe-time
+}
+
+ion-rule = [[1*8 [0..3, 0..1, 0..10000]], ion-moderation-action, tstr .size (1..64)]
+
+ion-decision = {
+  0 => ion-moderation-id,
+  1 => ion-moderation-id,
+  2 => [ion-moderation-id],
+  3 => tstr .size (1..64),
+  4 => ion-moderation-action,
+  5 => [1*8 tstr .size (1..64)],
+  6 => bool,
+  7 => ion-safe-time
+}
+
+ion-appeal = {
+  0 => ion-moderation-id,
+  1 => ion-moderation-id,
+  2 => ion-moderation-action,
+  3 => ion-safe-time
+}
+
+ion-review = {
+  0 => ion-moderation-id,
+  1 => ion-moderation-id / nil,
+  2 => ion-moderation-action,
+  3 => [1*8 tstr .size (1..64)],
+  4 => tstr .size (1..96),
+  5 => ion-safe-time
+}
+
+ion-moderation-action = 0..4
+ion-moderation-id = bstr .size 32
+ion-safe-time = 0..9007199254740991

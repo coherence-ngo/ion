@@ -1,0 +1,16 @@
+target/
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+*.ionvault
+*.ionpair
+*.seed
+*.pem
+*.key
+*.tgz
+*.tar.gz
+.ion-local/
+credential.bin
+provider-data.lock

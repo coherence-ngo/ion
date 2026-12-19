@@ -1,0 +1,44 @@
+; Founder-controlled development namespace — PROPOSED / UNRATIFIED.
+ion-dev-namespace-document = [
+  payload: bstr .size (1..8120),
+  signature: bstr .size 64
+]
+
+ion-dev-namespace-payload = {
+  0 => ["ion.dev-namespace", 0, 1],
+  1 => 0..4,
+  2 => ion-dev-id / nil,
+  3 => bstr .size 32,
+  4 => 0..9007199254740991,
+  5 => ion-dev-id / nil,
+  6 => ion-dev-genesis-body / ion-dev-amend-body /
+       ion-dev-grant-body / ion-dev-revoke-body / ion-dev-exercise-body
+}
+
+ion-dev-genesis-body = {
+  0 => bstr .size 32,
+  1 => ion-dev-id,
+  2 => "Development or founder-controlled namespace. Not Ion Democratic Community Profile conformant."
+}
+
+ion-dev-amend-body = {0 => ion-dev-id, 1 => ion-dev-id}
+
+ion-dev-grant-body = {
+  0 => ion-dev-id / nil,
+  1 => bstr .size 32,
+  2 => [1*4 0..3],
+  3 => [1*8 tstr .size (1..64)],
+  4 => 0..4,
+  5 => tstr .size (1..128)
+}
+
+ion-dev-revoke-body = {0 => ion-dev-id}
+
+ion-dev-exercise-body = {
+  0 => ion-dev-id,
+  1 => 0..3,
+  2 => [1*8 tstr .size (1..64)],
+  3 => ion-dev-id
+}
+
+ion-dev-id = bstr .size 32

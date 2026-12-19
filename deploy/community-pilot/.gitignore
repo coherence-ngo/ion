@@ -1,0 +1,4 @@
+state/
+backups/
+*.seed
+*.env

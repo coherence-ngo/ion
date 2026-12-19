@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "0.0.2-dev/verification-request.schema.json",
+  "title": "Ion Gate 1 verification request (0.0.2-dev)",
+  "description": "Successor request contract of the accepted ION-PROTO-2026-0002 reconciliation. It adds the closed claimed_authority_dependency carrier beside claimed_action_and_scope; every result and taxonomy definition remains the unchanged 0.0.1-dev shared package, referenced explicitly without shadowing. Rules 2-8 of the accepted proposal are pair/runtime-enforced because no static schema can inspect the selected subject event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "operation",
+    "subject_input_label",
+    "protocol_version",
+    "profiles",
+    "state_requirement",
+    "claimed_subject",
+    "claimed_action_and_scope",
+    "claimed_authority_dependency",
+    "observation_requirement",
+    "supplied_reference_ids",
+    "evidence_view_id",
+    "evaluation_point_ms",
+    "resource_limits",
+    "operation_limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.2-dev"
+    },
+    "operation": {
+      "$ref": "../verification-result.schema.json#/$defs/verificationOperation"
+    },
+    "subject_input_label": {
+      "$ref": "../verification-request.schema.json#/properties/subject_input_label"
+    },
+    "protocol_version": {
+      "$ref": "../verification-request.schema.json#/properties/protocol_version"
+    },
+    "profiles": {
+      "$ref": "../verification-request.schema.json#/properties/profiles"
+    },
+    "state_requirement": {
+      "$ref": "../verification-request.schema.json#/properties/state_requirement"
+    },
+    "claimed_subject": {
+      "$ref": "../verification-request.schema.json#/properties/claimed_subject"
+    },
+    "claimed_action_and_scope": {
+      "$ref": "../verification-request.schema.json#/properties/claimed_action_and_scope"
+    },
+    "claimed_authority_dependency": {
+      "$ref": "#/$defs/claimedAuthorityDependency"
+    },
+    "observation_requirement": {
+      "$ref": "../verification-request.schema.json#/properties/observation_requirement"
+    },
+    "supplied_reference_ids": {
+      "$ref": "../verification-request.schema.json#/properties/supplied_reference_ids"
+    },
+    "evidence_view_id": {
+      "$ref": "../verification-request.schema.json#/properties/evidence_view_id"
+    },
+    "evaluation_point_ms": {
+      "$ref": "../verification-request.schema.json#/properties/evaluation_point_ms"
+    },
+    "resource_limits": {
+      "$ref": "../verification-request.schema.json#/properties/resource_limits"
+    },
+    "operation_limitations": {
+      "$ref": "../verification-request.schema.json#/properties/operation_limitations"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "claimed_action_and_scope": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "claimed_action_and_scope"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claimed_authority_dependency": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "claimed_authority_dependency": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "claimed_authority_dependency"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claimed_action_and_scope": {
+            "$ref": "../verification-result.schema.json#/$defs/authorityScope"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "claimedAuthorityDependency": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "extension"
+          ],
+          "properties": {
+            "kind": {
+              "const": "selected_subject_optional_extension"
+            },
+            "extension": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "major",
+                "minor"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+                  "minLength": 3,
+                  "maxLength": 96
+                },
+                "major": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "minor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "The caller declares that the exact claimed_action_and_scope depends on one uniquely keyed optional extension entry selected from the exact signed subject. A false or malicious declaration can only deny authority. The matched entry must be unknown under the exact empty ion.core@0.0 registry bound to this contract version; key matching, precedence and the fail-closed absent-selector result are pair/runtime-enforced."
+    }
+  }
+}

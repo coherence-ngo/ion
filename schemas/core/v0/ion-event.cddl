@@ -1,0 +1,203 @@
+; Ion Core Preview 0 event envelope — DRAFT (profile ion.core@0.0)
+; Canonical prose: spec/events.md and spec/extensions-and-profiles.md
+; CDDL: RFC 8610. COSE structure: RFC 9052. Encoding: RFC 8949.
+;
+; This grammar captures structure and local cardinality/size limits. The prose
+; additionally requires core-deterministic encoding, aggregate depth/item limits,
+; sorted arrays, unique extension keys, cross-field rules, exact signature input,
+; and result codes from the sole registry in spec/conformance/verification-results.md.
+; [ION-ENG-007, ION-ENG-010, ION-ENG-034, ION-ENG-037]
+
+; One complete event is tagged COSE_Sign1 and no trailing byte is permitted.
+; Total encoded size is at most 65,536 bytes. [ION-CON-002,
+; ION-G1-IMPLEMENT-001, ION-G1-IMPLEMENT-003, ION-G1-IMPLEMENT-006]
+ion-event = #6.18(ion-cose-sign1)
+
+; Accepted events/encoders use protected bstr content exactly a1 01 27,
+; deterministic CBOR {1: -8};
+; the enclosing bstr begins 43 a1 01 27 (never 44). The unprotected map is empty;
+; the payload is inline; pure Ed25519 signatures are 64 bytes.
+; For EventId classification, prose separately recognizes a canonical protected
+; map {1: integer_alg}; alg != -8 receives an ID, then
+; ION.VERIFY.CRYPTO.ALGORITHM_FORBIDDEN, with no signature evaluation. This
+; accepted-event grammar intentionally remains exact.
+; [ION-CON-002, ION-CON-003, ION-ENG-003, ION-ENG-008, ION-ENG-034,
+; ION-G1-PASS-001, ION-G1-PASS-002]
+ion-cose-sign1 = [
+  protected: ion-protected,
+  unprotected: ion-unprotected,
+  payload: ion-payload,
+  signature: ion-signature
+]
+
+ion-protected = h'A10127'
+ion-unprotected = {}
+ion-signature = bstr .size 64
+
+; The bstr contains exactly one v0 payload map. [ION-ENG-009, ION-ENG-010,
+; ION-G1-IMPLEMENT-006]
+ion-payload = (bstr .size (1..61440)) .cbor ion-event-payload
+
+; Exactly fourteen integer-keyed members; no wildcard extension point exists at
+; this layer. [ION-CON-018, ION-ENG-010, ION-G1-PASS-003]
+ion-event-payload = {
+  0  => ion-wire-version,
+  1  => ion-profile-ref,
+  2  => ion-event-kind,
+  3  => ion-issuer-identity,
+  4  => ion-signing-key-ref,
+  5  => ion-signer-sequence,
+  6  => ion-signer-previous,
+  7  => ion-scope,
+  8  => ion-authored-at-ms,
+  9  => ion-body,
+  10 => ion-relationships,
+  11 => ion-capability-proofs,
+  12 => ion-critical-extensions,
+  13 => ion-optional-extensions
+}
+
+; This schema validates only supported wire version 0.0. Before selecting it, the
+; permanent version-neutral discovery parser reads one complete bounded
+; tag-18/four-item frame and
+; the inline payload map's first, unique key 0 as two ion-version-component
+; uints. Other fields are skipped generically, without a v0 canonicality claim.
+; An invalid frame is malformed; another in-range tuple is unsupported, never v0
+; and never eligible for a v0 EventId or cryptographic/profile result.
+; [ION-CON-003, ION-CON-028, ION-ENG-018, ION-ENG-028]
+ion-wire-version = [0, 0]
+
+; Profile IDs have the additional lowercase-ASCII grammar in the prose.
+; [ION-CON-018, ION-ENG-009, ION-ENG-010]
+ion-profile-ref = [
+  id: ion-profile-id,
+  major: ion-version-component,
+  minor: ion-version-component
+]
+ion-profile-id = tstr .size (3..96)
+ion-version-component = 0..65535
+
+; Event kinds have the additional lowercase-ASCII grammar in the prose.
+; [ION-ENG-009, ION-ENG-010]
+ion-event-kind = tstr .size (3..64)
+
+; Null issuer/key placeholders are permitted only for identity.genesis by the
+; prose cross-field rules. They do not define identity or key derivation.
+; [ION-CON-001, ION-ENG-037]
+ion-issuer-identity = ion-digest32 / nil
+ion-signing-key-ref = ion-digest32 / nil
+
+; Sequence/previous cross-field constraints are normative in spec/events.md.
+; The upper bound preserves exact integer behaviour across Rust, WASM, and JS.
+; [ION-CON-007, ION-ENG-010]
+ion-signer-sequence = ion-safe-uint
+ion-signer-previous = ion-digest32 / nil
+ion-scope = ion-digest32 / nil
+
+; Unsigned Unix epoch milliseconds, kept in the interoperable integer range.
+; Authored time remains a claim. [ION-CON-006, ION-ENG-012, ION-ENG-013]
+ion-safe-uint = 0..9007199254740991
+ion-authored-at-ms = ion-safe-uint
+
+; Body and extension bstrs each contain exactly one restricted deterministic CBOR
+; value. Aggregate nesting is 16 and aggregate decoded items are 2,048 in prose.
+; [ION-ENG-009, ION-ENG-010, ION-G1-IMPLEMENT-006]
+ion-body = (bstr .size (1..32768)) .cbor ion-value
+
+; Relationship order and uniqueness are prose constraints. [ION-CON-017,
+; ION-ENG-003, ION-ENG-010]
+ion-relationships = [0*32 ion-relationship]
+ion-relationship = [
+  kind: ion-event-kind,
+  target-type: ion-target-type,
+  target: ion-digest32
+]
+ion-target-type = 0..3
+
+; Capability proof IDs are sorted and unique by prose. A reference alone never
+; establishes authority. [ION-CON-016, ION-ENG-010, ION-ENG-011]
+ion-capability-proofs = [0*16 ion-digest32]
+
+; Critical and optional entries are separately bounded, sorted, unique, and
+; disjoint by prose. [ION-CON-018, ION-ENG-015, ION-ENG-016,
+; ION-G1-IMPLEMENT-007]
+ion-critical-extensions = [0*16 ion-extension]
+ion-optional-extensions = [0*32 ion-extension]
+ion-extension = [
+  id: ion-extension-id,
+  major: ion-version-component,
+  minor: ion-version-component,
+  value: ion-extension-value
+]
+ion-extension-id = tstr .size (3..96)
+ion-extension-value = (bstr .size (1..8192)) .cbor ion-value
+
+ion-digest32 = bstr .size 32
+
+; Wire v0 Ion values exclude floats, undefined, non-boolean simple values,
+; bignums, and every CBOR tag. All maps reject duplicate keys and use RFC 8949
+; deterministic ordering. [ION-ENG-003, ION-ENG-009, ION-G1-PASS-004]
+ion-value = ion-int / ion-bytes / ion-text / bool / nil /
+            ion-array / ion-map
+; uint/nint select only CBOR major types 0 and 1 and therefore exclude bignum tags.
+ion-int = uint / nint
+ion-bytes = bstr .size (0..16384)
+ion-text = tstr .size (0..16384)
+ion-array = [0*128 ion-value]
+ion-map = {0*64 ion-map-key => ion-value}
+ion-map-key = ion-int / ion-bytes / ion-text
+
+; Exact kind-specific Preview 0 body helpers selected by spec/events.md and
+; proposed ADR 0006. These maps have no wildcard member. CDDL does not express
+; their event_kind-dependent selection or ASCII order/uniqueness constraints.
+; [ION-CON-001, ION-CON-016, ION-ENG-003, ION-ENG-008, ION-ENG-037,
+; ION-G1-IMPLEMENT-004]
+ion-ed25519-public-cose-key = {
+  1  => 1,               ; kty: OKP
+  3  => -8,              ; alg: EdDSA, restricted to pure Ed25519
+  -1 => 6,               ; crv: Ed25519
+  -2 => bstr .size 32    ; x: public key bytes
+}
+; Deterministic encoded descriptor bytes are A4010103272006215820 || x (42 bytes).
+
+ion-identity-genesis-body = {
+  0 => ion-ed25519-public-cose-key,
+  1 => bstr .size 32
+}
+ion-identity-genesis-body-bytes =
+  (bstr .size (1..32768)) .cbor ion-identity-genesis-body
+
+ion-key-delegate-body = {
+  0 => ion-ed25519-public-cose-key,
+  1 => [1*128 ion-event-kind],
+  2 => ion-safe-uint / nil
+}
+; Permitted kinds are unique ordinary syntactically valid IDs in strictly
+; increasing ASCII-byte order. Prose excludes identity.genesis, key.delegate,
+; key.revoke, key.rotate, and
+; identity.retire. CDDL cannot express this exclusion or support status; an
+; otherwise unsupported kind remains unsupported when later used.
+ion-key-delegate-body-bytes =
+  (bstr .size (1..32768)) .cbor ion-key-delegate-body
+
+; Fixture helper: this is the exact COSE Sig_structure before deterministic CBOR
+; encoding. The final element is the exact payload bytes. [ION-ENG-003,
+; ION-G1-IMPLEMENT-003, ION-G1-PASS-002]
+ion-signature-structure = [
+  context: "Signature1",
+  body-protected: h'A10127',
+  external-aad: ion-signature-domain,
+  payload: bstr
+]
+ion-signature-domain = h'696F6E3A6576656E743A7369676E61747572653A763000'
+
+; Fixture helper for SHA-256(domain || complete-event-bytes).
+; [ION-CON-003, ION-G1-IMPLEMENT-002, ION-G1-PASS-001]
+ion-event-id-domain = h'696F6E3A6576656E743A69643A763000'
+
+; Fixture helpers for proposed ADR 0006 identifier derivation. The functions are
+; SHA-256(domain || input) as specified in spec/events.md; CDDL only fixes bytes.
+ion-identity-id-domain = h'696F6E3A6964656E746974793A69643A763000'
+ion-key-fingerprint-domain =
+  h'696F6E3A6B65793A66696E6765727072696E743A763000'
+ion-key-id-domain = h'696F6E3A6B65793A69643A763000'

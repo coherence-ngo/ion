@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fixture-manifest.schema.json",
+  "title": "Ion Gate 1 fixture manifest entry",
+  "description": "One immutable Gate 1 fixture entry. Expected data is withheld from semantic execution and loaded only by the comparison step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "taxonomy_version",
+    "fixture_id",
+    "fixture_version",
+    "case_family",
+    "requirements",
+    "canonical_source_digest",
+    "materialization",
+    "input_files",
+    "verification_request",
+    "expected",
+    "evidence",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.1-dev"
+    },
+    "taxonomy_version": {
+      "const": "0.0.1-dev"
+    },
+    "fixture_id": {
+      "type": "string",
+      "pattern": "^ION-G1-FX-[A-Z0-9]+(?:-[A-Z0-9]+)*$",
+      "maxLength": 128
+    },
+    "fixture_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "case_family": {
+      "enum": [
+        "conflicting",
+        "downgrade",
+        "extensions",
+        "identifier_mismatch",
+        "invalid_algorithm",
+        "invalid_cryptography",
+        "invalid_semantics",
+        "malformed",
+        "migration",
+        "multiple_fault",
+        "noncanonical",
+        "resource_bounds",
+        "signer_chain",
+        "strict_ed25519",
+        "unobserved",
+        "unsupported_event_kind",
+        "unsupported_profile",
+        "unsupported_protocol_version",
+        "unverified",
+        "valid",
+        "authority"
+      ]
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^ION-(?:(?:CON|ECON|METHOD|ENG)-[0-9]{3}|G1-[A-Z0-9]+(?:-[A-Z0-9]+)*)$"
+      },
+      "x-ion-sorted": "ascending-ascii"
+    },
+    "canonical_source_digest": {
+      "$ref": "verification-result.schema.json#/$defs/hex32"
+    },
+    "materialization": {
+      "$ref": "#/$defs/materializationProvenance"
+    },
+    "input_files": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1025,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/inputFile"
+      },
+      "x-ion-unique-by": [
+        "path"
+      ],
+      "x-ion-sorted-by": [
+        "path"
+      ],
+      "x-ion-aggregate-byte-length-maximum": 16777217,
+      "description": "Bounded corpus-host container, not the protocol acceptance limit. It admits the exact one-over hostile cases: at most 1,025 described input objects and at most 16,777,217 aggregate described bytes. The verification request retains the protocol limits of 1,024 objects and 16,777,216 bytes, which every role enforces before per-object allocation or cryptography."
+    },
+    "verification_request": {
+      "$ref": "verification-request.schema.json"
+    },
+    "expected": {
+      "$ref": "verification-result.schema.json"
+    },
+    "evidence": {
+      "$ref": "#/$defs/fixtureEvidence"
+    },
+    "limitations": {
+      "$ref": "verification-result.schema.json#/$defs/stringSet"
+    }
+  },
+  "$defs": {
+    "inputFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "fixture_input_label",
+        "media_type",
+        "byte_length",
+        "sha256",
+        "purpose"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(?:/[A-Za-z0-9_][A-Za-z0-9._-]*)*$",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Canonical repository-relative path with no absolute, empty, dot, or dot-dot segment. Consumers must also resolve it beneath the corpus root and reject symlinks before reading."
+        },
+        "fixture_input_label": {
+          "$ref": "verification-result.schema.json#/$defs/fixtureInputSubject/properties/fixture_input_label",
+          "description": "Stable fixture-local subject label supplied to every role when hostile bytes cannot safely acquire a protocol identifier. It is independent of repository layout."
+        },
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+(?:;[ -~]+)?$",
+          "maxLength": 255
+        },
+        "byte_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        },
+        "sha256": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "materializationProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generator_id",
+        "generator_version",
+        "generator_source_digest",
+        "recipe_id",
+        "recipe_version",
+        "recipe_digest",
+        "source_refs",
+        "deterministic",
+        "generator_emitted_expected_result",
+        "private_key_material_in_inputs"
+      ],
+      "properties": {
+        "generator_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$",
+          "minLength": 3,
+          "maxLength": 96
+        },
+        "generator_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+          "maxLength": 64
+        },
+        "generator_source_digest": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "recipe_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{2,255}$"
+        },
+        "recipe_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "recipe_digest": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:ion-spec|SRC-[A-Z0-9-]+(?:#[A-Z0-9.-]+)?)$",
+            "maxLength": 256
+          },
+          "x-ion-sorted": "ascending-ascii"
+        },
+        "deterministic": {
+          "const": true
+        },
+        "generator_emitted_expected_result": {
+          "const": false,
+          "description": "The generator emits bytes and provenance before separately reviewed expected answers are attached."
+        },
+        "private_key_material_in_inputs": {
+          "const": false
+        }
+      }
+    },
+    "fixtureEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "expected_result_source_revision",
+        "expected_result_review_record_id",
+        "observed_result_report_ids",
+        "known_disagreements",
+        "independent_review_record_ids",
+        "limitations"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "planned",
+            "implemented",
+            "observed-pass",
+            "observed-fail",
+            "blocked"
+          ]
+        },
+        "expected_result_source_revision": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_result_review_record_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_result_report_ids": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        },
+        "known_disagreements": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        },
+        "independent_review_record_ids": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        },
+        "limitations": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "observed-pass"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "observed_result_report_ids": {
+                "minItems": 4
+              },
+              "known_disagreements": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

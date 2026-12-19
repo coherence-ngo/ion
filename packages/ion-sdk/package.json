@@ -1,0 +1,53 @@
+{
+  "name": "@ion-protocol/sdk",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "description": "Unpublished service-free Ion verification and profile reconstruction SDK candidate",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js",
+      "default": "./dist/node.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js",
+      "default": "./dist/browser.js"
+    },
+    "./worker": {
+      "types": "./dist/worker.d.ts",
+      "import": "./dist/worker.js",
+      "default": "./dist/worker.js"
+    },
+    "./artifact-manifest.json": {
+      "default": "./dist/artifact-manifest.json"
+    }
+  },
+  "files": [
+    "dist/",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build-package.mjs",
+    "build:wasm-node": "node ./scripts/build-wasm.mjs",
+    "typecheck": "tsc -p ./tsconfig.json",
+    "check": "pnpm typecheck && pnpm test && pnpm check:package",
+    "check:package": "pnpm build && node ./scripts/verify-package.mjs",
+    "prepack": "pnpm build",
+    "test": "node --test ./test/ion-sdk.test.ts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

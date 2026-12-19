@@ -1,0 +1,17 @@
+{
+  "name": "ion-protocol-source-preview",
+  "version": "0.1.0-preview.2",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build:sdk": "pnpm --filter @ion-protocol/sdk build",
+    "demo:exit": "node tools/ion-preview-demo/index.mjs run",
+    "test:core": "cargo test --workspace --locked",
+    "test:integration": "pnpm --filter @ion-protocol/integration-kit check"
+  }
+}

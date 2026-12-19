@@ -1,0 +1,39 @@
+{
+  "name": "@ion-protocol/integration-kit",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "description": "Unpublished deterministic local mock provider and public fixture server for BYO Ion clients",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": "./src/provider.mjs",
+    "./proof": "./src/proof.mjs",
+    "./byo-author": "./src/byo-author.mjs",
+    "./fixtures/public-fixtures.json": "./fixtures/public-fixtures.json"
+  },
+  "bin": {
+    "ion-mock-provider": "./bin/ion-mock-provider.mjs",
+    "ion-integration-proof": "./bin/ion-integration-proof.mjs",
+    "ion-byo-author": "./bin/ion-byo-author.mjs"
+  },
+  "files": [
+    "bin/",
+    "fixtures/",
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "build:sdk": "pnpm --filter @ion-protocol/sdk build",
+    "start": "pnpm build:sdk && node ./bin/ion-mock-provider.mjs",
+    "proof": "pnpm build:sdk && node ./bin/ion-integration-proof.mjs",
+    "test": "pnpm build:sdk && node --test ./test/integration-kit.test.mjs",
+    "check": "pnpm build:sdk && node --check ./src/provider.mjs && node --check ./src/proof.mjs && node --check ./src/byo-author.mjs && node --check ./bin/ion-byo-author.mjs && node --test ./test/integration-kit.test.mjs && node ./bin/ion-integration-proof.mjs"
+  },
+  "dependencies": {
+    "@ion-protocol/sdk": "workspace:*"
+  }
+}

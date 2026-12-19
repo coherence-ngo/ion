@@ -1,0 +1,29 @@
+[package]
+name = "ion-vault"
+description = "Portable encrypted local-secret container for the proposed Ion Core 0.1 profile"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[lib]
+name = "ion_vault"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ion-vault"
+path = "src/main.rs"
+
+[dependencies]
+argon2 = "=0.5.3"
+chacha20poly1305 = { version = "=0.10.1", features = ["std"] }
+ed25519-dalek = "=3.0.0"
+getrandom = "=0.3.4"
+ion-core = { path = "../../crates/ion-core" }
+minicbor = { version = "=2.3.0", features = ["alloc"] }
+thiserror = "=2.0.19"
+zeroize = { version = "=1.8.2", features = ["alloc"] }
+

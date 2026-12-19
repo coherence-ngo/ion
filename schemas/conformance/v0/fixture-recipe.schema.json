@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fixture-recipe.schema.json",
+  "title": "Ion Gate 1 bytes-first fixture recipe",
+  "description": "A closed active-version-2 executable construction recipe. It contains no expected verification result; version 1 survives only as digest-pinned materialization history.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recipe_id",
+    "recipe_version",
+    "fixture_id",
+    "fixture_version",
+    "case_family",
+    "requirements",
+    "source_refs",
+    "input",
+    "construction",
+    "assertions"
+  ],
+  "properties": {
+    "recipe_id": {
+      "type": "string",
+      "pattern": "^ION-G1-FX-[A-Z0-9]+(?:-[A-Z0-9]+)*/v[1-9][0-9]*$",
+      "maxLength": 160
+    },
+    "recipe_version": {
+      "const": 2
+    },
+    "fixture_id": {
+      "enum": [
+        "ION-G1-FX-ALGORITHM-FORBIDDEN-INTEGER-001",
+        "ION-G1-FX-CRYPTO-SIGNATURE-MUTATION-001",
+        "ION-G1-FX-MALFORMED-TRUNCATED-001",
+        "ION-G1-FX-NONCANONICAL-NONSHORTEST-001",
+        "ION-G1-FX-UNSUPPORTED-WIRE-001",
+        "ION-G1-FX-VALID-GENESIS-001"
+      ]
+    },
+    "fixture_version": {
+      "const": 2
+    },
+    "case_family": {
+      "$ref": "fixture-manifest.schema.json#/properties/case_family"
+    },
+    "requirements": {
+      "$ref": "fixture-manifest.schema.json#/properties/requirements"
+    },
+    "source_refs": {
+      "$ref": "fixture-manifest.schema.json#/$defs/materializationProvenance/properties/source_refs"
+    },
+    "input": {
+      "$ref": "#/$defs/input"
+    },
+    "construction": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/canonicalGenesisConstruction"
+        },
+        {
+          "$ref": "#/$defs/boundedDispatchConstruction"
+        },
+        {
+          "$ref": "#/$defs/mutationConstruction"
+        }
+      ]
+    },
+    "assertions": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/baseAssertions"
+        },
+        {
+          "$ref": "#/$defs/mutationAssertions"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "construction": {
+            "properties": {
+              "kind": {
+                "const": "mutate_canonical_genesis"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "construction"
+        ]
+      },
+      "then": {
+        "properties": {
+          "assertions": {
+            "$ref": "#/$defs/mutationAssertions"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "assertions": {
+            "$ref": "#/$defs/baseAssertions"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "hex32": {
+      "$ref": "verification-result.schema.json#/$defs/hex32"
+    },
+    "hexBytes": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{2})*$",
+      "maxLength": 131072
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_name",
+        "fixture_input_label",
+        "media_type",
+        "purpose"
+      ],
+      "properties": {
+        "file_name": {
+          "const": "event.cbor"
+        },
+        "fixture_input_label": {
+          "$ref": "verification-result.schema.json#/$defs/fixtureInputSubject/properties/fixture_input_label"
+        },
+        "media_type": {
+          "const": "application/cbor"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "canonicalGenesisConstruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "public_test_key_selector",
+        "fixed_public_nonce_hex",
+        "fixed_authored_at_ms"
+      ],
+      "properties": {
+        "kind": {
+          "const": "canonical_genesis"
+        },
+        "public_test_key_selector": {
+          "const": "RFC8032-SECTION-7.1-TEST-1"
+        },
+        "fixed_public_nonce_hex": {
+          "$ref": "#/$defs/hex32"
+        },
+        "fixed_authored_at_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "boundedDispatchConstruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "wire_version",
+        "protected_bytes_hex",
+        "unprotected_pairs",
+        "signature_bytes_hex"
+      ],
+      "properties": {
+        "kind": {
+          "const": "bounded_dispatch_frame"
+        },
+        "wire_version": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          ],
+          "items": false
+        },
+        "protected_bytes_hex": {
+          "$ref": "#/$defs/hexBytes"
+        },
+        "unprotected_pairs": {
+          "const": 0
+        },
+        "signature_bytes_hex": {
+          "$ref": "#/$defs/hexBytes"
+        }
+      }
+    },
+    "mutationConstruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "preimage_fixture_id",
+        "operation"
+      ],
+      "properties": {
+        "kind": {
+          "const": "mutate_canonical_genesis"
+        },
+        "preimage_fixture_id": {
+          "const": "ION-G1-FX-VALID-GENESIS-001"
+        },
+        "operation": {
+          "enum": [
+            "remove_final_octet",
+            "replace_outer_array_header_with_nonshortest_length",
+            "replace_protected_algorithm_minus_8_with_minus_7",
+            "xor_signature_scalar_first_octet_lsb"
+          ]
+        }
+      }
+    },
+    "baseAssertions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_genesis_sha256",
+        "output_sha256",
+        "output_byte_length"
+      ],
+      "properties": {
+        "canonical_genesis_sha256": {
+          "$ref": "#/$defs/hex32"
+        },
+        "output_sha256": {
+          "$ref": "#/$defs/hex32"
+        },
+        "output_byte_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        }
+      }
+    },
+    "mutationAssertions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_genesis_sha256",
+        "preimage_sha256",
+        "mutation",
+        "output_sha256",
+        "output_byte_length"
+      ],
+      "properties": {
+        "canonical_genesis_sha256": {
+          "$ref": "#/$defs/hex32"
+        },
+        "preimage_sha256": {
+          "$ref": "#/$defs/hex32"
+        },
+        "mutation": {
+          "$ref": "#/$defs/mutationAssertion"
+        },
+        "output_sha256": {
+          "$ref": "#/$defs/hex32"
+        },
+        "output_byte_length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        }
+      }
+    },
+    "mutationAssertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "absolute_offset",
+        "before_hex",
+        "after_hex"
+      ],
+      "properties": {
+        "absolute_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "before_hex": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{2})+$",
+          "maxLength": 131072
+        },
+        "after_hex": {
+          "$ref": "#/$defs/hexBytes"
+        }
+      }
+    }
+  }
+}

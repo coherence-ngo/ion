@@ -1,0 +1,136 @@
+; Ion founder-controlled namespace profile 0.3 — PROPOSED / UNRATIFIED.
+; Canonical prose: spec/profiles/ion-dev-namespace-0.3.md.
+; This version does not reinterpret 0.1 components or 0.2 events.
+
+ion-dev-namespace-0-3-event = #6.18([
+  protected: h'A10127',
+  unprotected: {},
+  payload: (bstr .size (1..61440)) .cbor ion-dev-namespace-0-3-payload,
+  signature: bstr .size 64
+])
+
+ion-dev-namespace-0-3-payload = {
+  0  => [0, 0],
+  1  => ["ion.dev-namespace", 0, 3],
+  2  => ion-dev-namespace-0-3-kind,
+  3  => ion-dev-namespace-0-3-id,
+  4  => ion-dev-namespace-0-3-id,
+  5  => 0..9007199254740991,
+  6  => ion-dev-namespace-0-3-id / nil,
+  7  => ion-dev-namespace-0-3-id / nil,
+  8  => 0..9007199254740991,
+  9  => (bstr .size (1..8192)) .cbor ion-dev-namespace-0-3-body,
+  10 => [],
+  11 => [1*5 ion-dev-namespace-0-3-id],
+  12 => [],
+  13 => []
+}
+
+ion-dev-namespace-0-3-kind =
+  "namespace.genesis" /
+  "namespace.amend" /
+  "namespace.controller-succeed" /
+  "capability.grant" /
+  "capability.revoke" /
+  "capability.exercise"
+
+ion-dev-namespace-0-3-body =
+  ion-dev-namespace-0-3-genesis-body /
+  ion-dev-namespace-0-3-amend-body /
+  ion-dev-namespace-0-3-controller-succeed-body /
+  ion-dev-namespace-0-3-root-grant-body /
+  ion-dev-namespace-0-3-child-grant-body /
+  ion-dev-namespace-0-3-revoke-body /
+  ion-dev-namespace-0-3-exercise-body
+
+ion-dev-namespace-0-3-genesis-body = {
+  0 => bstr .size 32,
+  1 => ion-dev-namespace-0-3-id,
+  2 => ion-dev-namespace-0-3-id,
+  3 => ion-dev-namespace-0-3-id,
+  4 => tstr .size (1..128),
+  5 => "Development or founder-controlled namespace. Not Ion Democratic Community Profile conformant."
+}
+
+ion-dev-namespace-0-3-amend-body = {
+  0 => ion-dev-namespace-0-3-id,
+  1 => ion-dev-namespace-0-3-id,
+  2 => ion-dev-namespace-0-3-id
+}
+
+ion-dev-namespace-0-3-controller-succeed-body = {
+  0 => ion-dev-namespace-0-3-id,
+  1 => ion-dev-namespace-0-3-id,
+  2 => ion-dev-namespace-0-3-id,
+  3 => ion-dev-namespace-0-3-id,
+  4 => bstr .size 32,
+  5 => tstr .size (1..128),
+  6 => bstr .size 64
+}
+
+ion-dev-namespace-0-3-root-grant-body = {
+  0  => bstr .size 32,
+  1  => ion-dev-namespace-0-3-id,
+  2  => ion-dev-namespace-0-3-id,
+  3  => ion-dev-namespace-0-3-id,
+  4  => ion-dev-namespace-0-3-actions,
+  5  => ion-dev-namespace-0-3-path,
+  6  => 0..4,
+  7  => ion-dev-namespace-0-3-expiry,
+  8  => ion-dev-namespace-0-3-id,
+  9  => ion-dev-namespace-0-3-id,
+  10 => tstr .size (1..128)
+}
+
+ion-dev-namespace-0-3-child-grant-body = {
+  0 => bstr .size 32,
+  1 => ion-dev-namespace-0-3-id,
+  2 => ion-dev-namespace-0-3-id,
+  3 => ion-dev-namespace-0-3-id,
+  4 => ion-dev-namespace-0-3-id,
+  5 => ion-dev-namespace-0-3-actions,
+  6 => ion-dev-namespace-0-3-path,
+  7 => 0..4,
+  8 => ion-dev-namespace-0-3-expiry
+}
+
+ion-dev-namespace-0-3-revoke-body = {
+  0 => ion-dev-namespace-0-3-id,
+  1 => ion-dev-namespace-0-3-id
+}
+
+ion-dev-namespace-0-3-exercise-body = {
+  0 => ion-dev-namespace-0-3-id,
+  1 => 0..3,
+  2 => ion-dev-namespace-0-3-path,
+  3 => ion-dev-namespace-0-3-id
+}
+
+ion-dev-namespace-0-3-actions = [1*4 0..3]
+ion-dev-namespace-0-3-path = [1*8 tstr .size (1..64)]
+ion-dev-namespace-0-3-expiry = 0..9007199254740991 / nil
+ion-dev-namespace-0-3-id = bstr .size 32
+
+ion-dev-namespace-0-3-controller-acceptance = [
+  "ion:dev-namespace:controller-accept:v0.3",
+  namespace-id: ion-dev-namespace-0-3-id,
+  expected-controller-state: ion-dev-namespace-0-3-id,
+  constitution-event: ion-dev-namespace-0-3-id,
+  current-controller-identity: ion-dev-namespace-0-3-id,
+  current-controller-key: ion-dev-namespace-0-3-id,
+  successor-controller-identity: ion-dev-namespace-0-3-id,
+  successor-controller-key: ion-dev-namespace-0-3-id,
+  succession-nonce: bstr .size 32,
+  successor-attribution: tstr .size (1..128)
+]
+
+; CDDL cannot express these cross-field rules: genesis alone has null scope;
+; other events use the exact NamespaceId; body and exact proof set are selected
+; by kind; paths are lowercase ASCII; actions/proofs are sorted and unique;
+; keys have exact dedicated Core roles; signer previous is null iff sequence is
+; zero; child authority attenuates actions/scope/expiry/depth; controller and
+; constitution changes use unique compare-and-swap chains; non-null expiry is
+; attributable but cannot authorize in 0.3.
+
+ion-dev-namespace-0-3-namespace-id-domain =
+  h'696F6E3A6E616D6573706163653A69643A76302E3300'

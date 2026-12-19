@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!.dockerignore
+!docker-workspace.Cargo.toml
+!Cargo.toml
+!Cargo.lock
+!src/
+!src/**

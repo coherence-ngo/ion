@@ -1,0 +1,664 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "role-claim.schema.json",
+  "title": "Ion Gate 1 role claim",
+  "description": "A bounded, role-scoped evidence claim. It is not full-Core conformance or independent review evidence. Schema validation is structural only; a claim citing a report also requires exact-byte cross-artifact runtime validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim_schema_version",
+    "claim_id",
+    "gate_id",
+    "role_id",
+    "run_id",
+    "protocol_and_profile_versions",
+    "source_revision",
+    "source_tree_digest",
+    "build_or_artifact_digest",
+    "dependency_lock_digest",
+    "fixture_set_id",
+    "fixture_manifest_digest",
+    "verdict_taxonomy_version",
+    "execution_environment",
+    "started_at",
+    "finished_at",
+    "result_report_digest",
+    "fixture_counts_by_primary_verdict",
+    "observed_status",
+    "known_disagreements",
+    "evidence",
+    "limitations"
+  ],
+  "properties": {
+    "claim_schema_version": {
+      "const": "0.0.1-dev"
+    },
+    "claim_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{2,255}$"
+    },
+    "gate_id": {
+      "const": "ION-G1"
+    },
+    "role_id": {
+      "enum": [
+        "rust-core",
+        "wasm-binding",
+        "typescript-sdk",
+        "independent-fixture-checker"
+      ]
+    },
+    "run_id": {
+      "oneOf": [
+        {
+          "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Exact opaque run identifier from the bound role result report. It is null exactly when result_report_digest is null."
+    },
+    "protocol_and_profile_versions": {
+      "$ref": "verification-result.schema.json#/$defs/declaredVersions",
+      "properties": {
+        "wire": {
+          "$ref": "verification-result.schema.json#/$defs/wireVersion"
+        }
+      }
+    },
+    "source_revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "source_tree_digest": {
+      "$ref": "verification-result.schema.json#/$defs/hex32"
+    },
+    "build_or_artifact_digest": {
+      "$ref": "#/$defs/nullableHex32"
+    },
+    "dependency_lock_digest": {
+      "$ref": "#/$defs/nullableHex32"
+    },
+    "fixture_set_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._/-]{2,127}$"
+    },
+    "fixture_manifest_digest": {
+      "$ref": "verification-result.schema.json#/$defs/hex32"
+    },
+    "verdict_taxonomy_version": {
+      "const": "0.0.1-dev"
+    },
+    "execution_environment": {
+      "$ref": "#/$defs/executionEnvironment"
+    },
+    "started_at": {
+      "$ref": "#/$defs/nullableDateTime"
+    },
+    "finished_at": {
+      "$ref": "#/$defs/nullableDateTime"
+    },
+    "result_report_digest": {
+      "$ref": "#/$defs/nullableHex32"
+    },
+    "fixture_counts_by_primary_verdict": {
+      "$ref": "#/$defs/verdictCounts"
+    },
+    "observed_status": {
+      "enum": [
+        "not-run",
+        "observed-pass",
+        "observed-fail",
+        "blocked"
+      ]
+    },
+    "known_disagreements": {
+      "$ref": "verification-result.schema.json#/$defs/stringSet"
+    },
+    "evidence": {
+      "$ref": "#/$defs/claimEvidence"
+    },
+    "limitations": {
+      "$ref": "verification-result.schema.json#/$defs/stringSet"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "observed_status": {
+            "const": "observed-pass"
+          }
+        },
+        "required": [
+          "observed_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "build_or_artifact_digest": {
+            "$ref": "verification-result.schema.json#/$defs/hex32"
+          },
+          "dependency_lock_digest": {
+            "$ref": "verification-result.schema.json#/$defs/hex32"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "result_report_digest": {
+            "$ref": "verification-result.schema.json#/$defs/hex32"
+          },
+          "run_id": {
+            "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+          },
+          "fixture_counts_by_primary_verdict": {
+            "$ref": "#/$defs/nonzeroVerdictCounts"
+          },
+          "known_disagreements": {
+            "maxItems": 0
+          },
+          "evidence": {
+            "properties": {
+              "exact_command": {
+                "type": "string",
+                "minLength": 1
+              },
+              "exit_status": {
+                "const": 0
+              },
+              "bound_fixture_count": {
+                "const": 85
+              },
+              "bound_corpus_complete": {
+                "const": true
+              },
+              "outcome_coverage_complete": {
+                "const": true
+              },
+              "execution_success": {
+                "const": true
+              },
+              "fixture_manifest_verified": {
+                "const": true
+              },
+              "result_report_unfiltered": {
+                "const": true
+              },
+              "skipped_fixture_ids": {
+                "maxItems": 0
+              },
+              "filtered_fixture_ids": {
+                "maxItems": 0
+              },
+              "crashes": {
+                "maxItems": 0
+              },
+              "timeouts": {
+                "maxItems": 0
+              },
+              "nondeterminism": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "observed_status": {
+            "const": "observed-fail"
+          }
+        },
+        "required": [
+          "observed_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "run_id": {
+            "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result_report_digest": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result_report_digest"
+        ]
+      },
+      "then": {
+        "properties": {
+          "run_id": {
+            "$ref": "role-run-request.schema.json#/$defs/opaqueKey"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result_report_digest": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "result_report_digest"
+        ]
+      },
+      "then": {
+        "properties": {
+          "run_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "role_id": {
+            "const": "independent-fixture-checker"
+          },
+          "observed_status": {
+            "const": "observed-pass"
+          }
+        },
+        "required": [
+          "role_id",
+          "observed_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "source_isolation": {
+                "$ref": "#/$defs/sourceIsolationEvidence"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "observed_status": {
+            "const": "not-run"
+          }
+        },
+        "required": [
+          "observed_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "started_at": {
+            "type": "null"
+          },
+          "finished_at": {
+            "type": "null"
+          },
+          "result_report_digest": {
+            "type": "null"
+          },
+          "run_id": {
+            "type": "null"
+          },
+          "fixture_counts_by_primary_verdict": {
+            "$ref": "#/$defs/zeroVerdictCounts"
+          },
+          "evidence": {
+            "properties": {
+              "exact_command": {
+                "type": "null"
+              },
+              "exit_status": {
+                "type": "null"
+              },
+              "bound_fixture_count": {
+                "const": 0
+              },
+              "bound_corpus_complete": {
+                "const": false
+              },
+              "outcome_coverage_complete": {
+                "const": false
+              },
+              "execution_success": {
+                "const": false
+              },
+              "result_report_unfiltered": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "zeroVerdictCounts": {
+      "const": {
+        "malformed": 0,
+        "noncanonical": 0,
+        "unsupported_protocol_version": 0,
+        "unsupported_algorithm": 0,
+        "invalid_signature": 0,
+        "identifier_mismatch": 0,
+        "unsupported_event_kind": 0,
+        "semantic_invalid": 0,
+        "unsupported_critical_extension": 0,
+        "unsupported_profile": 0,
+        "conflicting": 0,
+        "unobserved": 0,
+        "unverified": 0,
+        "valid_non_authoritative": 0,
+        "valid_authoritative_within_scope": 0
+      }
+    },
+    "nonzeroVerdictCounts": {
+      "not": {
+        "$ref": "#/$defs/zeroVerdictCounts"
+      }
+    },
+    "nullableHex32": {
+      "oneOf": [
+        {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nullableDateTime": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "executionEnvironment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operating_system",
+        "architecture",
+        "runtime",
+        "compiler",
+        "target",
+        "features"
+      ],
+      "properties": {
+        "operating_system": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "runtime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "compiler": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "features": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        }
+      }
+    },
+    "verdictCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "malformed",
+        "noncanonical",
+        "unsupported_protocol_version",
+        "unsupported_algorithm",
+        "invalid_signature",
+        "identifier_mismatch",
+        "unsupported_event_kind",
+        "semantic_invalid",
+        "unsupported_critical_extension",
+        "unsupported_profile",
+        "conflicting",
+        "unobserved",
+        "unverified",
+        "valid_non_authoritative",
+        "valid_authoritative_within_scope"
+      ],
+      "properties": {
+        "malformed": {
+          "$ref": "#/$defs/count"
+        },
+        "noncanonical": {
+          "$ref": "#/$defs/count"
+        },
+        "unsupported_protocol_version": {
+          "$ref": "#/$defs/count"
+        },
+        "unsupported_algorithm": {
+          "const": 0,
+          "description": "Reserved taxonomy row. Preview 0 event.verify permits only algorithm -8, so no result can carry the permitted-but-unimplemented verdict."
+        },
+        "invalid_signature": {
+          "$ref": "#/$defs/count"
+        },
+        "identifier_mismatch": {
+          "$ref": "#/$defs/count"
+        },
+        "unsupported_event_kind": {
+          "$ref": "#/$defs/count"
+        },
+        "semantic_invalid": {
+          "$ref": "#/$defs/count"
+        },
+        "unsupported_critical_extension": {
+          "$ref": "#/$defs/count"
+        },
+        "unsupported_profile": {
+          "$ref": "#/$defs/count"
+        },
+        "conflicting": {
+          "$ref": "#/$defs/count"
+        },
+        "unobserved": {
+          "$ref": "#/$defs/count"
+        },
+        "unverified": {
+          "$ref": "#/$defs/count"
+        },
+        "valid_non_authoritative": {
+          "$ref": "#/$defs/count"
+        },
+        "valid_authoritative_within_scope": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "sourceIsolationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement_artifact",
+        "statement_digest",
+        "dependency_audit_artifact",
+        "dependency_audit_digest"
+      ],
+      "properties": {
+        "statement_artifact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "statement_digest": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        },
+        "dependency_audit_artifact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "dependency_audit_digest": {
+          "$ref": "verification-result.schema.json#/$defs/hex32"
+        }
+      }
+    },
+    "claimEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exact_command",
+        "exit_status",
+        "clean_worktree",
+        "bound_fixture_count",
+        "bound_corpus_complete",
+        "outcome_coverage_complete",
+        "execution_success",
+        "fixture_manifest_verified",
+        "result_report_unfiltered",
+        "skipped_fixture_ids",
+        "filtered_fixture_ids",
+        "crashes",
+        "timeouts",
+        "nondeterminism",
+        "resource_measurement_artifact_ids",
+        "source_isolation",
+        "review_record_ids",
+        "limitations"
+      ],
+      "properties": {
+        "exact_command": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exit_status": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "clean_worktree": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bound_fixture_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 85
+        },
+        "bound_corpus_complete": {
+          "type": "boolean"
+        },
+        "outcome_coverage_complete": {
+          "type": "boolean"
+        },
+        "execution_success": {
+          "type": "boolean"
+        },
+        "fixture_manifest_verified": {
+          "type": "boolean"
+        },
+        "result_report_unfiltered": {
+          "type": "boolean"
+        },
+        "skipped_fixture_ids": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        },
+        "filtered_fixture_ids": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        },
+        "crashes": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        },
+        "timeouts": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        },
+        "nondeterminism": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        },
+        "resource_measurement_artifact_ids": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        },
+        "source_isolation": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sourceIsolationEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "review_record_ids": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        },
+        "limitations": {
+          "$ref": "verification-result.schema.json#/$defs/stringSet"
+        }
+      }
+    }
+  }
+}

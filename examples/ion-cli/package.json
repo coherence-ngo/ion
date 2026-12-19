@@ -1,0 +1,16 @@
+{
+  "name": "ion-byo-cli-example",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "description": "Client-neutral local Ion exact-event verification example",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "verify": "node ./ion-verify.mjs"
+  },
+  "dependencies": {
+    "@ion-protocol/sdk": "workspace:*"
+  }
+}

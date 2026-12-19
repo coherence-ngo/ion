@@ -1,0 +1,251 @@
+{
+  "schema_version": "ion.gate6.dev-namespace-v0.3.authority-algebra-corpus/1",
+  "profile": "ion.dev-namespace@0.3",
+  "required_algebra_classes": [
+    "ancestor_revocation",
+    "attenuation_action_expansion",
+    "attenuation_depth_expansion",
+    "attenuation_equal",
+    "attenuation_narrowed",
+    "attenuation_scope_expansion",
+    "controller_cas_fork",
+    "controller_cas_stale",
+    "controller_cas_success",
+    "dedicated_key_reuse",
+    "exact_parent_substitution",
+    "expiry_finite_extended",
+    "expiry_finite_finite",
+    "expiry_finite_null",
+    "expiry_null_finite",
+    "expiry_null_null",
+    "forged_successor_acceptance",
+    "late_offline_descendant",
+    "unknown_semantics_refusal",
+    "version_downgrade_refusal"
+  ],
+  "limitations": [
+    "generated_wasm_and_sdk_share_rust_core",
+    "no_formal_review_or_gate_pass",
+    "oracle_checks_selected_event_result_authority_tuples_not_full_projection_equivalence",
+    "oracle_consumes_declared_semantic_facts_not_raw_core_authority",
+    "proposed_unratified_profile",
+    "same_project_source_isolated_semantic_oracle_not_independent_reconstruction",
+    "synthetic_keys_only",
+    "three_paired_input_orders_are_sampling_not_exhaustive_order_proof"
+  ],
+  "cases": [
+    {
+      "id": "ION-G6-V03-ATTENUATION-ACTION-EXPANSION-001",
+      "family": "attenuation",
+      "covers": ["attenuation_action_expansion"],
+      "parent": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 2,
+        "expires_at_ms": null
+      },
+      "child": {
+        "actions": ["publish", "moderate"],
+        "scope_path": ["public"],
+        "remaining_depth": 1,
+        "expires_at_ms": null
+      }
+    },
+    {
+      "id": "ION-G6-V03-ATTENUATION-DEPTH-EXPANSION-001",
+      "family": "attenuation",
+      "covers": ["attenuation_depth_expansion"],
+      "parent": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 2,
+        "expires_at_ms": null
+      },
+      "child": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 2,
+        "expires_at_ms": null
+      }
+    },
+    {
+      "id": "ION-G6-V03-ATTENUATION-EQUAL-001",
+      "family": "attenuation",
+      "covers": ["attenuation_equal", "expiry_null_null"],
+      "parent": {
+        "actions": ["participate", "publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 2,
+        "expires_at_ms": null
+      },
+      "child": {
+        "actions": ["participate", "publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 1,
+        "expires_at_ms": null
+      }
+    },
+    {
+      "id": "ION-G6-V03-ATTENUATION-NARROWED-001",
+      "family": "attenuation",
+      "covers": ["attenuation_narrowed"],
+      "parent": {
+        "actions": ["participate", "publish", "moderate", "sponsor"],
+        "scope_path": ["public"],
+        "remaining_depth": 4,
+        "expires_at_ms": null
+      },
+      "child": {
+        "actions": ["publish"],
+        "scope_path": ["public", "updates"],
+        "remaining_depth": 1,
+        "expires_at_ms": null
+      }
+    },
+    {
+      "id": "ION-G6-V03-ATTENUATION-SCOPE-EXPANSION-001",
+      "family": "attenuation",
+      "covers": ["attenuation_scope_expansion"],
+      "parent": {
+        "actions": ["publish"],
+        "scope_path": ["public", "updates"],
+        "remaining_depth": 2,
+        "expires_at_ms": null
+      },
+      "child": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 1,
+        "expires_at_ms": null
+      }
+    },
+    {
+      "id": "ION-G6-V03-CONTROLLER-CAS-FORK-001",
+      "family": "controller",
+      "covers": ["controller_cas_fork"],
+      "mode": "fork"
+    },
+    {
+      "id": "ION-G6-V03-CONTROLLER-CAS-STALE-001",
+      "family": "controller",
+      "covers": ["controller_cas_stale"],
+      "mode": "stale"
+    },
+    {
+      "id": "ION-G6-V03-CONTROLLER-CAS-SUCCESS-001",
+      "family": "controller",
+      "covers": ["controller_cas_success"],
+      "mode": "success"
+    },
+    {
+      "id": "ION-G6-V03-CONTROLLER-FORGED-ACCEPTANCE-001",
+      "family": "controller",
+      "covers": ["forged_successor_acceptance"],
+      "mode": "forged_acceptance"
+    },
+    {
+      "id": "ION-G6-V03-EXPIRY-FINITE-EXTENDED-001",
+      "family": "attenuation",
+      "covers": ["expiry_finite_extended"],
+      "parent": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 2,
+        "expires_at_ms": 100
+      },
+      "child": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 1,
+        "expires_at_ms": 101
+      }
+    },
+    {
+      "id": "ION-G6-V03-EXPIRY-FINITE-FINITE-001",
+      "family": "attenuation",
+      "covers": ["expiry_finite_finite"],
+      "parent": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 2,
+        "expires_at_ms": 100
+      },
+      "child": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 1,
+        "expires_at_ms": 90
+      }
+    },
+    {
+      "id": "ION-G6-V03-EXPIRY-FINITE-NULL-001",
+      "family": "attenuation",
+      "covers": ["expiry_finite_null"],
+      "parent": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 2,
+        "expires_at_ms": 100
+      },
+      "child": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 1,
+        "expires_at_ms": null
+      }
+    },
+    {
+      "id": "ION-G6-V03-EXPIRY-NULL-FINITE-001",
+      "family": "attenuation",
+      "covers": ["expiry_null_finite"],
+      "parent": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 2,
+        "expires_at_ms": null
+      },
+      "child": {
+        "actions": ["publish"],
+        "scope_path": ["public"],
+        "remaining_depth": 1,
+        "expires_at_ms": 90
+      }
+    },
+    {
+      "id": "ION-G6-V03-KEY-REUSE-001",
+      "family": "key_reuse",
+      "covers": ["dedicated_key_reuse"],
+      "mode": "bootstrap_controller"
+    },
+    {
+      "id": "ION-G6-V03-PARENT-SUBSTITUTION-001",
+      "family": "parent_substitution",
+      "covers": ["exact_parent_substitution"],
+      "mode": "wrong_valid_parent"
+    },
+    {
+      "id": "ION-G6-V03-REVOCATION-ANCESTOR-001",
+      "family": "revocation",
+      "covers": ["ancestor_revocation"],
+      "mode": "ancestor_present_after_descendant"
+    },
+    {
+      "id": "ION-G6-V03-REVOCATION-LATE-OFFLINE-001",
+      "family": "revocation",
+      "covers": ["late_offline_descendant"],
+      "mode": "ancestor_present_before_descendant"
+    },
+    {
+      "id": "ION-G6-V03-UNKNOWN-SEMANTICS-001",
+      "family": "unknown_profile",
+      "covers": ["unknown_semantics_refusal"],
+      "mode": "unknown_profile_version"
+    },
+    {
+      "id": "ION-G6-V03-VERSION-DOWNGRADE-001",
+      "family": "profile_substitution",
+      "covers": ["version_downgrade_refusal"],
+      "mode": "v02_bytes_as_v03"
+    }
+  ]
+}

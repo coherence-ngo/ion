@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "verification-request.schema.json",
+  "title": "Ion Gate 1 verification request",
+  "description": "A closed request/context object supplied to each Gate 1 role without expected answers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "operation",
+    "subject_input_label",
+    "protocol_version",
+    "profiles",
+    "state_requirement",
+    "claimed_subject",
+    "claimed_action_and_scope",
+    "observation_requirement",
+    "supplied_reference_ids",
+    "evidence_view_id",
+    "evaluation_point_ms",
+    "resource_limits",
+    "operation_limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.0.1-dev"
+    },
+    "operation": {
+      "$ref": "verification-result.schema.json#/$defs/verificationOperation"
+    },
+    "subject_input_label": {
+      "$ref": "verification-result.schema.json#/$defs/fixtureInputSubject/properties/fixture_input_label",
+      "description": "Local input selector. It MUST name exactly one supplied input. claimed_subject is a claim only and never selects bytes."
+    },
+    "protocol_version": {
+      "const": {
+        "major": 0,
+        "minor": 0
+      }
+    },
+    "profiles": {
+      "const": [
+        {
+          "id": "ion.core",
+          "major": 0,
+          "minor": 0
+        }
+      ]
+    },
+    "state_requirement": {
+      "const": "gate1_normalized",
+      "description": "Requests the deterministic normalized Gate 1 projection for event.verify."
+    },
+    "claimed_subject": {
+      "$ref": "verification-result.schema.json#/$defs/nullableEventIdReference"
+    },
+    "claimed_action_and_scope": {
+      "oneOf": [
+        {
+          "$ref": "verification-result.schema.json#/$defs/authorityScope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observation_requirement": {
+      "$ref": "#/$defs/observationRequirement"
+    },
+    "supplied_reference_ids": {
+      "$ref": "verification-result.schema.json#/$defs/typedReferenceSet",
+      "maxItems": 1024,
+      "description": "The exact counted population for resource_limits.maximum_reference_count."
+    },
+    "evidence_view_id": {
+      "$ref": "verification-result.schema.json#/$defs/evidenceViewId"
+    },
+    "evaluation_point_ms": {
+      "oneOf": [
+        {
+          "$ref": "verification-result.schema.json#/$defs/uint53"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resource_limits": {
+      "$ref": "#/$defs/resourceLimits"
+    },
+    "operation_limitations": {
+      "$ref": "verification-result.schema.json#/$defs/operationLimitationSet"
+    }
+  },
+  "$defs": {
+    "observationRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "policy_reference",
+        "eligible_observer_ids",
+        "minimum_distinct_observers",
+        "accepted_receipt_kinds",
+        "maximum_clock_uncertainty_ms"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "policy_reference": {
+          "$ref": "verification-result.schema.json#/$defs/nullableSubjectReference"
+        },
+        "eligible_observer_ids": {
+          "$ref": "verification-result.schema.json#/$defs/typedReferenceSet"
+        },
+        "minimum_distinct_observers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "accepted_receipt_kinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9-]*)+$",
+            "minLength": 3,
+            "maxLength": 64
+          },
+          "x-ion-sorted": "ascending-ascii"
+        },
+        "maximum_clock_uncertainty_ms": {
+          "oneOf": [
+            {
+              "$ref": "verification-result.schema.json#/$defs/uint53"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "required": {
+                "const": false
+              }
+            },
+            "required": [
+              "required"
+            ]
+          },
+          "then": {
+            "properties": {
+              "policy_reference": {
+                "type": "null"
+              },
+              "eligible_observer_ids": {
+                "maxItems": 0
+              },
+              "minimum_distinct_observers": {
+                "const": 0
+              },
+              "accepted_receipt_kinds": {
+                "maxItems": 0
+              },
+              "maximum_clock_uncertainty_ms": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "required": {
+                "const": true
+              }
+            },
+            "required": [
+              "required"
+            ]
+          },
+          "then": {
+            "properties": {
+              "policy_reference": {
+                "$ref": "verification-result.schema.json#/$defs/subjectReference"
+              },
+              "eligible_observer_ids": {
+                "minItems": 1
+              },
+              "minimum_distinct_observers": {
+                "minimum": 1
+              },
+              "accepted_receipt_kinds": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "resourceLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maximum_input_objects",
+        "maximum_aggregate_input_bytes",
+        "maximum_decoded_items",
+        "maximum_nesting_depth",
+        "maximum_reference_count",
+        "maximum_evidence_events"
+      ],
+      "properties": {
+        "maximum_input_objects": {
+          "const": 1024,
+          "description": "Hard Gate 1 operation limit, enforced before allocation or cryptography."
+        },
+        "maximum_aggregate_input_bytes": {
+          "const": 16777216,
+          "description": "Hard aggregate Gate 1 input-byte limit. The manifest byte_length sum requires runtime validation."
+        },
+        "maximum_decoded_items": {
+          "const": 2048,
+          "description": "Hard per-input-object decoded-item limit, aggregated across every embedded value within that object; a bstr wrapper does not reset the object's counter."
+        },
+        "maximum_nesting_depth": {
+          "const": 16,
+          "description": "Hard per-input-object nesting-depth limit along any decoded path, including structures embedded across bstr boundaries."
+        },
+        "maximum_reference_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024,
+          "description": "Declared per-request cap for supplied_reference_ids.length. The published Gate 1 maximum is 1,024."
+        },
+        "maximum_evidence_events": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024,
+          "description": "Declared per-request cap for every admitted input object other than the uniquely selected subject input, regardless of whether those bytes parse. The published Gate 1 maximum is 1,024."
+        }
+      }
+    }
+  }
+}

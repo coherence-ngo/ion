@@ -1,0 +1,23 @@
+[package]
+name = "ion-wasm"
+description = "Service-free WebAssembly binding for the experimental Ion verification core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+hex.workspace = true
+ion-core = { path = "../ion-core" }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen.workspace = true
+
+[dev-dependencies]
+ed25519-dalek.workspace = true
