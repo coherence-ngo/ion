@@ -21,6 +21,15 @@ The tag identifies the published snapshot. Switch back to `main` to work on a ch
 3. Open a pull request from your branch to `coherence/ion` on `main`. Explain what changes for a user and how you checked it. For wire-format changes include a test vector. Link any related issue.
 4. An AI reviewer reads the proposed changes and posts a comment. It labels the revision it read and discloses any size limit. Its comments can be wrong. The maintainer checks the change, resolves questions and decides whether to merge. New commits receive a fresh review. If the review is missing, a maintainer checks the service before merging.
 
-## Mirrors
+## Using GitHub
 
-Coherence hosts the working repository. A GitHub mirror can carry the same commits, branches and tags. Git history does not contain issue discussions or pull requests. Keep those on the Coherence repository so contributors share one conversation. If work starts on GitHub, link the original discussion and bring the contributor's commits across with their authorship intact. Maintainers merge on Coherence first.
+You can also clone the [GitHub mirror](https://github.com/coherence-ngo/ion). To fetch changes directly from Coherence later, add the source as a second remote.
+
+```sh
+git clone https://github.com/coherence-ngo/ion.git
+cd ion
+git remote add coherence https://git.coherence.ngo/coherence/ion.git
+git fetch coherence
+```
+
+Coherence hosts [issues](https://git.coherence.ngo/coherence/ion/issues) and [pull requests](https://git.coherence.ngo/coherence/ion/pulls). If a discussion starts on GitHub, link it when you propose the change on Coherence. Keep the original commit authors. Maintainers merge on Coherence first.
