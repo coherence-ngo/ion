@@ -6,7 +6,9 @@ Ion lets people carry signed records between services. The author signs a record
 
 | I want to… | Start here |
 | --- | --- |
-| Get the code or suggest a change | [Contribute to Ion](CONTRIBUTING.md) |
+| Browse the source | [Coherence](https://git.coherence.ngo/coherence/ion) · [GitHub mirror](https://github.com/coherence-ngo/ion) |
+| Find the client and Receipt work | [Release branch](https://git.coherence.ngo/coherence/ion/src/branch/release/receipt-transfers/apps) |
+| Suggest a change | [Contribute to Ion](CONTRIBUTING.md) |
 | Try a throwaway identity and recover my first record | [Your first record](guides/first-record.md) |
 | Understand what joining a community would mean | [A community on Ion](guides/community.md) |
 | Run a provider under my community’s control | [Run a local provider](guides/provider.md) |
